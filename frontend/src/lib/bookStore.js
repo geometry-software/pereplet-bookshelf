@@ -1,4 +1,4 @@
-export const bookFields = 'id,title,created_at,available,deleted_at,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id';
+export const bookFields = 'id,title,created_at,available,deleted_at,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,catalog_number';
 
 // Revision counters keep a slow list request from replacing a newer live event.
 export function createBookStore(client, userId, isAdmin = false) {

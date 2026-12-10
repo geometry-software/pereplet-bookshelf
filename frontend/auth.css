@@ -40,30 +40,30 @@
     #message.error, #form-message.error, #delete-message.error { color: #a12e22; }
     .list-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     h2 { font: 400 28px "Open Sans", sans-serif; margin: 0; }
-    #list-title { font-size: 22px; }
-    #open-add { font-family: "Open Sans", sans-serif; font-size: 18px; font-weight: 400; }
+    #list-title { font-size: 18px; }
+    #open-add { padding: 10px 14px; font-family: "Open Sans", sans-serif; font-size: 18px; font-weight: 400; }
     [hidden] { display: none !important; }
     .account-bar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin: 16px 0; color: #817e77; font-size: 12px; }
     .account-bar button { padding: 8px 12px; font-size: 12px; }
     .role-label { color: #427f8a; }
     .status-button.read-only { display: inline-flex; align-items: center; cursor: default; }
     .book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; list-style: none; margin: 20px 0 0; padding: 0; }
-    .book-card { min-width: 0; display: flex; flex-direction: column; padding: 20px; border: 1px solid #dcd6c8; border-radius: 6px; background: #fffdf7; box-shadow: 0 3px 10px rgb(68 57 32 / 4%); position: relative; overflow-wrap: anywhere; }
-    .book-card::before { content: ""; display: block; position: absolute; top: 0; left: 20px; right: 20px; height: 3px; background: #a3babc; }
+    .book-card { min-width: 0; display: flex; flex-direction: column; padding: 16px; border: 1px solid #dcd6c8; border-radius: 6px; background: #fffdf7; box-shadow: 0 3px 10px rgb(68 57 32 / 4%); position: relative; overflow-wrap: anywhere; }
+    .book-card::before { content: ""; display: block; position: absolute; top: 0; left: 16px; right: 16px; height: 3px; background: #a3babc; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .catalog-number { color: #8c897e; font: 12px/1.4 ui-monospace, monospace; letter-spacing: .08em; }
-    .book-title { font: 400 22px/1.3 Georgia, "Times New Roman", serif; letter-spacing: -.015em; margin: 16px 0 5px; }
-    .book-language { margin: 0 0 14px; color: #858279; font-size: 12px; line-height: 1.5; }
-    .card-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 12px; margin: 0 0 16px; border-top: 1px solid #e4dfd3; }
+    .book-title { font: 400 22px/1.3 Georgia, "Times New Roman", serif; letter-spacing: -.015em; margin: 12px 0 4px; }
+    .book-language { margin: 0 0 10px; color: #858279; font-size: 12px; line-height: 1.5; }
+    .card-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 10px; margin: 0 0 8px; border-top: 1px solid #e4dfd3; }
     .card-details > div { display: flex; align-items: baseline; gap: 8px; }
     .card-details dt { flex-shrink: 0; }
     .card-details dt, .owner-label { color: #8c897e; font-size: 11px; line-height: 1.5; margin-bottom: 5px; }
     .card-details dd { margin: 0; font-size: 15px; line-height: 1.5; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #e4dfd3; padding-top: 12px; margin-top: auto; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #e4dfd3; padding-top: 6px; margin-top: auto; }
     .card-owner { min-width: 0; font-size: 14px; }
     .owner-label { display: inline; margin: 0 4px 0 0; font-size: 13px; }
     .card-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .edit-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 12px; background: transparent; color: #427f8a; }
+    .edit-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 7px; background: transparent; color: #427f8a; }
     .edit-button:hover { background: #e3f0f1; }
     .edit-button:disabled { opacity: .3; cursor: not-allowed; }
     .edit-button svg { width: 18px; height: 18px; }
@@ -71,7 +71,7 @@
     .status-button[aria-pressed="false"], .status-button[data-available="false"] { background: #eeece7; color: #746d63; }
     .book-card.unavailable .book-title { color: #817e77; }
     .book-card.unavailable::before { background: #d5d0c5; }
-    .delete-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 12px; background: transparent; color: #888277; }
+    .delete-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 7px; background: transparent; color: #888277; }
     .delete-button:hover { color: #a12e22; background: #f7e9e6; }
     .delete-button svg { width: 18px; height: 18px; }
     .danger { background: #a12e22; }
@@ -83,7 +83,7 @@
     #empty { color: #686c60; line-height: 1.5; }
     @media (min-width: 1200px) { .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .book-grid { grid-template-columns: 1fr; gap: 16px; } }
-    @media (max-width: 480px) { body { padding: 8px 16px 32px; } dialog { padding: 22px; } .book-card { padding: 18px; } .book-title { font-size: 21px; } }
+    @media (max-width: 480px) { body { padding: 8px 16px 32px; } dialog { padding: 22px; } .book-card { padding: 16px; } .book-title { font-size: 21px; } }
 
 .site-credit { margin: 32px auto 16px; padding: 0 16px; text-align: center; font: 12px/1.6 "Open Sans", sans-serif; color: #427f8a; }
 .site-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -167,7 +167,7 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 .book-form-section .offer-options legend { width: 100%; }
 .book-form-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; }
 .book-form-dialog.editing { width: min(500px, calc(100% - 32px)); }
-.book-form-dialog h2 { font-size: 18.6667px; margin-bottom: 18px; }
+.book-form-dialog h2 { font-size: 17px; margin-bottom: 18px; }
 .book-form-dialog label, .book-form-section legend { font-size: 13px; }
 .book-form-dialog input, .book-form-dialog select { padding: 11px 12px; font-size: 14px; }
 .book-form-dialog .offer-option span { padding: 10px 8px; font-size: 13px; }
@@ -205,3 +205,9 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 @media (max-width: 640px), (hover: none) and (pointer: coarse) {
  .book-form-dialog input, .book-form-dialog select, .book-form-dialog textarea { font-size: 16px; }
 }
+
+@media (hover: none) and (pointer: coarse) { .edit-button, .delete-button { width: 44px; height: 44px; padding: 12px; } }
+
+.delete-book-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; }
+.delete-book-dialog h2 { font-size: 17px; margin-bottom: 16px; }
+.delete-book-dialog p { font-size: 14px; line-height: 1.5; }

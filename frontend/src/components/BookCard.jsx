@@ -1,9 +1,9 @@
 import Icon from './Icons';
 import {languages,normalizeTelegram,bookTerms} from '../lib/books';
-export default function BookCard({book,index,manageable,busy,districtTitle,onEdit,onDelete,onToggle}) {
+export default function BookCard({book,number,manageable,busy,districtTitle,onEdit,onDelete,onToggle}) {
  const url=normalizeTelegram(book.telegram_url),status=book.available?'доступно':'недоступно';
  return <li className={'book-card'+(!book.available?' unavailable':'')} aria-labelledby={'book-'+book.id}>
-  <div className="card-top"><span className="catalog-number">№ {String(index+1).padStart(3,'0')}</span>
+  <div className="card-top"><span className="catalog-number">№ {String(number).padStart(3,'0')}</span>
    {manageable?<button className="status-button" aria-pressed={book.available} aria-label={`доступность книги «${book.title}»: ${status}`} disabled={busy} onClick={()=>onToggle(book)}>{status}</button>:<span className="status-button read-only" data-available={book.available}>{status}</span>}
   </div>
   <h3 className="book-title" id={'book-'+book.id}>{book.title}</h3><p className="book-language">{languages[book.language]||'язык не указан'}</p>

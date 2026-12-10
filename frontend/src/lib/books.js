@@ -19,7 +19,7 @@ export function bookTerms(book) {
  if(book.offer_type==='одолжу'&&book.loan_term){const term=book.loan_term.trim();return 'одолжу '+(/^на\s/i.test(term)?term:'на '+term);}
  return book.offer_type||'—';
 }
-export function sortBooks(books) {return [...books].sort((a,b)=>Number(b.available)-Number(a.available)||a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id));}
+export function sortBooks(books) {return [...books].sort((a,b)=>b.created_at.localeCompare(a.created_at)||((b.catalog_number||0)-(a.catalog_number||0))||b.id.localeCompare(a.id));}
 export const canManageBook=(book,user,isAdmin)=>Boolean(user&&(isAdmin||book.owner_user_id===user.id));
 export function readOwnerProfile(id) {
  try {
