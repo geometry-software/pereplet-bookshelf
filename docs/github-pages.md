@@ -2,7 +2,7 @@
 
 Сайт: https://geometry-software.github.io/pereplet-bookshelf/ .
 
-- Ветка `main` содержит исходники React, миграции и инструкции.
+- Ветка `main` содержит актуальные исходники React, миграции и инструкции. Изменения объединяются в неё перед публикацией новой сборки.
 - GitHub Pages публикует корень ветки `gh-pages`.
 - В `gh-pages` загружается только содержимое `dist/` после `npm run build` и пустой файл `.nojekyll`.
 - Перед публикацией запускайте `npm test` и `npm run build`.

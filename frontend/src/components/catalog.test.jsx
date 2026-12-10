@@ -23,9 +23,9 @@ it('shows editing controls only to the owner or administrator',()=>{
  rerender(<BookGrid {...props} user={{id:'other'}}/>);
  expect(screen.getByRole('button',{name:/удалить/})).toBeTruthy();
 });
-const districts={items:[{id:'centro',title:'Центр (Centro)'},{id:'campeche',title:'Кампеше (Campeche)'}],loading:false,error:''};
+const districts={items:[{id:'centro',title:'Центр (Centro)'},{id:'campeche',title:'Кампеше (Campeche)'},{id:'new-year-event',title:'ОТДАМ НА НОВОМ ГОДУ',legacy_name:'ОТДАМ НА НОВОМ ГОДУ',kind:'event'}],loading:false,error:''};
 const profile={display_name:'Анна',username:'reader',district_id:'centro'};
-it('adds a book in three steps with a profile district and hidden owner name',async()=>{
+it('defaults new books to event pickup and allows choosing another district',async()=>{
  const user=userEvent.setup(),save=vi.fn().mockResolvedValue(),close=vi.fn();
  render(<BookForm user={{id:'reader'}} profile={profile} districts={districts} onSave={save} onClose={close}/>);
  const next=()=>user.click(screen.getByRole('button',{name:'далее'}));
@@ -38,7 +38,7 @@ it('adds a book in three steps with a profile district and hidden owner name',as
  expect(screen.getByLabelText('Ссылка на мой Telegram').value).toBe('https://t.me/reader');
  await user.click(screen.getByLabelText('продам'));
  await user.type(screen.getByLabelText('Укажите стоимость в реалах'),'25');await next();
- expect(screen.getByRole('combobox',{name:'Район'}).value).toBe('centro');
+ expect(screen.getByRole('combobox',{name:'Район'}).value).toBe('new-year-event');
  await user.selectOptions(screen.getByRole('combobox',{name:'Район'}),'campeche');
  await user.click(screen.getByRole('button',{name:'сохранить'}));
  await waitFor(()=>expect(close).toHaveBeenCalledOnce());
@@ -50,10 +50,38 @@ it('shows all edit fields without steps and retains them after a failed save',as
  expect(screen.queryByRole('list',{name:'Шаги добавления книги'})).toBeNull();
  expect(screen.getByLabelText('Название книги')).toBeTruthy();
  expect(screen.getByLabelText('Ссылка на мой Telegram')).toBeTruthy();
- expect(screen.getByRole('combobox',{name:'Район'})).toBeTruthy();
+ expect(screen.getByRole('combobox',{name:'Район'}).value).toBe('centro');
  expect(screen.queryByLabelText('Меня зовут')).toBeNull();
  await user.click(screen.getByRole('button',{name:'сохранить'}));
  expect(await screen.findByRole('alert')).toBeTruthy();expect(close).not.toHaveBeenCalled();
  expect(save).toHaveBeenCalledOnce();
  expect(screen.getByRole('button',{name:'сохранить'}).disabled).toBe(false);
+});
+
+it('saves a loan without requiring a return period',async()=>{
+ const user=userEvent.setup(),save=vi.fn().mockResolvedValue(),close=vi.fn();
+ render(<BookForm book={{...book,offer_type:'одолжу',loan_term:null,district_id:'centro'}} user={{id:'other'}} profile={profile} districts={districts} onSave={save} onClose={close}/>);
+ expect(screen.getByLabelText(/Укажите срок/).required).toBe(false);
+ await user.click(screen.getByRole('button',{name:'сохранить'}));
+ await waitFor(()=>expect(close).toHaveBeenCalledOnce());
+ expect(save.mock.calls[0][0]).toMatchObject({offer_type:'одолжу',loan_term:null});
+});
+
+it('uses the same Latin district name for old and new cards',()=>{
+ const items=[{id:'rio-tavares',title:'Рио-Таварес (Rio Tavares)',legacy_name:'Rio Tavares'}];
+ render(<BookGrid books={[{...book,id:'old',district_id:'rio-tavares',district:'Rio-Tavares'},{...book,id:'new',district_id:'rio-tavares',district:'Рио-Таварес (Rio Tavares)'}]} districts={items} pending={new Set()} user={{id:'reader'}}/>);
+ expect(screen.getAllByText('Rio Tavares')).toHaveLength(2);
+ expect(screen.queryByText('Рио-Таварес (Rio Tavares)')).toBeNull();
+});
+it('offers event pickup first and saves its stable location ID',async()=>{
+ const user=userEvent.setup(),save=vi.fn().mockResolvedValue(),close=vi.fn();
+ const locations=districts;
+ render(<BookForm book={{...book,district_id:'centro'}} user={{id:'other'}} profile={profile} districts={locations} onSave={save} onClose={close}/>);
+ const select=screen.getByRole('combobox',{name:'Район'});
+ expect(select.options[1].value).toBe('new-year-event');
+ await user.selectOptions(select,'new-year-event');
+ expect(select.className).toBe('pickup-event-selected');
+ await user.click(screen.getByRole('button',{name:'сохранить'}));
+ await waitFor(()=>expect(close).toHaveBeenCalledOnce());
+ expect(save.mock.calls[0][0].district_id).toBe('new-year-event');
 });
