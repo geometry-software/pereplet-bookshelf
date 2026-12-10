@@ -16,7 +16,7 @@ it('can postpone registration and resume it without Telegram login',async()=>{
  expect(screen.getByRole('dialog')).toBeTruthy();
  await user.click(screen.getByRole('button',{name:'позже'}));
  expect(screen.queryByRole('dialog')).toBeNull();
- expect(screen.queryByText('Подключиться к Telegram')).toBeNull();
+ expect(screen.queryByText('Зайти через Telegram')).toBeNull();
  await user.click(screen.getByRole('button',{name:'Зарегистрироваться в книжном клубе'}));
  expect(screen.getByRole('dialog')).toBeTruthy();
 });

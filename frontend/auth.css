@@ -100,7 +100,7 @@
 .auth-main { width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px 0; }
 .auth-main + .site-credit { margin-top: 0; }
 .auth-screen { width: min(100%, 420px); text-align: center; }
-.welcome-caption { margin: 0 0 24px; color: #427f8a; font: 600 14px/1.4 "Open Sans", sans-serif; }
+.welcome-caption { margin: 0 0 24px; color: #427f8a; font: 600 18px/1.4 "Open Sans", sans-serif; }
 .brand-identity { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .auth-screen .brand-identity { margin-bottom: 32px; }
 .auth-screen .brand-wordmark { transform: translateY(8px); }
@@ -187,3 +187,20 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 
 .pickup-event-option, select.pickup-event-selected { color: #805e27; background: #f8efdc; font-weight: 600; }
 .card-details .pickup-location { padding: 4px 7px; border-radius: 6px; color: #805e27; background: #f8efdc; font-size: 12px; font-weight: 600; }
+
+/* Keep the welcome mark within phone screens without changing the catalog header. */
+@media (min-width: 381px) and (max-width: 480px) {
+ .auth-screen .brand-identity { gap: 20px; }
+ .auth-screen .brand-identity .logo-frame { width: 122.4px; height: 112.2px; border-radius: 17px; }
+ .auth-screen .brand-identity .logo { width: 182.75px; height: 182.75px; left: -29.75px; top: -70.55px; }
+ .auth-screen .brand-identity .brand-wordmark { font-size: min(43.35px, 10.5vw); }
+}
+@media (max-width: 380px) {
+ .auth-screen .brand-identity { gap: 12px; }
+ .auth-screen .brand-identity .logo-frame { width: 95.2px; height: 91.8px; border-radius: 17px; }
+ .auth-screen .brand-identity .logo { width: 149.6px; height: 149.6px; left: -27.2px; top: -57.8px; }
+ .auth-screen .brand-identity .brand-wordmark { font-size: clamp(23.8px, 7.14vw, 27.2px); }
+}
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+ .book-form-dialog input, .book-form-dialog select, .book-form-dialog textarea { font-size: 16px; }
+}

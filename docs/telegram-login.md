@@ -2,7 +2,7 @@
 
 ## Current welcome screen
 
-The welcome screen has one action: «Подключиться к Telegram». No phone number, username, country picker or identity tabs are collected by the login UI. The client requests a browser-bound challenge with `start` and opens its `t.me/pereplet_bookshelf_bot?start=…` link in a separate tab. If the browser blocks the initial popup, the same button becomes a direct bot link.
+The welcome screen has one action: «Зайти через Telegram». No phone number, username, country picker or identity tabs are collected by the login UI. After session restoration, the client prepares one browser-bound challenge with `start`. The button is then a direct `t.me/pereplet_bookshelf_bot?start=…` link with no popup or new-tab target. The challenge and code-entry state are kept in this tab’s session storage, so returning from the bot restores the code card. StrictMode and remounts reuse the pending challenge instead of issuing duplicate requests.
 
 The original `bookshelf_begin_login`, `bookshelf_bind_login` and `bookshelf_consume_login` operations support this flow. The server uses the numeric ID supplied by Telegram. Existing profiles are reused. The username returned by Telegram is profile data; users do not type it to sign in.
 

@@ -9,7 +9,7 @@ function setup() {
   const client={
     realtime:{setAuth:vi.fn().mockResolvedValue()},channel:vi.fn(()=>channel),removeChannel:vi.fn(),
     from:vi.fn(()=>({
-      select:()=>({is:()=>({order:()=>{const d=deferred(); reads.push(d); return d.promise;}})}),
+      select:fields=>({is:()=>({order:()=>{const d=deferred(); reads.push(d); return d.promise.then(result=>({...result,data:result.data?.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>fields.split(',').includes(key))))}));}})}),
       update:vi.fn(patch=>({eq:()=>({is:()=>({select:()=>({
         single:()=>{const d=deferred();writes.push({...d,patch});return d.promise;},
         maybeSingle:()=>{const d=deferred();writes.push({...d,patch});return d.promise;},
@@ -72,4 +72,13 @@ describe('catalog persistence and live updates',()=>{
   const loading=s.store.load();s.reads[1].resolve({error:new Error()});await loading;
   expect(s.store.getSnapshot().books).toEqual([book]);expect(s.store.getSnapshot().error).toContain('Не удалось');
  });
+});
+
+it('retains event pickup IDs after reloading the catalog',async()=>{
+ const s=await ready();
+ const eventBook={...book,district_id:'new-year-event',district:'ОТДАМ НА НОВОМ ГОДУ'};
+ s.reads[0].resolve({data:[eventBook]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().books[0]?.district_id).toBe('new-year-event'));
+ const reload=s.store.load();s.reads[1].resolve({data:[eventBook]});await reload;
+ expect(s.store.getSnapshot().books[0].district_id).toBe('new-year-event');
 });
