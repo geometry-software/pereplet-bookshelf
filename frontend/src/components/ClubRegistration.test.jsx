@@ -31,3 +31,9 @@ it('saves a single profile response before opening the catalog',async()=>{
  expect(single).toHaveBeenCalledOnce();
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_complete_registration',{p_name:'Анна',p_district_id:'centro'});
 });
+
+it('keeps event pickup out of the home district choices',()=>{
+ render(<ClubRegistration profile={profile} districts={{...districts,items:[...districts.items,{id:'new-year-event',title:'ОТДАМ НА НОВОМ ГОДУ',kind:'event'}]}} onComplete={vi.fn()}/>);
+ expect(screen.queryByRole('option',{name:/ОТДАМ НА НОВОМ ГОДУ/})).toBeNull();
+ expect(screen.getByRole('option',{name:'Центр (Centro)'})).toBeTruthy();
+});
