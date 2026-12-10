@@ -76,9 +76,10 @@ describe('catalog persistence and live updates',()=>{
 
 it('retains event pickup IDs after reloading the catalog',async()=>{
  const s=await ready();
- const eventBook={...book,district_id:'new-year-event',district:'ОТДАМ НА НОВОМ ГОДУ'};
+ const eventBook={...book,district_id:'new-year-event',district:'ОТДАМ НА НОВОМ ГОДУ',catalog_number:5};
  s.reads[0].resolve({data:[eventBook]});
  await vi.waitFor(()=>expect(s.store.getSnapshot().books[0]?.district_id).toBe('new-year-event'));
  const reload=s.store.load();s.reads[1].resolve({data:[eventBook]});await reload;
  expect(s.store.getSnapshot().books[0].district_id).toBe('new-year-event');
+ expect(s.store.getSnapshot().books[0].catalog_number).toBe(5);
 });

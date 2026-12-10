@@ -31,7 +31,7 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
   finally{saving.current=false;setBusy(false);}
  }
  return <Dialog titleId="dialog-title" onClose={onClose} busy={busy} className={editing?'book-form-dialog editing':'book-form-dialog'}>
-  <h2 id="dialog-title">{editing?'Редактировать книгу':'Добавить книгу'}</h2>
+  <h2 id="dialog-title">{editing?'Редактировать книгу':'Добавить книгу на полку'}</h2>
   {!editing&&<ol className="book-stepper" aria-label="Шаги добавления книги">{steps.map((title,index)=><li key={title} className={index<step?'completed':index===step?'current':''} aria-current={index===step?'step':undefined}><span className="step-number" aria-hidden="true">{index<step?'✓':index+1}</span><span>{title}</span>{index<step&&<span className="sr-only"> — завершён</span>}</li>)}</ol>}
   <form ref={form} onSubmit={submit} noValidate>
    {(editing||step===0)&&<section className="book-form-section" aria-label="Книга">
