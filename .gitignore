@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+*.secrets
+firebase-debug.log
+supabase/.temp/
+__pycache__/
+
+# Examples contain placeholders only. Real credentials stay local.
+credentials/*
+!credentials/README.md
+!credentials/.env.example
+!credentials/.gitkeep
+
+node_modules/
+dist/

@@ -1,0 +1,117 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { UUID, randomHex, hash, otp, equalSecret, telegramStart, privateTelegramSender, validVerification } from './protocol.mjs';
+
+const env = name => Deno.env.get(name) || '';
+const origins = new Set(env('BOOKSHELF_ALLOWED_ORIGINS').split(',').map(value => value.trim()).filter(Boolean));
+const botName = env('TELEGRAM_BOT_USERNAME').replace(/^@/, '');
+const botToken = env('TELEGRAM_BOT_TOKEN');
+const webhookSecret = env('TELEGRAM_WEBHOOK_SECRET');
+const configured = Boolean(/^[a-z0-9_]{5,32}$/i.test(botName) && botToken && webhookSecret.length >= 32);
+const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
+const json = (body, status = 200, origin = '') => new Response(JSON.stringify(body), { status, headers: {
+  'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Vary': 'Origin',
+  ...(origin ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS' } : {})
+} });
+async function telegramMessage(chatId, text, replyMarkup = undefined) {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({chat_id: chatId, text, protect_content: true, ...(replyMarkup ? {reply_markup: replyMarkup} : {})}),
+    });
+    const result = await response.json().catch(() => ({}));
+    return response.ok && result.ok ? 'sent' : result.error_code === 403 ? 'blocked' : 'failed';
+  } catch {return 'failed';}
+}
+async function webhook(request) {
+  if (!configured || !equalSecret(request.headers.get('X-Telegram-Bot-Api-Secret-Token'), webhookSecret)) return json({error: 'Unauthorized'}, 401);
+  if (request.method !== 'POST') return json({error: 'Method not allowed'}, 405);
+  const text = await request.text();
+  if (text.length > 65536) return json({error: 'Request too large'}, 413);
+  let update;
+  try {update = JSON.parse(text);} catch {return json({error: 'Invalid JSON'}, 400);}
+  const actor = telegramStart(update);
+  if (!actor) {
+    if (privateTelegramSender(update)) await telegramMessage(update.message.from.id, 'Для входа нажмите «Подключиться к Telegram» на сайте и «Старт» здесь. Затем скопируйте код на сайт.');
+    return json({ok: true});
+  }
+  const code = otp();
+  const {data: bound, error} = await admin.rpc('bookshelf_bind_login', {
+    p_id: actor.id, p_telegram_id: actor.telegram_id, p_username: actor.username,
+    p_display_name: actor.display_name, p_code_hash: await hash(`${actor.id}:${code}`),
+  });
+  if (error) throw new Error('Login binding failed');
+  if (bound) {
+    const delivery = await telegramMessage(actor.telegram_id, `Ваш код входа в pereplet bookshelf: ${code}\n\nКод действует 10 минут. Введите его на странице сайта. Никому не сообщайте код.`);
+    console.info('telegram_login_delivery_' + delivery);
+  } else {
+    await telegramMessage(actor.telegram_id, 'Ссылка входа устарела или уже использована. Подключитесь к Telegram заново на сайте и нажмите «Старт» по новой ссылке.');
+  }
+  return json({ok: true});
+}
+async function getOrCreateTelegramUser(actor) {
+  const { data: existing, error: findError } = await admin.from('bookshelf_profiles').select('user_id').eq('telegram_id', actor.telegram_id).maybeSingle();
+  if (findError) throw new Error('Profile lookup failed');
+  let userId = existing?.user_id;
+  if (!userId) {
+    // Unpredictable address prevents an unverified email signup from preclaiming a Telegram ID.
+    const { data, error } = await admin.auth.admin.createUser({ email: `tg-${actor.telegram_id}-${crypto.randomUUID()}@login.pereplet.invalid`, password: randomHex(), email_confirm: true });
+    if (error || !data.user) throw new Error('Account creation failed');
+    userId = data.user.id;
+  }
+  const { data: actualId, error: profileError } = await admin.rpc('bookshelf_register_telegram', {
+    p_user_id: userId, p_telegram_id: actor.telegram_id, p_username: actor.username, p_display_name: actor.display_name
+  });
+  if (profileError || !actualId) throw new Error('Profile registration failed');
+  const { data: userData, error: userError } = await admin.auth.admin.getUserById(actualId);
+  if (userError || !userData.user?.email) throw new Error('Account lookup failed');
+  return userData.user;
+}
+Deno.serve(async request => {
+  const action = new URL(request.url).searchParams.get('action');
+  const origin = request.headers.get('Origin') || '';
+  try {
+    if (action === 'webhook') return await webhook(request);
+    if (!origins.has(origin)) return json({ error: 'Origin not allowed' }, 403);
+    if (request.method === 'OPTIONS') return json({ ok: true }, 200, origin);
+    if (action === 'config' && request.method === 'GET') {
+      let delivery = {};
+      if (configured) {
+        const response = await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`, { signal: AbortSignal.timeout(10000) });
+        const info = await response.json();
+        const expectedUrl = env('SUPABASE_URL') + '/functions/v1/telegram-auth?action=webhook';
+        delivery = { telegram_ok: info.ok === true, webhook_configured: Boolean(info.result?.url), webhook_matches: info.result?.url === expectedUrl, pending_updates: info.result?.pending_update_count || 0, delivery_error_present: Boolean(info.result?.last_error_message), delivery_error_http_status: Number(info.result?.last_error_message?.match(/\b([45][0-9]{2})\b/)?.[1]) || null };
+      }
+      return json({ configured, bot_username: configured ? botName : null, ...delivery }, 200, origin);
+    }
+    if (!configured) return json({ error: 'Telegram sign-in is not connected yet.' }, 503, origin);
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, origin);
+    if (action === 'start') {
+      const id = crypto.randomUUID(), secret = randomHex();
+      const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+      const {data: accepted, error} = await admin.rpc('bookshelf_begin_login', {
+        p_id: id, p_secret_hash: await hash(secret), p_ip_hash: await hash(`${webhookSecret}:${ip}`),
+      });
+      if (error) throw new Error('Could not start login');
+      if (!accepted) return json({error: 'Too many requests. Please try again in 10 minutes.', retry_after: 600}, 429, origin);
+      return json({id, secret, bot_url: `https://t.me/${botName}?start=${id}`, expires_in: 600}, 200, origin);
+    }
+    if (action === 'verify') {
+      const text = await request.text();
+      if (text.length > 4096) return json({ error: 'Request too large' }, 413, origin);
+      let body;
+      try { body = JSON.parse(text); } catch { return json({ error: 'Invalid request' }, 400, origin); }
+      if (!validVerification(body)) return json({ error: 'Enter the six-digit code.' }, 400, origin);
+      const { data: actors, error } = await admin.rpc('bookshelf_consume_login', { p_id: body.id, p_secret_hash: await hash(body.secret), p_code_hash: await hash(`${body.id}:${body.code}`) });
+      if (error) throw new Error('Code verification failed');
+      if (!actors?.length) return json({ error: 'The code is incorrect or expired. Request a new code if needed.' }, 400, origin);
+      const user = await getOrCreateTelegramUser(actors[0]);
+      const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
+      if (linkError || !link.properties?.hashed_token) throw new Error('Session creation failed');
+      return json({ token_hash: link.properties.hashed_token }, 200, origin);
+    }
+    return json({ error: 'Not found' }, 404, origin);
+  } catch {
+    // Never log codes, bot credentials, request bodies or session credentials.
+    return json({ error: 'Sign-in is temporarily unavailable. Please request a new code.' }, 500, origins.has(origin) ? origin : '');
+  }
+});

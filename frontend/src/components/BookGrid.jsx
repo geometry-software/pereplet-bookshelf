@@ -1,0 +1,5 @@
+import BookCard from './BookCard';
+import {sortBooks,canManageBook} from '../lib/books';
+export default function BookGrid({books,user,isAdmin,pending,districts=[],onEdit,onDelete,onToggle}){
+ return <ol className="book-grid" aria-label="каталог книг" aria-live="polite" aria-relevant="additions">{sortBooks(books).map((book,index)=><BookCard key={book.id} {...{book,index,onEdit,onDelete,onToggle}} districtTitle={districts.find(d=>d.id===book.district_id)?.title} manageable={canManageBook(book,user,isAdmin)} busy={pending.has(book.id)}/>)}</ol>;
+}

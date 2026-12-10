@@ -3,157 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Переплет BookShelf">
+  <meta name="description" content="pereplet bookshelf">
   <meta name="theme-color" content="#f5f1e8">
-  <title>Переплет BookShelf Git</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #292e26; background: #f5f1e8; }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 64px 24px; }
-    main { max-width: 700px; margin: auto; }
-    header { text-align: center; margin-bottom: 48px; }
-    .mark { display: inline-flex; align-items: flex-end; gap: 7px; height: 64px; margin-bottom: 24px; padding-bottom: 8px; border-bottom: 3px solid #50624c; }
-    .mark span { width: 14px; height: 44px; border-radius: 2px; background: #50624c; }
-    .mark span:nth-child(2) { height: 52px; background: #a16646; }
-    .mark span:nth-child(3) { height: 40px; transform: rotate(-12deg); transform-origin: bottom; }
-    h1 { font: 400 clamp(30px, 6vw, 52px)/1.15 Georgia, serif; margin: 0; letter-spacing: -.035em; text-wrap: balance; }
-    header p { color: #686c60; margin: 18px 0 0; }
-    form { padding: 24px; background: #fffdf8; border: 1px solid #deded2; border-radius: 16px; }
-    label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
-    .input-row { display: flex; gap: 12px; }
-    input { width: 100%; min-width: 0; padding: 13px 14px; border: 1px solid #b8bcaf; border-radius: 8px; color: inherit; background: white; font: inherit; }
-    button { padding: 13px 20px; border: 0; border-radius: 8px; background: #50624c; color: white; font: 600 15px system-ui, sans-serif; cursor: pointer; }
-    button:disabled { opacity: .55; cursor: wait; }
-    input:focus-visible, button:focus-visible { outline: 3px solid #a16646; outline-offset: 3px; }
-    #message { min-height: 24px; margin: 12px 0 0; font-size: 14px; color: #50624c; }
-    #message.error { color: #a12e22; }
-    .list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 36px; }
-    h2 { font: 400 28px Georgia, serif; margin: 0; }
-    #connection { color: #686c60; font-size: 12px; text-align: right; }
-    #books { list-style: none; padding: 0; margin: 20px 0 0; }
-    #books li { padding: 18px 4px; border-bottom: 1px solid #deded2; overflow-wrap: anywhere; line-height: 1.5; }
-    #empty { color: #686c60; line-height: 1.5; }
-    @media (max-width: 480px) { body { padding: 32px 16px; } form { padding: 18px; } .input-row { flex-direction: column; } .list-heading { align-items: center; } }
-  </style>
+  <title>pereplet bookshelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<main>
-  <header>
-    <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
-    <h1>Переплет BookShelf Git</h1>
-    <p>Переплет BookShelf</p>
-  </header>
-  <form id="book-form">
-    <label for="title">Название книги</label>
-    <div class="input-row">
-      <input id="title" name="title" placeholder="Например, Мастер и Маргарита" required maxlength="300" autocomplete="off">
-      <button id="add" type="submit" disabled>Добавить</button>
-    </div>
-    <p id="message" role="status" aria-live="polite"></p>
-  </form>
-  <section aria-labelledby="list-title">
-    <div class="list-heading"><h2 id="list-title">Книги <span id="count"></span></h2><span id="connection" role="status">Подключаемся…</span></div>
-    <p id="empty">Загружаем книги…</p>
-    <ul id="books" aria-live="polite" aria-relevant="additions"></ul>
-  </section>
-  <noscript>Для добавления и просмотра книг включите JavaScript.</noscript>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(() => {
-  const SUPABASE_URL = 'https://cprluwubsbishqwexlso.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_N7kpNIs0MDJ_6iakg9nEPA_XABGbK7K';
-  const form = document.querySelector('#book-form');
-  const input = document.querySelector('#title');
-  const button = document.querySelector('#add');
-  const message = document.querySelector('#message');
-  const connection = document.querySelector('#connection');
-  const list = document.querySelector('#books');
-  const empty = document.querySelector('#empty');
-  const count = document.querySelector('#count');
-  const books = new Map();
-  let saving = false;
-  function notify(text, error = false) {
-    message.textContent = text;
-    message.classList.toggle('error', error);
-  }
-  function render() {
-    const fragment = document.createDocumentFragment();
-    [...books.values()].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)).forEach(book => {
-      const item = document.createElement('li');
-      item.textContent = book.title;
-      fragment.append(item);
-    });
-    list.replaceChildren(fragment);
-    count.textContent = books.size ? '(' + books.size + ')' : '';
-    empty.hidden = books.size > 0;
-    empty.textContent = 'Пока здесь пусто. Добавьте первую книгу.';
-  }
-  if (!window.supabase) {
-    connection.textContent = 'Нет подключения';
-    empty.textContent = 'Не удалось загрузить приложение. Обновите страницу.';
-    return;
-  }
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-  });
-  let loadVersion = 0;
-  async function loadBooks() {
-    const version = ++loadVersion;
-    const { data, error } = await client.from('книги').select('id,title,created_at').order('created_at', { ascending: true });
-    if (version !== loadVersion) return;
-    if (error) {
-      if (!books.size) empty.textContent = 'Не удалось загрузить книги. Проверьте подключение к интернету.';
-      notify('Ошибка загрузки списка. Попробуйте обновить страницу.', true);
-      return;
-    }
-    // Merge the snapshot with events and insert responses received while it was loading.
-    data.forEach(book => books.set(book.id, book));
-    render();
-  }
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (saving) return;
-    const title = input.value.trim();
-    if (!title) { notify('Введите название книги.', true); input.focus(); return; }
-    saving = true;
-    button.disabled = true;
-    button.textContent = 'Сохраняем…';
-    notify('');
-    try {
-      const { data, error } = await client.from('книги').insert({ title }).select('id,title,created_at').single();
-      if (error) throw error;
-      books.set(data.id, data);
-      render();
-      input.value = '';
-      notify('Книга добавлена.');
-      input.focus();
-    } catch (error) {
-      notify('Не удалось добавить книгу. Проверьте соединение и попробуйте ещё раз.', true);
-    } finally {
-      saving = false;
-      button.disabled = false;
-      button.textContent = 'Добавить';
-    }
-  });
-  client.channel('bookshelf-books')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'книги' }, payload => {
-      books.set(payload.new.id, payload.new);
-      render();
-    })
-    .subscribe(status => {
-      if (status === 'SUBSCRIBED') {
-        connection.textContent = '● Обновляется в реальном времени';
-        loadBooks();
-      } else if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
-        connection.textContent = 'Связь прервана · переподключаемся…';
-      }
-    });
-  window.addEventListener('online', loadBooks);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBooks(); });
-  button.disabled = false;
-  loadBooks();
-})();
-</script>
+<div id="root"></div>
+<noscript>Для добавления и просмотра книг включите JavaScript.</noscript>
+<script type="module" src="/frontend/src/main.jsx"></script>
 </body>
 </html>
