@@ -9,7 +9,7 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
  const [values,setValues]=useState(()=>book?{...book,loan_term:(book.loan_term||'').replace(/^на\s+/i,'')}:{id:crypto.randomUUID(),title:'',language:'',owner_name:profile?.display_name||'',telegram_url:profile?.username?'https://t.me/'+profile.username:'',offer_type:'',price:'',loan_term:'',district_id:'new-year-event'});
  const [step,setStep]=useState(0),[custom,setCustom]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const form=useRef(null),saving=useRef(false);
- useEffect(()=>{form.current?.querySelector('input:not([type=radio]), select, input[type=radio]')?.focus();},[step]);
+ useEffect(()=>{form.current?.querySelector('input:not([type=radio]), select, input[type=radio]')?.focus({preventScroll:true});},[step]);
  const change=(key,value)=>{setValues(current=>({...current,[key]:value}));setError('');};
  const validate=stage=>{
   if(stage===0){if(!values.title.trim())return 'Введите название книги.';if(!values.language)return 'Выберите язык книги.';}
