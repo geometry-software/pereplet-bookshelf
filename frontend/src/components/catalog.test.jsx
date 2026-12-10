@@ -86,12 +86,12 @@ it('offers event pickup first and saves its stable location ID',async()=>{
  expect(save.mock.calls[0][0].district_id).toBe('new-year-event');
 });
 
-it('shows newest books first and keeps numbers after removal or availability changes',()=>{
+it('shows newest books first and numbers only the currently visible books',()=>{
  const rows=[{...book,id:'oldest',title:'Oldest',created_at:'2026-12-01',catalog_number:1},{...book,id:'middle',title:'Middle',created_at:'2026-12-02',available:false,catalog_number:2},{...book,id:'newest',title:'Newest',created_at:'2026-12-03',catalog_number:3}];
  const props={books:rows,pending:new Set(),user:{id:'reader'}};
  const {container,rerender}=render(<BookGrid {...props}/>);
  expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Middle','Oldest']);
  expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 003','№ 002','№ 001']);
  rerender(<BookGrid {...props} books={[rows[0],{...rows[2],available:false}]}/>);
- expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 003','№ 001']);
+ expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 002','№ 001']);
 });

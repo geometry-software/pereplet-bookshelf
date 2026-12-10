@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 import {HashRouter,Navigate,Route,Routes} from 'react-router-dom';
 import useAccount from './hooks/useAccount';
 import useDistricts from './hooks/useDistricts';
+import useWelcomeTextAlignment from './hooks/useWelcomeTextAlignment';
 import LoginScreen from './components/LoginScreen';
 import Catalog from './components/Catalog';
 import ClubRegistration from './components/ClubRegistration';
@@ -9,6 +10,7 @@ import AdminUsers from './components/AdminUsers';
 import {Footer} from './components/Brand';
 function AccountApp() {
  const account=useAccount();
+ useWelcomeTextAlignment(!account.ready&&!account.authenticated);
  const districts=useDistricts(account.authenticated?account.user.id:null);
  useEffect(()=>{if(account.ready&&/(?:index|auth-preview)\.html$/.test(location.pathname))history.replaceState(null,'',new URL('.',location.href).pathname+location.hash);},[account.ready]);
  return <><main className={account.ready?'catalog-main':'auth-main'}>{account.ready?<Routes>
