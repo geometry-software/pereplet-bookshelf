@@ -41,7 +41,7 @@ export default function TelegramRegistration({loading,error,onVerifyingChange}) 
   finally{lock.current=false;if(mounted.current){setBusy(false);onVerifyingChange?.(false);}}
  }
  return <div className="telegram-login">
-  {challenge&&!expired&&!loading?<a className="telegram-connect" href={challenge.url} rel="noreferrer" onClick={openBot}>Зайти через Telegram</a>:<button className="telegram-connect" type="button" disabled={busy||loading||preparing} onClick={prepare}>Зайти через Telegram</button>}
+  {challenge&&!expired&&!loading?<a className="telegram-connect" href={challenge.url} rel="noreferrer" onClick={openBot}><span className="telegram-button-label">Зайти через Telegram</span></a>:<button className="telegram-connect" type="button" disabled={busy||loading||preparing} onClick={prepare}><span className="telegram-button-label">Зайти через Telegram</span></button>}
   {challenge?.opened&&<form className="login-code-card" onSubmit={event=>{event.preventDefault();verify(code);}}>
    <label htmlFor="login-code">Код из Telegram</label>
    <input ref={input} id="login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={CODE_LENGTH} placeholder="000000" value={code} disabled={busy||loading||expired} aria-describedby="code-hint" aria-invalid={Boolean(invalid)} onChange={event=>{const value=event.target.value.replace(/\D/g,'').slice(0,CODE_LENGTH);setCode(value);setInvalid('');if(value.length===CODE_LENGTH)verify(value);}}/>

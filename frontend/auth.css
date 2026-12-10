@@ -52,7 +52,7 @@
     .book-card::before { content: ""; display: block; position: absolute; top: 0; left: 16px; right: 16px; height: 3px; background: #a3babc; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .catalog-number { color: #8c897e; font: 12px/1.4 ui-monospace, monospace; letter-spacing: .08em; }
-    .book-title { font: 400 22px/1.3 Georgia, "Times New Roman", serif; letter-spacing: -.015em; margin: 12px 0 4px; }
+    .book-title { font: 400 22px/1.3 Georgia, "Times New Roman", serif; letter-spacing: -.015em; margin: 8px 0 4px; }
     .book-language { margin: 0 0 10px; color: #858279; font-size: 12px; line-height: 1.5; }
     .card-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 10px; margin: 0 0 8px; border-top: 1px solid #e4dfd3; }
     .card-details > div { display: flex; align-items: baseline; gap: 8px; }
@@ -67,7 +67,7 @@
     .edit-button:hover { background: #e3f0f1; }
     .edit-button:disabled { opacity: .3; cursor: not-allowed; }
     .edit-button svg { width: 18px; height: 18px; }
-    .status-button { min-height: 38px; padding: 8px 12px; border-radius: 20px; background: #e6efe4; color: #405d3b; font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .status-button { min-height: 30px; padding: 5px 12px; border-radius: 20px; background: #e6efe4; color: #405d3b; font-size: 13px; font-weight: 500; white-space: nowrap; }
     .status-button[aria-pressed="false"], .status-button[data-available="false"] { background: #eeece7; color: #746d63; }
     .book-card.unavailable .book-title { color: #817e77; }
     .book-card.unavailable::before { background: #d5d0c5; }
@@ -211,3 +211,9 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 .delete-book-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; }
 .delete-book-dialog h2 { font-size: 17px; margin-bottom: 16px; }
 .delete-book-dialog p { font-size: 14px; line-height: 1.5; }
+
+.welcome-caption-text, .site-credit-text, .telegram-button-label { display: inline-block; white-space: nowrap; }
+@media (max-width: 640px) {
+ .welcome-caption { font-size: 18px; }
+ .telegram-login > .telegram-connect { height: 52px; min-height: 52px; padding-block: 14px; font-size: 16px; }
+}

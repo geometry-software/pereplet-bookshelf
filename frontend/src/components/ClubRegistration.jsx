@@ -20,7 +20,7 @@ export default function ClubRegistration({profile,districts,onComplete}) {
   finally{saving.current=false;setBusy(false);}
  }
  return <section className="auth-screen" aria-labelledby="club-welcome-title">
-  <p className="welcome-caption">добро пожаловать в</p><BrandIdentity titleId="club-welcome-title"/>
+  <p className="welcome-caption"><span className="welcome-caption-text">добро пожаловать в</span></p><BrandIdentity titleId="club-welcome-title"/>
   <button className="telegram-connect" onClick={()=>setOpen(true)}>Зарегистрироваться в книжном клубе</button>
   <p className="registration-note">Вход через Telegram выполнен. Осталось указать имя и район.</p>
   {open&&<Dialog titleId="registration-title" busy={busy} onClose={()=>setOpen(false)}>
