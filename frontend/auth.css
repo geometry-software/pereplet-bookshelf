@@ -217,3 +217,8 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
  .welcome-caption { font-size: 18px; }
  .telegram-login > .telegram-connect { height: 52px; min-height: 52px; padding-block: 14px; font-size: 16px; }
 }
+
+/* Compact illustrated shelf, built from the live catalog. */
+.catalog-shelf-illustration { width: min(315px, 75%); margin: -8px auto 4px; }
+.catalog-shelf-illustration > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.catalog-shelf-illustration svg svg { overflow: hidden; }
