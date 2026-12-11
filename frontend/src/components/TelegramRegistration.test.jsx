@@ -13,28 +13,28 @@ beforeAll(()=>{
 beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();loginRequest.mockReset();supabase.auth.verifyOtp.mockReset();loginRequest.mockResolvedValue(challenge);vi.spyOn(window,'open').mockReturnValue(null);});
 afterEach(cleanup);
 async function openLogin(user) {
- const link=await screen.findByRole('link',{name:'Зайти через Telegram'});
+ const link=await screen.findByRole('link',{name:'зайти через Telegram'});
  link.addEventListener('click',event=>event.preventDefault());
  await user.click(link);return link;
 }
 describe('Telegram login',()=>{
  it('prepares a direct link without displaying code fields before the click',async()=>{
   render(<LoginScreen/>);
-  const link=await screen.findByRole('link',{name:'Зайти через Telegram'});
+  const link=await screen.findByRole('link',{name:'зайти через Telegram'});
   expect(link.href).toBe(challenge.bot_url);expect(link.getAttribute('target')).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();expect(screen.queryByRole('tab')).toBeNull();
   expect(window.open).not.toHaveBeenCalled();
  });
  it('does not request duplicate challenges under StrictMode',async()=>{
   render(<StrictMode><LoginScreen/></StrictMode>);
-  await screen.findByRole('link',{name:'Зайти через Telegram'});
+  await screen.findByRole('link',{name:'зайти через Telegram'});
   expect(loginRequest).toHaveBeenCalledTimes(1);
  });
  it('waits for session restoration before preparing Telegram login',async()=>{
   const {rerender}=render(<LoginScreen loading/>);
   expect(loginRequest).not.toHaveBeenCalled();
   rerender(<LoginScreen loading={false}/>);
-  await screen.findByRole('link',{name:'Зайти через Telegram'});
+  await screen.findByRole('link',{name:'зайти через Telegram'});
   expect(loginRequest).toHaveBeenCalledOnce();
  });
  it('uses a normal link without opening a blank tab and verifies six digits',async()=>{
@@ -54,7 +54,7 @@ describe('Telegram login',()=>{
   const user=userEvent.setup();const {unmount}=render(<LoginScreen/>);await openLogin(user);
   unmount();render(<LoginScreen/>);
   expect(screen.getByLabelText('Код из Telegram')).toBeTruthy();
-  await screen.findByRole('link',{name:'Зайти через Telegram'});
+  await screen.findByRole('link',{name:'зайти через Telegram'});
   expect(loginRequest).toHaveBeenCalledOnce();
  });
  it('keeps retry available after a preparation error',async()=>{
@@ -62,8 +62,8 @@ describe('Telegram login',()=>{
   const user=userEvent.setup();render(<LoginScreen/>);
   expect(await screen.findByText('Нет подключения')).toBeTruthy();
   loginRequest.mockResolvedValue(challenge);
-  await user.click(screen.getByRole('button',{name:'Зайти через Telegram'}));
-  expect(await screen.findByRole('link',{name:'Зайти через Telegram'})).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:'зайти через Telegram'}));
+  expect(await screen.findByRole('link',{name:'зайти через Telegram'})).toBeTruthy();
  });
  it.each(['https://example.com/bot','https://t.me/another_bot'])('rejects an unexpected bot address %s',async bot_url=>{
   loginRequest.mockResolvedValue({...challenge,bot_url});render(<LoginScreen/>);
@@ -96,11 +96,11 @@ describe('Telegram login',()=>{
   try {
    render(<LoginScreen/>);
    await act(async()=>{});
-   const link=screen.getByRole('link',{name:'Зайти через Telegram'});link.addEventListener('click',event=>event.preventDefault());
+   const link=screen.getByRole('link',{name:'зайти через Telegram'});link.addEventListener('click',event=>event.preventDefault());
    await act(async()=>{fireEvent.click(link);});
    await act(async()=>{await vi.advanceTimersByTimeAsync(600000);});
    expect(screen.getByLabelText('Код из Telegram').disabled).toBe(true);
-   expect(screen.getByRole('button',{name:'Зайти через Telegram'}).disabled).toBe(false);
+   expect(screen.getByRole('button',{name:'зайти через Telegram'}).disabled).toBe(false);
   }finally{vi.useRealTimers();}
  });
 });

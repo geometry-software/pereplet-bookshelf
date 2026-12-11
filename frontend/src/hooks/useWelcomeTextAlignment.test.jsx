@@ -4,7 +4,7 @@ import useWelcomeTextAlignment from './useWelcomeTextAlignment';
 let root;
 function Sample({active=true}) {
  useWelcomeTextAlignment(active);
- return <><span className="telegram-button-label">Зайти через Telegram</span><span className="welcome-caption-text">добро пожаловать в</span><span className="site-credit-text">made by vera_slastenova 2026</span></>;
+ return <><span className="telegram-button-label">зайти через Telegram</span><span className="welcome-caption-text">Добро пожаловать в</span><span className="site-credit-text">made by vera_slastenova 2026</span></>;
 }
 beforeEach(()=>{
  root=document.createElement('div');root.id='root';document.body.append(root);
