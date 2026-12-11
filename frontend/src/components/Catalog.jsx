@@ -38,7 +38,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
   return <><Brand/>
     <div className="account-bar"><span>{profile.display_name}</span>{isAdmin && <span className="role-label"><Icon name="admin"/> администратор</span>}{isAdmin&&<Link className="account-link" to="/admin">пользователи</Link>}<button className="secondary" onClick={signOut} disabled={signingOut}>выйти</button></div>
     <section aria-labelledby="list-title">
-      <div className="list-heading"><h2 id="list-title">книги <span>({books.length})</span></h2><button ref={addButton} id="open-add" aria-haspopup="dialog" onClick={() => open('form')}>+ добавить</button></div>
+      <div className="list-heading"><h2 id="list-title">книг на полке: <span>{books.length}</span></h2><button ref={addButton} id="open-add" aria-haspopup="dialog" onClick={() => open('form')}>+ добавить</button></div>
       <p id="message" className={notice || error ? 'error' : ''} role="status" aria-live="polite">{notice || error || warning}</p>
       {error && <button className="secondary" onClick={store.load}>Обновить список</button>}
       <BookGrid {...{books, user, isAdmin, pending}} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onToggle={toggle}/>

@@ -11,7 +11,7 @@ begin
  exception when raise_exception then null; end;
  perform public.bookshelf_complete_registration('Pickup Test','centro');
  select * into b from public.save_bookshelf_book_for_member('eeeeeee8-cccc-4ddd-8eee-000000000008','Event Pickup Test','https://t.me/test_reader','отдам',null,null,'new-year-event','ru');
- if b.district_id<>'new-year-event' or b.district<>'ОТДАМ НА НОВОМ ГОДУ' then raise exception 'Event pickup not saved'; end if;
+ if b.district_id<>'new-year-event' or b.district<>'принесу на Новый год' then raise exception 'Event pickup not saved'; end if;
 end; $$;
 reset role;
 rollback;
