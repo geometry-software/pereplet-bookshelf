@@ -33,7 +33,7 @@ it('saves a single profile response before opening the catalog',async()=>{
 });
 
 it('keeps event pickup out of the home district choices',()=>{
- render(<ClubRegistration profile={profile} districts={{...districts,items:[...districts.items,{id:'new-year-event',title:'ОТДАМ НА НОВОМ ГОДУ',kind:'event'}]}} onComplete={vi.fn()}/>);
- expect(screen.queryByRole('option',{name:/ОТДАМ НА НОВОМ ГОДУ/})).toBeNull();
+ render(<ClubRegistration profile={profile} districts={{...districts,items:[...districts.items,{id:'new-year-event',title:'принесу на Новый год',kind:'event'}]}} onComplete={vi.fn()}/>);
+ expect(screen.queryByRole('option',{name:/принесу на Новый год/})).toBeNull();
  expect(screen.getByRole('option',{name:'Центр (Centro)'})).toBeTruthy();
 });

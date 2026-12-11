@@ -23,7 +23,7 @@ it('shows editing controls only to the owner or administrator',()=>{
  rerender(<BookGrid {...props} user={{id:'other'}}/>);
  expect(screen.getByRole('button',{name:/удалить/})).toBeTruthy();
 });
-const districts={items:[{id:'centro',title:'Центр (Centro)'},{id:'campeche',title:'Кампеше (Campeche)'},{id:'new-year-event',title:'ОТДАМ НА НОВОМ ГОДУ',legacy_name:'ОТДАМ НА НОВОМ ГОДУ',kind:'event'}],loading:false,error:''};
+const districts={items:[{id:'centro',title:'Центр (Centro)'},{id:'campeche',title:'Кампеше (Campeche)'},{id:'new-year-event',title:'принесу на Новый год',legacy_name:'принесу на Новый год',kind:'event'}],loading:false,error:''};
 const profile={display_name:'Анна',username:'reader',district_id:'centro'};
 it('defaults new books to event pickup and allows choosing another district',async()=>{
  const user=userEvent.setup(),save=vi.fn().mockResolvedValue(),close=vi.fn();
@@ -86,12 +86,15 @@ it('offers event pickup first and saves its stable location ID',async()=>{
  expect(save.mock.calls[0][0].district_id).toBe('new-year-event');
 });
 
-it('shows newest books first and numbers only the currently visible books',()=>{
+it('moves unavailable books below available ones and numbers the visible books',()=>{
  const rows=[{...book,id:'oldest',title:'Oldest',created_at:'2026-12-01',catalog_number:1},{...book,id:'middle',title:'Middle',created_at:'2026-12-02',available:false,catalog_number:2},{...book,id:'newest',title:'Newest',created_at:'2026-12-03',catalog_number:3}];
  const props={books:rows,pending:new Set(),user:{id:'reader'}};
  const {container,rerender}=render(<BookGrid {...props}/>);
- expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Middle','Oldest']);
+ expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Oldest','Middle']);
  expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 003','№ 002','№ 001']);
  rerender(<BookGrid {...props} books={[rows[0],{...rows[2],available:false}]}/>);
+ expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Oldest','Newest']);
  expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 002','№ 001']);
+ rerender(<BookGrid {...props} books={rows.map(row=>({...row,available:true}))}/>);
+ expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Middle','Oldest']);
 });
