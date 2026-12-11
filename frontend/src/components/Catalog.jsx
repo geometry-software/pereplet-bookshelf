@@ -4,6 +4,7 @@ import {supabase} from '../lib/supabase';
 import {createBookStore} from '../lib/bookStore';
 import {canManageBook} from '../lib/books';
 import Brand from './Brand';
+import Bookshelf from './Bookshelf';
 import Icon from './Icons';
 import BookGrid from './BookGrid';
 import BookForm from './BookForm';
@@ -36,6 +37,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     finally {setSigningOut(false);}
   }
   return <><Brand/>
+    <Bookshelf books={books}/>
     <div className="account-bar"><span>{profile.display_name}</span>{isAdmin && <span className="role-label"><Icon name="admin"/> администратор</span>}{isAdmin&&<Link className="account-link" to="/admin">пользователи</Link>}<button className="secondary" onClick={signOut} disabled={signingOut}>выйти</button></div>
     <section aria-labelledby="list-title">
       <div className="list-heading"><h2 id="list-title">книг на полке: <span>{books.length}</span></h2><button ref={addButton} id="open-add" aria-haspopup="dialog" onClick={() => open('form')}>+ добавить</button></div>
