@@ -21,7 +21,7 @@ it('renders the requested participant fields, colored membership and collapsed d
  expect(screen.queryByRole('button',{name:'архивировать'})).toBeNull();
  const details=container.querySelector('.member-tracker');
  expect(details.open).toBe(false);
- fireEvent.click(screen.getByText('История регистрации'));
+ fireEvent.click(screen.getByRole('group',{name:'История регистрации'}).querySelector('summary'));
  expect(details.open).toBe(true);
  expect(details.querySelectorAll('li')).toHaveLength(4);
  await waitFor(()=>expect(screen.getByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ')).toBeTruthy());
