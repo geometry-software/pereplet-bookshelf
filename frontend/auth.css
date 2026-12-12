@@ -984,3 +984,13 @@ dialog.app-dialog.shelf-viewer-dialog { width:90vw; height:90dvh; max-width:calc
 .telegram-code-digits .code-digit { position:relative; }
 .telegram-code-digits .code-digit.is-caret::before { content:''; position:absolute; left:0; top:50%; width:2px; height:36px; background:var(--primary-black); transform:translateY(-50%); animation:code-caret-blink 1s step-end infinite; }
 @keyframes code-caret-blink { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
+/* Update prompts use the same centered dialog and spacing as every form. */
+.app-update-description { margin:0; color:var(--primary-black); font:400 14px/1.5 var(--font-family-base); }
+.app-update-button { height:var(--control-height); min-height:var(--control-height); padding:0 14px; border:2px solid var(--color-primary); border-radius:var(--control-radius); color:var(--color-primary); background:transparent; font:400 14px/1 var(--font-family-base); }
+.app-update-button:not(:disabled):hover { color:white; background:var(--color-primary); filter:none; }
+.profile-dialog .application-logout { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:var(--control-height); min-height:var(--control-height); margin-top:8px; padding:0 14px; }
+header:has(.header-account) { flex-wrap:nowrap; }
+header:has(.header-account) > .brand-identity { flex:0 0 auto; }
+header .header-account { flex:0 1 auto; min-width:0; max-width:calc(100% - 140px); }
+.header-account .profile-button { min-width:0; max-width:100%; flex:0 1 auto; white-space:nowrap; }
+.header-account .profile-button > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

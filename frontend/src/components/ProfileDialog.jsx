@@ -11,6 +11,7 @@ import ButtonGroup from './ButtonGroup';
 import TelegramProfileField from './TelegramProfileField';
 import ApplicationActivity from './ApplicationActivity';
 import ActivityInfo from './ActivityInfo';
+import {requestAppUpdate} from '../lib/appUpdate';
 
 export default function ProfileDialog({profile,districts={items:[]},onClose,onSave,onSignOut,signingOut=false}) {
  const [tab,setTab]=useState('profile');
@@ -57,7 +58,7 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
    {tab==='application'&&<ApplicationActivity/>}
    <FormHint>Здесь показаны последние <strong>действия</strong> <ActivityInfo/> всех участников клуба.</FormHint>
    {error&&<p className="form-error" role="alert">{error}</p>}
-   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button>{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}</div>
+   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button><button type="button" className="app-update-button" disabled={blocked} onClick={requestAppUpdate}>обновить приложение</button></div>{onSignOut&&<button type="button" className="profile-logout application-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти из приложения</button>}
   </section>
  </Dialog><LoginLoader active={busy} label="Сохраняем профиль…"/></>;
 }
