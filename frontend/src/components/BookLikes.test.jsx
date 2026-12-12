@@ -21,8 +21,8 @@ it('shows only names in the list even when legacy comments are present',async()=
  render(<BookLikes book={{...book,likes_count:2}} store={createBookLikesStore({rpc:vi.fn()},'reader')}/>);
  fireEvent.click(screen.getByRole('button',{name:/Кому понравилась/}));await screen.findByText('Анна');
  const dialog=screen.getByRole('dialog',{name:'Кому понравилось'});
- expect(screen.queryByText('Old comment')).toBeNull();expect(dialog.querySelectorAll('button')).toHaveLength(1);
- fireEvent.click(screen.getByRole('button',{name:'Закрыть окно'}));expect(screen.queryByRole('dialog')).toBeNull();
+ expect(screen.queryByText('Old comment')).toBeNull();expect(dialog.querySelectorAll('button')).toHaveLength(0);
+ fireEvent.keyDown(document,{key:'Escape'});expect(screen.queryByRole('dialog')).toBeNull();
 });
 it('allows immediate like and unlike on an owned book without confirmations',async()=>{
  const client={rpc:vi.fn().mockResolvedValueOnce({data:{likes_count:1,liked:true,revision:1}}).mockResolvedValueOnce({data:{likes_count:0,liked:false,revision:2}})};
@@ -42,6 +42,6 @@ it('keeps the count spinner until avatar pixels are ready, then opens the list',
  fireEvent.click(screen.getByRole('button',{name:/Кому понравилась/}));
  await waitFor(()=>expect(photos).toHaveLength(1));expect(screen.queryByRole('dialog')).toBeNull();expect(screen.getByRole('status',{name:'Загружаем лайки'})).toBeTruthy();
  await act(async()=>photos[0].onload());
- const dialog=await screen.findByRole('dialog',{name:'Кому понравилось'});expect(dialog.querySelector('img').getAttribute('src')).toBe('https://example.test/avatar');expect(dialog.querySelector('.telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('50px');
+ const dialog=await screen.findByRole('dialog',{name:'Кому понравилось'});expect(dialog.querySelector('img').getAttribute('src')).toBe('https://example.test/avatar');expect(dialog.querySelector('.telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('45px');
  expect(screen.queryByRole('status',{name:'Загружаем лайки'})).toBeNull();
 });

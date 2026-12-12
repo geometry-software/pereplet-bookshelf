@@ -16,14 +16,15 @@ const book={id:'1',title:'Книга',language:'ru',owner_user_id:'other',owner_
 it('shows editing controls only to the owner or administrator',()=>{
  const props={books:[book],pending:new Set(),user:{id:'reader'}};
  const {rerender}=render(<BookGrid {...props}/>);
- expect(screen.queryByRole('button',{name:/редактировать/})).toBeNull();
+ expect(screen.queryByRole('menuitem',{name:/Редактировать/})).toBeNull();
  expect(screen.queryByRole('button',{name:/доступность/})).toBeNull();
  rerender(<BookGrid {...props} isAdmin/>);
- expect(screen.queryByRole('button',{name:/редактировать/})).toBeNull();
+ expect(screen.queryByRole('menuitem',{name:/Редактировать/})).toBeNull();
  rerender(<BookGrid {...props} isAdmin mine/>);
- expect(screen.getByRole('button',{name:/редактировать/})).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:/Действия с книгой/}));
+ expect(screen.getByRole('menuitem',{name:/Редактировать/})).toBeTruthy();
  rerender(<BookGrid {...props} mine user={{id:'other'}}/>);
- expect(screen.getByRole('button',{name:/удалить/})).toBeTruthy();
+ expect(screen.getByRole('menuitem',{name:/Удалить/})).toBeTruthy();
 });
 const districts={items:[{id:'centro',title:'Centro'},{id:'campeche',title:'Campeche'},{id:'new-year-event',title:'принесу на Новый год'}],loading:false,error:''};
 const profile={display_name:'Анна',username:'reader',district_id:'centro'};
@@ -118,8 +119,8 @@ it('uses four outlined metadata icons in two rows and keeps edit actions at the 
  for(const icon of container.querySelectorAll('.card-details svg')){expect(icon.getAttribute('fill')).toBe('none');expect(icon.getAttribute('stroke-width')).toBe('1.8');}
  expect(screen.queryByText('на руках')).toBeNull();
  expect(screen.queryByText('доступно')).toBeNull();
- expect(screen.getByRole('button',{name:/редактировать/}).closest('.card-top')).toBeTruthy();
- expect(screen.getByRole('button',{name:/удалить/}).closest('.card-top')).toBeTruthy();
+ expect(screen.getByRole('button',{name:/Действия с книгой/}).closest('.card-footer')).toBeTruthy();
+ expect(container.querySelector('.card-top button')).toBeNull();
  expect(container.querySelector('.card-footer .card-actions')).toBeNull();
 });
 

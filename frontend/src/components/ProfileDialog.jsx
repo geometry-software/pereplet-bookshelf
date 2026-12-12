@@ -56,9 +56,9 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
   </form></section>
   <section hidden={tab!=='application'} role="tabpanel" id="management-application-panel" aria-labelledby="management-application-tab" className="management-panel">
    {tab==='application'&&<ApplicationActivity/>}
-   <FormHint>Здесь показаны последние <strong>действия</strong> <ActivityInfo/> всех участников клуба.</FormHint>
    {error&&<p className="form-error" role="alert">{error}</p>}
    <ApplicationInfoField disabled={blocked}/>
+   <FormHint>Здесь можно посмотреть последние <strong>действия</strong> <ActivityInfo/> участников, версию приложения и обновить её при необходимости.</FormHint>
    <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button>{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}</div>
   </section>
  </Dialog><LoginLoader active={busy} label="Сохраняем профиль…"/></>;
