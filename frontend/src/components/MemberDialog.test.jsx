@@ -18,7 +18,7 @@ it('renders the requested participant fields, colored membership and collapsed d
  expect(screen.getByRole('link',{name:'@reader'}).getAttribute('href')).toBe('https://t.me/reader');
  expect(container.querySelector('.membership-chip.pending').textContent).toBe('Регистрация');
  expect(container.querySelector('.member-books').open).toBe(true);
- expect(screen.queryByRole('button',{name:'блокировать'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'архивировать'})).toBeNull();
  const details=container.querySelector('.member-tracker');
  expect(details.open).toBe(false);
  fireEvent.click(screen.getByText('История регистрации'));
@@ -29,46 +29,46 @@ it('renders the requested participant fields, colored membership and collapsed d
 
 it('requires confirmation, preserves membership and reports a successful block',async()=>{
  const onStatusChange=vi.fn();
- supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_block_member'?{data:{user_id:'reader',status:'blocked',blocked_at:'2026-12-12T10:00:00Z'}}:{data:[]}));
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_archive_member'?{data:{user_id:'reader',status:'archived',blocked_at:'2026-12-12T10:00:00Z'}}:{data:[]}));
  const {container}=render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'registered',registration_completed_at:'2026-12-01T10:00:00Z'}} onClose={vi.fn()} onStatusChange={onStatusChange}/>);
  await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
- fireEvent.click(screen.getByRole('button',{name:'блокировать'}));
- let confirmation=screen.getByRole('dialog',{name:'Заблокировать пользователя?'});
- expect(within(confirmation).getByText('Вы уверены, что хотите заблокировать пользователя?')).toBeTruthy();
- expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_block_member',expect.anything());
- fireEvent.click(within(confirmation).getByRole('button',{name:'отмена'}));
- expect(screen.queryByRole('dialog',{name:'Заблокировать пользователя?'})).toBeNull();
- fireEvent.click(screen.getByRole('button',{name:'блокировать'}));
- confirmation=screen.getByRole('dialog',{name:'Заблокировать пользователя?'});
- fireEvent.click(within(confirmation).getByRole('button',{name:'блокировать'}));
- expect((await screen.findByText('Пользователь заблокирован')).className).toContain('snackbar-error');
- expect(onStatusChange).toHaveBeenCalledWith(expect.objectContaining({user_id:'reader',status:'blocked'}));
- expect(screen.getByText('Заблокирован')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
+ let confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
+ expect(within(confirmation).getByText('Вы уверены, что хотите архивировать пользователя?')).toBeTruthy();
+ expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_archive_member',expect.anything());
+ fireEvent.click(within(confirmation).getByRole('button',{name:'закрыть'}));
+ expect(screen.queryByRole('dialog',{name:'Архивировать пользователя?'})).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
+ confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
+ fireEvent.click(within(confirmation).getByRole('button',{name:'архивировать'}));
+ expect((await screen.findByText('Участник архивирован')).className).not.toContain('snackbar-error');
+ expect(onStatusChange).toHaveBeenCalledWith(expect.objectContaining({user_id:'reader',status:'archived'}));
+ expect(screen.getByText('Архивирован')).toBeTruthy();
  expect(container.querySelector('.membership-chip.registered').textContent).toBe('Участник');
- expect(screen.getByRole('button',{name:'разблокировать'}).className).toBe('member-unblock');
+ expect(screen.getByRole('button',{name:'восстановить'}).className).toBe('member-unblock');
 });
 it('keeps the confirmation open after a failed block so it can be retried',async()=>{
- supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_block_member'?{error:new Error('offline')}:{data:[]}));
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_archive_member'?{error:new Error('offline')}:{data:[]}));
  render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'registered'}} onClose={vi.fn()}/>);
  await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
- fireEvent.click(screen.getByRole('button',{name:'блокировать'}));
- const confirmation=screen.getByRole('dialog',{name:'Заблокировать пользователя?'});
- fireEvent.click(within(confirmation).getByRole('button',{name:'блокировать'}));
- await screen.findByText('Не удалось заблокировать пользователя. Попробуйте ещё раз.');
- expect(within(confirmation).getByRole('button',{name:'блокировать'}).disabled).toBe(false);
+ fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
+ const confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
+ fireEvent.click(within(confirmation).getByRole('button',{name:'архивировать'}));
+ await screen.findByText('Не удалось архивировать пользователя. Попробуйте ещё раз.');
+ expect(within(confirmation).getByRole('button',{name:'архивировать'}).disabled).toBe(false);
  expect(screen.queryByText('Заблокирован')).toBeNull();
 });
 
 it('unblocks a participant and restores the active status in the card and parent list',async()=>{
  const changed=vi.fn();
- supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_unblock_member'?{data:{user_id:'reader',status:'registered',blocked_at:null}}:{data:[]}));
- render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'blocked',registration_completed_at:'2026-12-01'}} onClose={vi.fn()} onStatusChange={changed}/>);
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_restore_member'?{data:{user_id:'reader',status:'registered',blocked_at:null}}:{data:[]}));
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'archived',registration_completed_at:'2026-12-01'}} onClose={vi.fn()} onStatusChange={changed}/>);
  await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
- fireEvent.click(screen.getByRole('button',{name:'разблокировать'}));
- expect((await screen.findByText('Пользователь разблокирован')).className).not.toContain('snackbar-error');
- expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_unblock_member',{p_user_id:'reader'});
+ fireEvent.click(screen.getByRole('button',{name:'восстановить'}));
+ expect((await screen.findByText('Участник восстановлен')).className).not.toContain('snackbar-error');
+ expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_restore_member',{p_user_id:'reader'});
  expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'registered',blocked_at:null}));
- expect(screen.getByRole('button',{name:'блокировать'})).toBeTruthy();
+ expect(screen.getByRole('button',{name:'архивировать'})).toBeTruthy();
  expect(screen.queryByText('Заблокирован')).toBeNull();
 });
 

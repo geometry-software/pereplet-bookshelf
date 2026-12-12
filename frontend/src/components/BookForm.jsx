@@ -1,5 +1,5 @@
 import InputField from './InputField';
-import ValidationNotice from './ValidationNotice';
+import FormHint from './FormHint';
 import OptionField from './OptionField';
 import {useRef,useState} from 'react';
 import Dialog from './Dialog';
@@ -8,14 +8,15 @@ import DistrictSelect from './DistrictSelect';
 import {languages,bookLanguages,bookConditions,normalizeTelegram} from '../lib/books';
 import {resolveDistrict} from '../lib/districts';
 const steps=['Книга','Условия','Район'];
+const stepHints=['Укажите название и язык книги. Автора можно не заполнять.','Выберите условия передачи. Для продажи укажите стоимость.','Выберите район передачи или «Принесу на НГ».'];
 export default function BookForm({book,user,profile,districts={items:[],loading:false,error:''},onSave,onClose,onOpenProfile}) {
  const editing=Boolean(book);
  const [values,setValues]=useState(()=>book?{...book,owner_name:book.owner_name||profile?.display_name||'',loan_term:(book.loan_term||'').replace(/^на\s+/i,'')}:{id:crypto.randomUUID(),title:'',author:'',language:'',owner_name:profile?.display_name||'',offer_type:'',price:'',loan_term:'',district_id:'new-year-event'});
  const profileTelegram=normalizeTelegram(profile?.telegram_url||(profile?.username?'https://t.me/'+profile.username:''));
  const telegram=editing?book.telegram_url:profileTelegram;
- const [step,setStep]=useState(0),[custom,setCustom]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [step,setStep]=useState(0),[custom,setCustom]=useState(book?.custom_district||''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const saving=useRef(false);
- const [invalidFields,setInvalidFields]=useState({}),[validationNotice,setValidationNotice]=useState(0);
+ const [invalidFields,setInvalidFields]=useState({});
  const conditionValue=bookConditions.find(item=>item.id===values.offer_type)?.value;
  const [priceError,setPriceError]=useState('');
  const updatePrice=raw=>{change('price',raw.replace(/\D/g,'').slice(0,3));setPriceError(/\D/.test(raw)?'допустимы только цифры':raw.length>3?'не более 3 цифр':'');};
@@ -30,8 +31,8 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
    if(draft.offer_type==='продам'&&!/^[0-9]{1,3}$/.test(draft.price||''))invalid.price=draft.price?'допустимы только цифры':'укажите стоимость в реалах';
   }
   if(stages.includes(2)){
-   if(!draft.district_id||(draft.district_id!=='__other'&&!districts.items.some(item=>item.id===draft.district_id)))invalid.district_id='выберите район';
-   if(draft.district_id==='__other'&&!customTitle.trim())invalid.customDistrict='введите название района';
+   if(!draft.district_id||(draft.district_id!=='99'&&!districts.items.some(item=>item.id===draft.district_id)))invalid.district_id='выберите район';
+   if(draft.district_id==='99'&&!customTitle.trim())invalid.customDistrict='введите название района';
   }
   return invalid;
  };
@@ -49,15 +50,15 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
   const invalid=validate(stages);
   if(stages.includes(1)&&values.offer_type==='продам'&&priceError)invalid.price=priceError;
   setInvalidFields(invalid);setError('');
-  if(Object.keys(invalid).length){setValidationNotice(current=>current+1);return;}
-  setValidationNotice(0);
+  if(Object.keys(invalid).length){return;}
+
   if(stages.includes(1)&&!normalizeTelegram(telegram)){setError('Укажите Telegram в профиле перед добавлением книги.');return;}
   if(!editing&&step<2){setStep(step+1);return;}
   saving.current=true;setBusy(true);setError('');
   try {
    const districtId=await resolveDistrict(values.district_id,custom);
-   await onSave({...values,title:values.title.trim(),author:values.author?.trim()||null,owner_name:editing?book.owner_name:profile?.display_name?.trim(),telegram_url:normalizeTelegram(telegram),district_id:districtId,price:values.offer_type==='продам'?values.price.trim():null,loan_term:values.offer_type==='одолжу'?(values.loan_term?.trim()||null):null});
-   if(values.district_id==='__other')await districts.refresh?.();
+   await onSave({...values,title:values.title.trim(),author:values.author?.trim()||null,owner_name:editing?book.owner_name:profile?.display_name?.trim(),telegram_url:normalizeTelegram(telegram),district_id:districtId,custom_district:districtId==='99'?custom.trim():null,price:values.offer_type==='продам'?values.price.trim():null,loan_term:values.offer_type==='одолжу'?(values.loan_term?.trim()||null):null});
+   if(values.district_id==='99')await districts.refresh?.();
    onClose();
   } catch {setError('Не удалось сохранить книгу. Проверьте подключение и попробуйте ещё раз.');}
   finally{saving.current=false;setBusy(false);}
@@ -69,20 +70,18 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
     <InputField label="Название книги" id="title" invalid={Boolean(invalidFields.title)} error={invalidFields.title||''} value={values.title} onChange={event=>change('title',event.target.value)} maxLength={300} required disabled={busy}/>
     <InputField id="author" label={<>Автор книги <span className="optional-field">(необязательно)</span></>} value={values.author||''} onChange={event=>change('author',event.target.value)} maxLength={160} disabled={busy}/>
     <OptionField label="Язык книги" invalid={Boolean(invalidFields.language)} error={invalidFields.language||''} name="language" options={bookLanguages} value={values.language} onChange={value=>change('language',value)} disabled={busy}/>
-    {!editing&&<p className="registration-note step-description">Укажите название книги, при желании автора и язык книги.</p>}
    </section>}
    {(editing||step===1)&&<section className="book-form-section" aria-label="Условия">
     {!editing&&!profileTelegram&&<p className="registration-note">Добавьте Telegram в профиле. <button type="button" className="text-button" disabled={busy} onClick={onOpenProfile}>Открыть профиль</button></p>}
     <OptionField label="Условия" invalid={Boolean(invalidFields.offer_type)} error={invalidFields.offer_type||''} name="offer_type" options={bookConditions} value={values.offer_type} onChange={value=>change('offer_type',value)} disabled={busy}/>
     {conditionValue?.id==='price'&&<div className="field"><InputField label={conditionValue.title} id="price" invalid={Boolean(invalidFields.price)} value={values.price||''} onChange={event=>updatePrice(event.target.value)} onKeyDown={event=>{if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/[0-9]/.test(event.key)){event.preventDefault();setPriceError('допустимы только цифры');}}} onPaste={event=>{event.preventDefault();const input=event.currentTarget,raw=event.clipboardData.getData('text');updatePrice((values.price||'').slice(0,input.selectionStart)+raw+(values.price||'').slice(input.selectionEnd));}} error={priceError||invalidFields.price||''} inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3} disabled={busy} required/></div>}
     {conditionValue?.id==='loan_term'&&<div className="field"><InputField id="loan_term" label={<>{conditionValue.title} <span className="optional-field">(необязательно)</span></>} value={values.loan_term||''} onChange={event=>change('loan_term',event.target.value)} maxLength={120} disabled={busy}/></div>}
-    {!editing&&<p className="registration-note step-description">Выберите условия передачи: отдать, продать или одолжить. Для продажи укажите стоимость, срок займа — по желанию.</p>}
    </section>}
-   {(editing||step===2)&&<section className="book-form-section" aria-label="Район передачи книги"><DistrictSelect includeEvents invalid={Boolean(invalidFields.district_id)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district_id||''} customError={invalidFields.customDistrict||''} items={districts.items} value={values.district_id} onChange={value=>change('district_id',value)} customTitle={custom} onCustomChange={changeCustom} disabled={busy||districts.loading}/>{!editing&&<p className="registration-note step-description">Можно передать книгу на Новом году или выбрать другой район.</p>}</section>}
+   {(editing||step===2)&&<section className="book-form-section" aria-label="Район передачи книги"><DistrictSelect includeEvents invalid={Boolean(invalidFields.district_id)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district_id||''} customError={invalidFields.customDistrict||''} items={districts.items} value={values.district_id} onChange={value=>change('district_id',value)} customTitle={custom} onCustomChange={changeCustom} disabled={busy||districts.loading}/></section>}
+   {!editing&&<FormHint>{stepHints[step]}</FormHint>}
    {districts.error&&<p className="form-error" role="alert">{districts.error} <button className="text-button" type="button" onClick={districts.refresh}>Повторить</button></p>}
    {error&&<p className="form-error" role="alert">{error}</p>}
-   <div className="dialog-actions book-form-actions"><button className="secondary" type="button" disabled={busy} onClick={onClose}>отмена</button><div className="book-form-primary-actions">{!editing&&step>0&&<button className="secondary" type="button" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>назад</button>}<button disabled={busy||districts.loading||Boolean(districts.error)}>{busy?'сохраняем…':editing||step===2?'сохранить':'далее'}</button></div></div>
+   <div className="dialog-actions book-form-actions"><button className="secondary" type="button" disabled={busy} onClick={onClose}>закрыть</button><div className="book-form-primary-actions">{!editing&&step>0&&<button className="secondary" type="button" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>назад</button>}<button disabled={busy||districts.loading||Boolean(districts.error)}>{busy?'сохраняем…':editing||step===2?'сохранить':'далее'}</button></div></div>
   </form>
-  {validationNotice>0&&<ValidationNotice key={validationNotice}/>}
  </Dialog>;
 }

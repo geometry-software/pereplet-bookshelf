@@ -19,8 +19,10 @@ it('shows editing controls only to the owner or administrator',()=>{
  expect(screen.queryByRole('button',{name:/редактировать/})).toBeNull();
  expect(screen.queryByRole('button',{name:/доступность/})).toBeNull();
  rerender(<BookGrid {...props} isAdmin/>);
+ expect(screen.queryByRole('button',{name:/редактировать/})).toBeNull();
+ rerender(<BookGrid {...props} isAdmin mine/>);
  expect(screen.getByRole('button',{name:/редактировать/})).toBeTruthy();
- rerender(<BookGrid {...props} user={{id:'other'}}/>);
+ rerender(<BookGrid {...props} mine user={{id:'other'}}/>);
  expect(screen.getByRole('button',{name:/удалить/})).toBeTruthy();
 });
 const districts={items:[{id:'centro',title:'Centro'},{id:'campeche',title:'Campeche'},{id:'new-year-event',title:'принесу на Новый год'}],loading:false,error:''};
@@ -34,7 +36,7 @@ it('defaults new books to event pickup and allows choosing another district',asy
  await user.type(screen.getByLabelText('Название книги'),'Мастер и Маргарита');
  expect(screen.getByLabelText(/Автор книги/).required).toBe(false);
  await user.type(screen.getByLabelText(/Автор книги/),'Михаил Булгаков');await next();
- expect(await screen.findByText('Ошибка валидации. Проверьте выделенные поля.')).toBeTruthy();
+ expect(screen.queryByText('Ошибка валидации. Проверьте выделенные поля.')).toBeNull();
  expect(screen.getByRole('group',{name:'Язык книги'}).getAttribute('aria-invalid')).toBe('true');
  await user.click(screen.getByLabelText('русский'));await next();
  expect(screen.getByText('Книга').closest('li').className).toBe('completed');
@@ -84,8 +86,8 @@ it('offers event pickup first and saves its stable location ID',async()=>{
  render(<BookForm book={{...book,district_id:'centro'}} user={{id:'other'}} profile={profile} districts={locations} onSave={save} onClose={close}/>);
  const select=screen.getByRole('combobox',{name:'Район'});
  await user.click(select);
- expect(screen.getAllByRole('option')[0].textContent).toContain('принесу на Новый год');
- await user.click(screen.getByRole('option',{name:/принесу на Новый год/}));
+ expect(screen.getAllByRole('option')[0].textContent).toContain('Принесу на НГ');
+ await user.click(screen.getByRole('option',{name:/Принесу на НГ/}));
  expect(select.className).toContain('pickup-event-selected');
  await user.click(screen.getByRole('button',{name:'сохранить'}));
  await waitFor(()=>expect(close).toHaveBeenCalledOnce());
@@ -106,7 +108,7 @@ it('shows newest books first regardless of legacy availability and numbers the v
 });
 
 it('uses four outlined metadata icons in two rows and keeps edit actions at the top without a status control',()=>{
- const {container}=render(<BookGrid books={[{...book,available:false}]} user={{id:'other'}} pending={new Set()}/>);
+ const {container}=render(<BookGrid mine books={[{...book,available:false}]} user={{id:'other'}} pending={new Set()}/>);
  expect(container.querySelector('.card-details').children).toHaveLength(4);
  expect(container.querySelector('.lucide-globe')).toBeTruthy();
  expect(container.querySelector('.lucide-hand-helping')).toBeTruthy();
@@ -156,7 +158,7 @@ it('marks every missing edit field at once, clears corrected fields and never se
  expect(screen.getByText('выберите язык книги')).toBeTruthy();
  expect(screen.getByText('укажите стоимость в реалах')).toBeTruthy();
  expect(screen.getByText('выберите район')).toBeTruthy();
- expect(await screen.findByText('Ошибка валидации. Проверьте выделенные поля.')).toBeTruthy();
+ expect(screen.queryByText('Ошибка валидации. Проверьте выделенные поля.')).toBeNull();
  expect(screen.queryByText('Введите название книги.')).toBeNull();
  expect(save).not.toHaveBeenCalled();
  fireEvent.change(title,{target:{value:'Исправленная книга'}});
@@ -184,7 +186,7 @@ it('validates only the active creation step and blocks advancing until it is com
  expect(screen.queryByRole('combobox',{name:'Район'})).toBeNull();expect(save).not.toHaveBeenCalled();
 });
 it('highlights a missing custom district name without rejecting a chosen district',()=>{
- const save=vi.fn();render(<BookForm book={{...book,district_id:'__other'}} profile={profile} districts={districts} onSave={save} onClose={vi.fn()}/>);
+ const save=vi.fn();render(<BookForm book={{...book,district_id:'99'}} profile={profile} districts={districts} onSave={save} onClose={vi.fn()}/>);
  fireEvent.click(screen.getByRole('button',{name:'сохранить'}));
  expect(screen.getByLabelText('Название района').getAttribute('aria-invalid')).toBe('true');
  expect(screen.getByRole('combobox',{name:'Район'}).getAttribute('aria-invalid')).toBe('false');
@@ -204,14 +206,14 @@ it('shows the book creation date next to language in the metadata',()=>{
 it('keeps book field markup the same between editing and creation',()=>{
  const {container,unmount}=render(<BookForm book={{...book,district_id:'centro'}} profile={profile} districts={districts} onSave={vi.fn()} onClose={vi.fn()}/>);
  const fields=[...container.querySelectorAll('section[aria-label="Книга"] input:not([type="radio"])')].map(input=>({id:input.id,className:input.className}));
- expect(screen.queryByText(/Укажите название книги, при желании автора/)).toBeNull();unmount();
+ expect(screen.queryByText(/Укажите название и язык книги/)).toBeNull();unmount();
  const add=render(<BookForm profile={profile} districts={districts} onSave={vi.fn()} onClose={vi.fn()}/>);
  expect([...add.container.querySelectorAll('section[aria-label="Книга"] input:not([type="radio"])')].map(input=>({id:input.id,className:input.className}))).toEqual(fields);
- expect(screen.getByText(/Укажите название книги, при желании автора/)).toBeTruthy();
+ expect(screen.getByText(/Укажите название и язык книги/)).toBeTruthy();
  fireEvent.change(screen.getByLabelText('Название книги'),{target:{value:'Новая книга'}});fireEvent.click(screen.getByLabelText('русский'));fireEvent.click(screen.getByRole('button',{name:'далее'}));
- const back=screen.getByRole('button',{name:'назад'}),next=screen.getByRole('button',{name:'далее'}),cancel=screen.getByRole('button',{name:'отмена'});
+ const back=screen.getByRole('button',{name:'назад'}),next=screen.getByRole('button',{name:'далее'}),cancel=screen.getByRole('button',{name:'закрыть'});
  expect(back.parentElement).toBe(next.parentElement);expect(cancel.parentElement).not.toBe(next.parentElement);
- expect(screen.getByText(/Выберите условия передачи: отдать/)).toBeTruthy();
+ expect(screen.getByText(/Выберите условия передачи\./)).toBeTruthy();
 });
 it('hides owner inputs and preserves owner identity when an administrator edits a book',async()=>{
  const save=vi.fn().mockResolvedValue();render(<BookForm book={{...book,district_id:'centro'}} profile={profile} districts={districts} onSave={save} onClose={vi.fn()}/>);
@@ -224,13 +226,23 @@ it('hides owner inputs and preserves owner identity when an administrator edits 
 it('refreshes the district directory after a custom pickup location is saved so editing can resolve its ID',async()=>{
  const save=vi.fn().mockResolvedValue(),close=vi.fn(),refresh=vi.fn().mockResolvedValue();
  supabase.rpc.mockResolvedValue({data:'custom-bairro-novo'});
- render(<BookForm book={{...book,district_id:'__other'}} profile={profile} districts={{...districts,refresh}} onSave={save} onClose={close}/>);
+ render(<BookForm book={{...book,district_id:'99'}} profile={profile} districts={{...districts,refresh}} onSave={save} onClose={close}/>);
  fireEvent.change(screen.getByLabelText('Название района'),{target:{value:'Bairro Novo'}});
  fireEvent.click(screen.getByRole('button',{name:'сохранить'}));
  await waitFor(()=>expect(close).toHaveBeenCalledOnce());
- expect(save.mock.calls[0][0].district_id).toBe('custom-bairro-novo');expect(refresh).toHaveBeenCalledOnce();
+ expect(save.mock.calls[0][0].district_id).toBe('99');expect(refresh).toHaveBeenCalledOnce();
 });
 it.each([['Михаил Булгаков','Книга, Михаил Булгаков'],['','Книга'],[null,'Книга']])('appends an optional author to the book title without a trailing comma', (author,expected)=>{
  const {container}=render(<BookGrid books={[{...book,author}]} pending={new Set()} user={{id:'reader'}}/>);
  const title=container.querySelector('.book-title');expect(title.textContent).toBe(expected);expect(title.title).toBe(expected);
+});
+it.each([[true,'На полке'],[false,'Убрана с полки']])('replaces the owner contact with a status chip only in my books', (available,label)=>{
+ const {container,rerender}=render(<BookGrid books={[{...book,available}]} pending={new Set()} user={{id:'other'}} mine/>);
+ expect(screen.queryByText('написать владельцу:')).toBeNull();expect(container.querySelector('.shelf-state-chip').textContent).toBe(label);
+ rerender(<BookGrid books={[{...book,available}]} pending={new Set()} user={{id:'other'}}/>);
+ expect(screen.getByText('написать владельцу:')).toBeTruthy();expect(container.querySelector('.shelf-state-chip')).toBeNull();
+});
+it('restores a saved personal pickup label when editing district 99',()=>{
+ render(<BookForm book={{...book,district_id:'99',custom_district:'Personal pickup'}} profile={profile} districts={districts} onSave={vi.fn()} onClose={vi.fn()}/>);
+ expect(screen.getByLabelText('Название района').value).toBe('Personal pickup');
 });

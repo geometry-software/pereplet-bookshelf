@@ -1,4 +1,5 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {StrictMode} from 'react';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {MemoryRouter,Route,Routes} from 'react-router-dom';
 import Catalog from './Catalog';
@@ -11,7 +12,7 @@ vi.mock('../lib/bookStore',()=>({createBookStore:()=>mocks.store}));
 vi.mock('../lib/supabase',()=>({supabase:{channel:vi.fn(()=>{const channel={on:vi.fn(()=>channel),subscribe:vi.fn(()=>channel)};return channel;}),removeChannel:vi.fn(),realtime:{setAuth:vi.fn().mockResolvedValue()},rpc:vi.fn(),auth:{signOut:vi.fn()}}}));
 import {supabase} from '../lib/supabase';
 beforeEach(()=>{
- vi.clearAllMocks();
+ vi.clearAllMocks();localStorage.clear();
  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
 });
@@ -24,11 +25,11 @@ it('keeps the header across nested pages, loads all users and refreshes with a s
  const header=container.querySelector('header');
  expect(screen.getByRole('button',{name:Array.from('ОченьДлинноеИмяПользователя').slice(0,15).join('')+'...'})).toBeTruthy();
  expect(screen.queryByText('Другое имя Фамилия')).toBeNull();
- fireEvent.click(screen.getByRole('link',{name:'пользователи'}));
+ fireEvent.click(screen.getByRole('button',{name:'Пользователи'}));
  await screen.findByText('Читатель 100');
  expect(container.querySelector('header')).toBe(header);
- expect(screen.getByRole('heading',{name:'пользователей: 101'})).toBeTruthy();
- expect(screen.queryByRole('button',{name:'добавить'})).toBeNull();
+ expect(screen.queryByRole('heading',{name:/пользователей:/})).toBeNull();
+ expect(screen.getByRole('button',{name:'добавить'})).toBeTruthy();
  expect(screen.queryByRole('columnheader',{name:'Telegram'})).toBeNull();
  expect(screen.queryByRole('button',{name:'Далее'})).toBeNull();
  expect(screen.getAllByRole('columnheader').map(node=>node.textContent)).toEqual(['Имя','Статус','Район']);
@@ -51,17 +52,49 @@ it('keeps the header across nested pages, loads all users and refreshes with a s
  fireEvent.click(screen.getByRole('button',{name:'закрыть'}));
  fireEvent.click(screen.getByRole('button',{name:'Обновить список'}));
  await screen.findByText('Список обновлён');
- fireEvent.click(screen.getByRole('link',{name:'книги'}));
+ fireEvent.click(screen.getByRole('button',{name:'Книги на полке: 0'}));
  await waitFor(()=>expect(screen.getByRole('button',{name:'добавить'})).toBeTruthy());
  expect(container.querySelector('header')).toBe(header);
 });
-it('toggles between my and all books and keeps the toggle immediately before add',async()=>{
+it('keeps all and mine modes together on the left and shared actions on the right',async()=>{
  const props={user:{id:'reader'},profile:{display_name:'Анна'},session:{access_token:'token'},districts:{items:[],loading:false}};
  const {container}=render(<MemoryRouter><Routes><Route path="/" element={<Catalog {...props}/>}/></Routes></MemoryRouter>);
- const mine=await screen.findByRole('button',{name:'мои книги'});
- expect(mine.textContent).toBe('');expect(mine.classList.contains('toolbar-button')).toBe(true);
- expect(mine.nextElementSibling).toBe(screen.getByRole('button',{name:'добавить'}));
- expect(mine.querySelector('.lucide-book-open')).toBeTruthy();
- fireEvent.click(mine);expect(screen.getByRole('button',{name:'все книги'})).toBeTruthy();
- fireEvent.click(screen.getByRole('button',{name:'все книги'}));expect(screen.getByRole('button',{name:'мои книги'})).toBeTruthy();
+ const mine=await screen.findByRole('button',{name:'Мои книги: 0'}),all=screen.getByRole('button',{name:'Книги на полке: 0'});
+ expect(all.getAttribute('aria-pressed')).toBe('true');
+ fireEvent.click(mine);expect(mine.getAttribute('aria-pressed')).toBe('true');expect(all.getAttribute('aria-pressed')).toBe('false');
+ fireEvent.click(all);expect(all.getAttribute('aria-pressed')).toBe('true');
+ const toolbar=container.querySelector('.catalog-toolbar');
+ expect(toolbar.firstElementChild.firstElementChild.classList.contains('catalog-modes')).toBe(true);
+ expect(toolbar.firstElementChild.lastElementChild).toBe(screen.getByRole('button',{name:'Обновить список'}));
+ expect(toolbar.lastElementChild.children[0]).toBe(screen.getByRole('button',{name:'добавить'}));
+ expect(toolbar.lastElementChild.children).toHaveLength(1);
+});
+
+it('finishes initial users loading and repeated mine-to-users transitions including a failed request',async()=>{
+ let pending=[];
+ supabase.rpc.mockImplementation(name=>name==='bookshelf_all_members'?new Promise(resolve=>pending.push(resolve)):Promise.resolve({data:[]}));
+ const props={user:{id:'admin'},profile:{display_name:'Вера'},session:{access_token:'token'},isAdmin:true,districts:{items:[],loading:false}};
+ const {container}=render(<StrictMode><MemoryRouter initialEntries={['/users']}><Routes><Route element={<Catalog {...props}/>}><Route index element={null}/><Route path="/users" element={<AdminUsers/>}/></Route></Routes></MemoryRouter></StrictMode>);
+ await waitFor(()=>expect(pending.length).toBeGreaterThan(0));
+ pending.splice(0).forEach(resolve=>resolve({data:{users:[],total:0}}));
+ await waitFor(()=>expect(container.querySelector('.login-loader[open]')).toBeNull());
+ for(let i=0;i<3;i++){
+  fireEvent.click(screen.getByRole('button',{name:'Мои книги: 0'}));
+  await waitFor(()=>expect(container.querySelector('.login-loader[open]')).toBeNull());
+  fireEvent.click(screen.getByRole('button',{name:'Пользователи'}));
+  await waitFor(()=>expect(pending.length).toBeGreaterThan(0));
+  pending.splice(0).forEach(resolve=>resolve(i===1?{error:new Error('offline')}:{data:{users:[],total:0}}));
+  await waitFor(()=>expect(container.querySelector('.login-loader[open]')).toBeNull());
+ }
+});
+
+it('restores the chosen sort after leaving and reopening users',async()=>{
+ supabase.rpc.mockResolvedValue({data:{total:2,users:[{user_id:'1',display_name:'Анна',district:'Zulu',status:'registered'},{user_id:'2',display_name:'Вера',district:'Alpha',status:'registered'}]}});
+ const props={user:{id:'admin'},profile:{display_name:'Вера'},session:{access_token:'token'},isAdmin:true,districts:{items:[],loading:false}};
+ render(<MemoryRouter initialEntries={['/users']}><Routes><Route element={<Catalog {...props}/>}><Route index element={null}/><Route path="/users" element={<AdminUsers/>}/></Route></Routes></MemoryRouter>);
+ await screen.findByText('Анна');fireEvent.click(screen.getByRole('button',{name:'Район'}));fireEvent.click(screen.getByRole('button',{name:'Район'}));
+ expect(screen.getByRole('columnheader',{name:'Район'}).getAttribute('aria-sort')).toBe('descending');
+ fireEvent.click(screen.getByRole('button',{name:'Мои книги: 0'}));fireEvent.click(screen.getByRole('button',{name:'Пользователи'}));
+ await screen.findByText('Анна');expect(screen.getByRole('columnheader',{name:'Район'}).getAttribute('aria-sort')).toBe('descending');
+ expect(screen.getAllByRole('row')[1].textContent).toContain('Анна');
 });

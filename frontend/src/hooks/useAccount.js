@@ -39,7 +39,7 @@ export default function useAccount() {
       try {
         const blocked=await supabase.rpc('bookshelf_is_blocked');
         if(blocked.error)throw blocked.error;
-        if(blocked.data===true){if(alive){loadedUser.current=userId;setAccount({loading:false,userId,blocked:true,isAdmin:false,error:'Доступ к клубу заблокирован администратором.'});}return;}
+        if(blocked.data===true){if(alive){loadedUser.current=userId;setAccount({loading:false,userId,blocked:true,isAdmin:false,error:'Ваш аккаунт заархивирован. Обратитесь к администратору.'});}return;}
         const visit=await supabase.rpc('bookshelf_touch_visit');
         if(visit.error)throw visit.error;
         if(visit.data&&!visit.data.location_checked_at)void loginRequest('visit').catch(()=>{});
@@ -48,7 +48,7 @@ export default function useAccount() {
           return;
         }
         const [profile, admin] = await Promise.all([
-          supabase.from('bookshelf_profiles').select('user_id,username,telegram_url,telegram_first_name,telegram_last_name,display_name,verified_at,district_id,registration_completed_at').eq('user_id', userId).single(),
+          supabase.from('bookshelf_profiles').select('user_id,username,telegram_username,telegram_url,telegram_first_name,telegram_last_name,display_name,verified_at,district_id,custom_district,avatar_path,avatar_captured_at,registration_completed_at').eq('user_id', userId).single(),
           supabase.rpc('bookshelf_is_admin'),
         ]);
         if (profile.error || admin.error || !profile.data?.verified_at) throw new Error();
@@ -71,7 +71,7 @@ export default function useAccount() {
   useEffect(()=>{
     if(!userId)return;
     let alive=true;
-    const block=()=>{if(alive)setAccount(current=>({...current,loading:false,userId,blocked:true,isAdmin:false,error:'Доступ к клубу заблокирован администратором.'}));};
+    const block=()=>{if(alive)setAccount(current=>({...current,loading:false,userId,blocked:true,isAdmin:false,error:'Ваш аккаунт заархивирован. Обратитесь к администратору.'}));};
     const check=()=>{supabase.rpc('bookshelf_is_blocked').then(({data,error})=>{if(error||!alive)return;if(data===true)block();else if(blockedRef.current)setLoginVersion(value=>value+1);}).catch(()=>{});};
     const visible=()=>{if(!document.hidden)check();};
     window.addEventListener('focus',check);document.addEventListener('visibilitychange',visible);

@@ -81,7 +81,7 @@ function BookSpine({book,width,height,index,id,ornament}){
  </g>;
 }
 const SHELF_Y=150;
-export default function Bookshelf({books,loading=false}) {
+export default function Bookshelf({books,loading=false,onOpen}) {
  const id=useId().replace(/[^a-z0-9_-]/gi,'');
  const ordered=[...books].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).slice(0,15);
  const lastId=ordered.at(-1)?.id;
@@ -114,8 +114,8 @@ export default function Bookshelf({books,loading=false}) {
  },[fallId,settled,bottomId]);
  const count=Math.round(ordered.length*.45);
  const ornaments=new Map(Array.from({length:count},(_,i)=>[ordered[Math.floor((i+.5)*ordered.length/count)].id,i]));
- const cut=10;
- const rows=ordered.length>10?[ordered.slice(0,cut),ordered.slice(cut)]:[ordered];
+ const rows=[ordered];
+ let shelfWidth=600;
  const layouts=rows.map((row,rowIndex)=>{
   const specs=row.map(book=>({book,index:ordered.indexOf(book),width:36+seedFor(book.id)%23,height:105+seedFor(book.id)%30}));
   const bottom=specs.find(item=>item.book.id===bottomId);
@@ -123,7 +123,8 @@ export default function Bookshelf({books,loading=false}) {
   const uprightWidth=upright.reduce((sum,item,index)=>sum+item.width*(index===upright.length-1?1:.92),0);
   const stackWidth=bottom?bottom.height:0;
   const naturalWidth=uprightWidth+(bottom?bottom.width+stackWidth:0);
-  const scale=Math.min(1,480/Math.max(1,naturalWidth)),left=(600-naturalWidth*scale)/2;
+  shelfWidth=Math.max(600,naturalWidth+120);
+  const scale=1,left=(shelfWidth-naturalWidth)/2;
   let x=left;
   const positions=new Map();
   upright.forEach(item=>{positions.set(item.book.id,{x:x+item.width*scale,y:SHELF_Y,pose:'upright'});x+=item.width*scale*.92;});
@@ -133,11 +134,11 @@ export default function Bookshelf({books,loading=false}) {
  });
  const shelfTop=ordered.length?Math.min(...layouts[0].specs.map(item=>SHELF_Y-item.height*layouts[0].scale)):15;
  if(!loading&&!books.length)return null;
- return <div className="catalog-shelf-illustration" style={{'--shelf-aspect':`600 / ${rows.length*180-shelfTop+(2-rows.length)*36}`}}>
-  <svg viewBox={`0 ${shelfTop} 600 ${rows.length*180-shelfTop}`} role="img" aria-label={`Книжная полка: ${ordered.length?ordered.map(book=>book.title).join('; '):'пока пусто'}`}>
+ return <div className={`catalog-shelf-illustration${onOpen?' is-interactive':''}`} role={onOpen?'button':undefined} tabIndex={onOpen?0:undefined} aria-label={onOpen?'Увеличить книжную полку':undefined} aria-haspopup={onOpen?'dialog':undefined} onClick={onOpen} onKeyDown={onOpen?event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onOpen();}}:undefined} style={{'--shelf-width':`${shelfWidth*.525}px`,'--shelf-aspect':`${shelfWidth} / ${180-shelfTop+36}`}}>
+  <svg viewBox={`0 ${shelfTop} ${shelfWidth} ${180-shelfTop}`} role="img" aria-label={`Книжная полка: ${ordered.length?ordered.map(book=>book.title).join('; '):'пока пусто'}`}>
    <defs>{colors.map((color,index)=><filter key={color} id={`${id}-tint-${index}`} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values={tintMatrix(color)}/></filter>)}</defs>
    {layouts.map(({specs,positions,scale,rowIndex})=><g key={rowIndex} transform={`translate(0 ${rowIndex*180})`}>
-    <ellipse cx="300" cy="160" rx="246" ry="5" fill="#775a38" opacity=".08"/>
+    <ellipse cx={shelfWidth/2} cy="160" rx={(shelfWidth-108)/2} ry="5" fill="#775a38" opacity=".08"/>
     {specs.map(item=>{
      const position=positions.get(item.book.id),width=item.width*scale,height=item.height*scale;
      const bottom=position.level==='bottom';
@@ -148,7 +149,7 @@ export default function Bookshelf({books,loading=false}) {
       </g>
      </g>;
     })}
-    <svg data-shelf-surface x="45" y={SHELF_Y-3.5} width="510" height="28" viewBox="20 1016 1220 96" preserveAspectRatio="none"><image href={shelfSprites} width="1254" height="1254"/></svg>
+    <svg data-shelf-surface x="45" y={SHELF_Y-3.5} width={shelfWidth-90} height="28" viewBox="20 1016 1220 96" preserveAspectRatio="none"><image href={shelfSprites} width="1254" height="1254"/></svg>
    </g>)}
   </svg>
  </div>;

@@ -7,7 +7,7 @@ function setup(scope='all') {
   const reads=[], writes=[];
   const channel={on:vi.fn((_type,_filter,callback)=>{if(_filter.table==='книги')event=callback;else invalidate=callback;return channel;}),subscribe:vi.fn(()=>channel)};
   const client={
-    rpc:vi.fn(name=>{expect(name).toBe(scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');const d=deferred();reads.push(d);return d.promise;}),
+    rpc:vi.fn((name,args)=>{if(name==='bookshelf_delete_book'){const d=deferred();writes.push({...d,args});return d.promise;}expect(name).toBe(scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');const d=deferred();reads.push(d);return d.promise;}),
     realtime:{setAuth:vi.fn().mockResolvedValue()},channel:vi.fn(()=>channel),removeChannel:vi.fn(),
     from:vi.fn(()=>({
       select:fields=>({is:()=>({order:()=>{const d=deferred(); reads.push(d); return d.promise.then(result=>({...result,data:result.data?.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>fields.split(',').includes(key))))}));}})}),
@@ -56,10 +56,10 @@ describe('catalog persistence and live updates',()=>{
   expect(s.store.getSnapshot().books[0].id).toBe(book.id);
   expect(s.store.getSnapshot().pending.size).toBe(0);
  });
- it('removes an already deleted book without a physical delete',async()=>{
+ it('deletes a book through the owner-checked server endpoint',async()=>{
   const s=await ready();s.reads[0].resolve({data:[book]});
   await vi.waitFor(()=>expect(s.store.getSnapshot().books).toHaveLength(1));
-  const saving=s.store.remove(book);expect(s.writes[0].patch.deleted_at).toBeTruthy();
+  const saving=s.store.remove(book);expect(s.client.rpc).toHaveBeenCalledWith('bookshelf_delete_book',{p_id:book.id});
   s.writes[0].resolve({data:null});await saving;expect(s.store.getSnapshot().books).toEqual([]);
  });
  it('ignores pending results and events after leaving the catalog',async()=>{
@@ -90,7 +90,7 @@ it('derives owner name on the server instead of sending an editable label',async
  const client={rpc:vi.fn(()=>({select:()=>({single:async()=>({data:saved})})}))};
  const store=createBookStore(client,'reader');
  await store.save({...saved,title:'Книга',author:null,offer_type:'отдам',district_id:'centro',language:'ru'});
- expect(client.rpc).toHaveBeenCalledWith('save_bookshelf_book_for_member',expect.objectContaining({p_id:book.id}));
+ expect(client.rpc).toHaveBeenCalledWith('bookshelf_save_book',expect.objectContaining({p_id:book.id}));
  expect(client.rpc.mock.calls[0][1]).not.toHaveProperty('p_owner_name');
  expect(store.getSnapshot().books[0]).toMatchObject({owner_name:'Имя для книги',owner_user_id:'reader'});
 });
@@ -128,4 +128,10 @@ it('saves shelf state and keeps the loader pending until the list has reloaded',
  expect(s.store.getSnapshot().pending.has(book.id)).toBe(true);
  s.reads[1].resolve({data:[]});await pending;
  expect(s.store.getSnapshot().pending.size).toBe(0);expect(s.store.getSnapshot().books).toEqual([]);
+});
+
+it('uses independent realtime channel names for all and mine catalogs',async()=>{
+ const all=setup('all'),mine=setup('mine');cleanups.push(all.stop,mine.stop);
+ await vi.waitFor(()=>expect(all.client.channel).toHaveBeenCalled());await vi.waitFor(()=>expect(mine.client.channel).toHaveBeenCalled());
+ expect(all.client.channel.mock.calls[0][0]).not.toBe(mine.client.channel.mock.calls[0][0]);
 });

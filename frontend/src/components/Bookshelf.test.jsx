@@ -21,7 +21,7 @@ it('updates the spines and full accessible titles when books are added, renamed 
 it('shows only the fifteen freshest books in descending date order',()=>{
  const {container}=render(<Bookshelf books={books(20)}/>);
  expect([...container.querySelectorAll('[data-shelf-book]')].map(node=>node.dataset.shelfBook)).toEqual(Array.from({length:15},(_,i)=>`book-${19-i}`));
- expect(container.querySelectorAll('[data-shelf-surface]')).toHaveLength(2);
+ expect(container.querySelectorAll('[data-shelf-surface]')).toHaveLength(1);
 });
 it('uses varied colors and typefaces with all titles reading bottom to top',()=>{
  const {container}=render(<Bookshelf books={books(5)}/>);
@@ -70,7 +70,7 @@ it('keeps one fallen book on the shelf and every other book upright',()=>{
  act(()=>vi.advanceTimersByTime(30000));
  expect(bottom.dataset.shelfOrientation).toBe('horizontal');
 });
-it('keeps eleven books across two shelves with exactly one fallen book',()=>{
+it('keeps eleven books on one shelf with exactly one fallen book',()=>{
  vi.useFakeTimers();const {container}=render(<Bookshelf books={books(11)}/>);act(()=>vi.advanceTimersByTime(2000));
  expect(container.querySelectorAll('[data-shelf-book]')).toHaveLength(11);
  expect(container.querySelectorAll('[data-shelf-orientation="horizontal"]')).toHaveLength(1);
@@ -105,4 +105,13 @@ it('reserves the widget during loading and hides it after an empty database resu
 it('keeps responsive sizing on the outer SVG and clips each book sprite',()=>{
  const style=document.createElement('style');style.textContent=readFileSync('frontend/auth.css','utf8');document.head.append(style);
  try{const {container}=render(<Bookshelf books={books(1)}/>);const outer=container.querySelector('svg'),inner=outer.querySelector('[data-spine-content] svg');expect(getComputedStyle(outer).width).toBe('100%');expect(getComputedStyle(inner).overflow).toBe('hidden');}finally{style.remove();}
+});
+
+it('widens one shelf for fifteen books without reducing spine sizes',()=>{
+ const {container,rerender}=render(<Bookshelf books={books(5)}/>);
+ const width5=parseFloat(container.querySelector('.catalog-shelf-illustration').style.getPropertyValue('--shelf-width'));
+ rerender(<Bookshelf books={books(15)}/>);
+ const width15=parseFloat(container.querySelector('.catalog-shelf-illustration').style.getPropertyValue('--shelf-width'));
+ expect(width15).toBeGreaterThan(width5);expect(container.querySelectorAll('[data-shelf-surface]')).toHaveLength(1);expect(container.querySelectorAll('[data-shelf-book]')).toHaveLength(15);
+ expect([...container.querySelectorAll('[data-shelf-book]')].every(book=>Number(book.dataset.spineWidth)>=36)).toBe(true);
 });

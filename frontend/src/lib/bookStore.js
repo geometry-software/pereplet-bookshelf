@@ -1,4 +1,4 @@
-export const bookFields = 'id,title,author,created_at,deleted_at,available,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,catalog_number';
+export const bookFields = 'id,title,author,created_at,deleted_at,available,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,custom_district,catalog_number';
 
 // Revision counters keep a slow list request from replacing a newer live event.
 export function createBookStore(client, userId, isAdmin = false, scope = 'all') {
@@ -71,7 +71,7 @@ export function createBookStore(client, userId, isAdmin = false, scope = 'all') 
         try {
           await client.realtime.setAuth(accessToken);
           if (started !== epoch) return;
-          channel = client.channel('bookshelf-books-' + userId)
+          channel = client.channel('bookshelf-books-' + userId + '-' + scope)
             .on('postgres_changes', {event: '*', schema: 'public', table: 'книги'}, payload => {
               if (started !== epoch) return;
               if (payload.eventType === 'DELETE') remove(payload.old.id); else receive(payload.new);
@@ -81,7 +81,7 @@ export function createBookStore(client, userId, isAdmin = false, scope = 'all') 
             }).subscribe(status => {
               if (started !== epoch) return;
               if (status === 'SUBSCRIBED') load();
-              if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) emit({error: 'Обновления временно недоступны. Нажмите «Обновить список».'});
+              if (rows.size===0&&['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) emit({error: 'Обновления временно недоступны. Нажмите «Обновить список».'});
             });
           await load();
         } catch {
@@ -96,14 +96,14 @@ export function createBookStore(client, userId, isAdmin = false, scope = 'all') 
       };
     },
     save(book) {
-      return mutate(book, () => client.rpc('save_bookshelf_book_for_member', {
+      return mutate(book, () => client.rpc('bookshelf_save_book', {
         p_id: book.id, p_title: book.title, p_author: book.author?.trim()||null,
         p_telegram_url: book.telegram_url, p_offer_type: book.offer_type,
-        p_price: book.price, p_loan_term: book.loan_term, p_district_id: book.district_id, p_language: book.language,
+        p_price: book.price, p_loan_term: book.loan_term, p_district_id: book.district_id,p_custom_district:book.custom_district||null, p_language: book.language,
       }).select(bookFields).single());
     },
     remove(book) {
-      return mutate(book, () => client.from('книги').update({deleted_at: new Date().toISOString()}).eq('id', book.id).is('deleted_at', null).select(bookFields).maybeSingle());
+      return mutate(book,()=>client.rpc('bookshelf_delete_book',{p_id:book.id}));
     },
     setOnShelf(book,available) {
       return mutate(book,()=>client.rpc('bookshelf_set_book_on_shelf',{p_id:book.id,p_available:available}).select(bookFields).single(),true);

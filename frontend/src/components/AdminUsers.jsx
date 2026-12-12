@@ -3,12 +3,15 @@ import {useOutletContext} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
 import MemberDialog from './MemberDialog';
 import Icon from './Icons';
+import {districtTitle} from '../lib/districts';
 import {memberStatusLabel} from '../lib/memberStatus';
+import {readMemberSort,saveMemberSort} from '../lib/memberSort';
 export default function AdminUsers() {
  const {setAdminInfo,registerRefresh}=useOutletContext();
  const [state,setState]=useState({users:[],loading:true,error:''}),[selected,setSelected]=useState(null);
  const version=useRef(0);
- const [sort,setSort]=useState({key:'display_name',direction:'asc'});
+ const [sort,setSort]=useState(readMemberSort);
+ useEffect(()=>{saveMemberSort(sort);},[sort]);
  const statusLabel=member=>memberStatusLabel(member.status);
  const valueFor=member=>sort.key==='status'?statusLabel(member):member[sort.key]||'—';
  const sorted=[...state.users].sort((a,b)=>(String(valueFor(a)).localeCompare(String(valueFor(b)),'ru',{sensitivity:'base',numeric:true})||a.user_id.localeCompare(b.user_id))*(sort.direction==='asc'?1:-1));
@@ -16,12 +19,13 @@ export default function AdminUsers() {
  const load=useCallback(async()=>{
   const request=++version.current;setState(s=>({...s,loading:true,error:''}));setAdminInfo(s=>({...s,loading:true}));
   try {
-   const {data,error}=await supabase.rpc('bookshelf_all_members');
+   const query=supabase.rpc('bookshelf_all_members');
+   const {data,error}=await (query.abortSignal?query.abortSignal(AbortSignal.timeout(15000)):query);
    if(error)throw error;if(request!==version.current)return false;
-   setState({users:data.users,loading:false,error:''});setAdminInfo({total:data.total,loading:false});return true;
+   setState({users:data.users.map(member=>({...member,status:member.status==='blocked'?'archived':member.status,district:districtTitle(member.district_id,member.custom_district,member.district)})),loading:false,error:''});setAdminInfo({total:data.total,loading:false});return true;
   }catch{if(request===version.current){setState(s=>({...s,loading:false,error:'Не удалось загрузить участников. Попробуйте ещё раз.'}));setAdminInfo(s=>({...s,loading:false}));}return false;}
  },[setAdminInfo]);
- useEffect(()=>{registerRefresh(load);return()=>{version.current++;registerRefresh(null);};},[load,registerRefresh]);
+ useEffect(()=>{registerRefresh(load);void load();return()=>{version.current++;registerRefresh(null);};},[load,registerRefresh]);
  return <>
   {state.error&&<p role="alert" className="form-error">{state.error}</p>}
   <div className="members-table-wrap" aria-busy={state.loading}><table className="members-table"><caption className="sr-only">Участники клуба</caption><thead><tr>{[['display_name','Имя'],['status','Статус'],['district','Район']].map(([key,label])=><th key={key} aria-sort={sort.key===key?(sort.direction==='asc'?'ascending':'descending'):'none'}><button type="button" className="member-sort" onClick={()=>sortBy(key)}>{label}<Icon name={sort.key===key?(sort.direction==='asc'?'chevronUp':'chevronDown'):'sort'}/></button></th>)}</tr></thead>

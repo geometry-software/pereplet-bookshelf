@@ -13,6 +13,6 @@ export default function DeleteBookDialog({book, onDelete, onClose}) {
   return <Dialog titleId="delete-title" title="Удалить книгу с полки?" onClose={onClose} busy={busy} className="delete-book-dialog">
     <p id="delete-book-title" className="confirmation-book-title">{book.title}</p>
     <p id="delete-message" className="error" role="status">{error}</p>
-    <div className="dialog-actions"><button className="secondary" disabled={busy} onClick={onClose}>отмена</button><button className="profile-logout" disabled={busy} onClick={confirm}>{busy ? 'удаляем…' : 'удалить'}</button></div>
+    <div className="dialog-actions"><button className="secondary" disabled={busy} onClick={onClose}>закрыть</button><button className="profile-logout" disabled={busy} onClick={confirm}>{busy ? 'удаляем…' : 'удалить'}</button></div>
   </Dialog>;
 }

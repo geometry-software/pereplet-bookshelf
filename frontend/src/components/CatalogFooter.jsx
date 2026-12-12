@@ -19,6 +19,6 @@ export default function CatalogFooter(){
   try{await installPrompt.prompt();await installPrompt.userChoice;}catch{setInstructions(true);}
   finally{pwaInstall.clear();}
  }
- return <><footer className="catalog-footer"><p>pereplet © {new Date().getFullYear()}</p>{!installed&&<button type="button" className="install-app" onClick={install}><Icon name={apple?'apple':android?'android':'install'}/><span>Установить</span></button>}</footer>
+ return <><footer className="catalog-footer"><p>pereplet © {new Date().getFullYear()}</p>{!installed&&<button type="button" className="install-app" onClick={install}><Icon name={apple?'apple':android?'android':'install'}/><span>установить приложение</span></button>}</footer>
  {instructions&&<Dialog titleId="install-title" title="Установить приложение" onClose={()=>setInstructions(false)}><p className="install-instructions">{appleMobile?'Safari не позволяет установить приложение кнопкой на сайте. Нажмите «Поделиться» → «На экран Домой» → «Добавить». Переходить на другой сайт не нужно.':apple?'Safari не позволяет установить приложение кнопкой на сайте. Выберите «Файл» → «Добавить в Dock».':'Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран». Если такого пункта нет, откройте сайт в браузере с поддержкой установки приложений.'}</p><div className="dialog-actions"><button onClick={()=>setInstructions(false)}>закрыть</button></div></Dialog>}</>;
 }
