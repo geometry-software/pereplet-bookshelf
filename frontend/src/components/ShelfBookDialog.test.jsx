@@ -24,8 +24,8 @@ it('keeps the dialog open when updating fails',async()=>{
 it('shows the removed badge, puts shelf action first and shares one style across four metadata icons',()=>{
  const shelf=vi.fn();const {container}=render(<BookCard book={{...book,available:false}} number={1} manageable mine onShelf={shelf}/>);
  expect(screen.getByText('Убрана с полки')).toBeTruthy();
- const button=container.querySelector('.card-actions button');
- expect(button.getAttribute('aria-label')).toContain('вернуть книгу на полку');fireEvent.click(button);expect(shelf).toHaveBeenCalledOnce();
+ fireEvent.click(screen.getByRole('button',{name:/Действия с книгой/}));
+ const button=screen.getByRole('menuitem',{name:'Вернуть на полку'});fireEvent.click(button);expect(shelf).toHaveBeenCalledOnce();
  expect(container.querySelectorAll('.book-detail-item')).toHaveLength(4);
  expect(container.querySelectorAll('.book-detail-icon > svg')).toHaveLength(4);
 });
