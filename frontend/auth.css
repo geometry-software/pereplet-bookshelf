@@ -5,7 +5,7 @@
  font-style: normal;
  font-display: swap;
 }
-    :root { color-scheme: light; font-family: "Open Sans", sans-serif; color: #292e26; background: #f5f1e8; }
+    :root { --primary-black: #333; --color-text: var(--primary-black); --color-credit: #777; color-scheme: light; font-family: "Open Sans", sans-serif; color: var(--color-text); background: #f5f1e8; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px 24px; }
     main { max-width: 1080px; margin: auto; }
@@ -20,7 +20,7 @@
     dialog::backdrop { background: rgb(29 35 27 / 45%); }
     dialog h2 { margin-bottom: 24px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-    .secondary { background: #eae9df; color: #292e26; }
+    .secondary { background: #eae9df; color: var(--color-text); }
     label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
     .input-row { display: flex; gap: 12px; }
     input, select { width: 100%; min-width: 0; padding: 13px 14px; border: 1px solid #b8bcaf; border-radius: 8px; color: inherit; background: white; font: inherit; }
@@ -32,49 +32,43 @@
     .offer-option input:checked + span { border-color: #427f8a; color: #2c6670; background: #e3f0f1; }
     .offer-option input:focus-visible + span { outline: 3px solid #427f8a; outline-offset: 3px; }
     .terms-detail { display: block; margin-top: 4px; font-size: 12px; color: #817e77; }
-    button { padding: 13px 20px; border: 0; border-radius: 8px; background: #427f8a; color: white; font: 600 15px "Open Sans", sans-serif; cursor: pointer; }
+    button { padding: 9px 20px; border: 0; border-radius: 12px; background: #427f8a; color: white; font: 600 15px "Open Sans", sans-serif; cursor: pointer; }
     button:disabled { opacity: .55; cursor: wait; }
     input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #427f8a; outline-offset: 3px; }
     #message, #form-message, #delete-message { margin: 12px 0 0; font-size: 14px; color: #50624c; }
     #message:empty, #form-message:empty, #delete-message:empty { display: none; }
-    #message.error, #form-message.error, #delete-message.error { color: #a12e22; }
+    #message.error, #form-message.error, #delete-message.error { color: var(--color-error); }
     .list-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     h2 { font: 400 28px "Open Sans", sans-serif; margin: 0; }
     #list-title { font-size: 15px; }
-    #open-add { padding: 7px 11px; font-family: "Open Sans", sans-serif; font-size: 15px; font-weight: 400; }
+    #open-add { padding: 5px 11px; font-family: "Open Sans", sans-serif; font-size: 15px; font-weight: 400; }
     [hidden] { display: none !important; }
     .account-bar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin: 16px 0; color: #817e77; font-size: 12px; }
-    .account-bar button { padding: 8px 12px; font-size: 12px; }
+    .account-bar button { padding: 6px 12px; font-size: 12px; }
     .role-label { color: #427f8a; }
-    .status-button.read-only { display: inline-flex; align-items: center; cursor: default; }
-    .book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; list-style: none; margin: 20px 0 0; padding: 0; }
+    .book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 20px; list-style: none; margin: 20px 0 0; padding: 0; }
     .book-card { min-width: 0; display: flex; flex-direction: column; padding: 16px; border: 1px solid #dcd6c8; border-radius: 6px; background: #fffdf7; box-shadow: 0 3px 10px rgb(68 57 32 / 4%); position: relative; overflow-wrap: anywhere; }
     .book-card::before { content: ""; display: block; position: absolute; top: 0; left: 16px; right: 16px; height: 3px; background: #a3babc; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .catalog-number { color: #8c897e; font: 12px/1.4 ui-monospace, monospace; letter-spacing: .08em; }
     .book-title { font: 400 22px/1.3 Georgia, "Times New Roman", serif; letter-spacing: -.015em; margin: 8px 0 4px; }
-    .book-language { margin: 0 0 10px; color: #858279; font-size: 12px; line-height: 1.5; }
-    .card-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 10px; margin: 0 0 8px; border-top: 1px solid #e4dfd3; }
+    .card-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 10px; margin: 0 0 10px; border-top: 1px solid #e4dfd3; }
     .card-details > div { display: flex; align-items: baseline; gap: 8px; }
     .card-details dt { flex-shrink: 0; }
     .card-details dt, .owner-label { color: #8c897e; font-size: 11px; line-height: 1.5; margin-bottom: 5px; }
     .card-details dd { margin: 0; font-size: 15px; line-height: 1.5; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #e4dfd3; padding-top: 6px; margin-top: auto; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #e4dfd3; padding: 0; margin-top: auto; }
     .card-owner { min-width: 0; font-size: 14px; }
     .owner-label { display: inline; margin: 0 4px 0 0; font-size: 13px; }
     .card-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .edit-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 7px; background: transparent; color: #427f8a; }
+    .edit-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 5px 7px; background: transparent; color: #427f8a; }
     .edit-button:hover { background: #e3f0f1; }
     .edit-button:disabled { opacity: .3; cursor: not-allowed; }
-    .edit-button svg { width: 18px; height: 18px; }
-    .status-button { min-height: 30px; padding: 5px 12px; border-radius: 20px; background: #e6efe4; color: #405d3b; font-size: 13px; font-weight: 500; white-space: nowrap; }
-    .status-button[aria-pressed="false"], .status-button[data-available="false"] { background: #eeece7; color: #746d63; }
-    .book-card.unavailable .book-title { color: #817e77; }
-    .book-card.unavailable::before { background: #d5d0c5; }
-    .delete-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 7px; background: transparent; color: #888277; }
-    .delete-button:hover { color: #a12e22; background: #f7e9e6; }
-    .delete-button svg { width: 18px; height: 18px; }
-    .danger { background: #a12e22; }
+    .edit-button svg { width: 16px; height: 16px; }
+    .delete-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 5px 7px; background: transparent; color: #888277; }
+    .delete-button:hover { color: var(--color-error); background: #f7e9e6; }
+    .delete-button svg { width: 16px; height: 16px; }
+    .danger { background: var(--color-error); }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .write-button { padding: 4px 0; background: transparent; color: #50624c; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
     .write-button:hover { color: #a16646; }
@@ -93,7 +87,7 @@
 .auth-copy p + p { margin-top: 2px; }
 .auth-screen button, .auth-screen .bot-link { font-size: 14px; }
 
-.role-label svg { width: 16px; height: 16px; vertical-align: middle; }
+.role-label svg { width: 14px; height: 14px; vertical-align: middle; }
 
 /* The welcome block stays in the middle; long forms can scroll on small screens. */
 #root { min-height: calc(100dvh - 24px); display: flex; flex-direction: column; }
@@ -107,7 +101,7 @@
 header .brand-identity { justify-content: flex-start; }
 .brand-identity .logo-frame { width: 144px; height: 132px; margin: 0; border-radius: 20px; background: transparent; }
 .brand-identity .logo { position: absolute; width: 215px; height: 215px; max-width: none; left: -35px; top: -83px;  }
-.brand-identity .brand-wordmark { margin: 0; color: #292e26; text-align: left; text-transform: uppercase; font: 400 51px/1.04 "BM Kirang Haerang", "Kirang Haerang", sans-serif; letter-spacing: .01em; }
+.brand-identity .brand-wordmark { margin: 0; color: var(--color-text); text-align: left; text-transform: uppercase; font: 400 51px/1.04 "BM Kirang Haerang", "Kirang Haerang", sans-serif; letter-spacing: .01em; }
 .brand-wordmark span { display: block; }
 @media (max-width: 380px) {
  .brand-identity { gap: 14px; }
@@ -118,25 +112,30 @@ header .brand-identity { justify-content: flex-start; }
 /* A single action opens Telegram; the code card appears after the first click. */
 .telegram-login { width: 100%; }
 .telegram-login > .telegram-connect { width: 85%; margin-inline: auto; }
-.telegram-connect { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 16px 20px; border: 0; border-radius: 10px; background: #427f8a; color: #fff; font: 600 14px/1.4 "Open Sans", sans-serif; text-decoration: none; transition: background .15s ease; }
+.telegram-connect { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 14px 20px; border: 0; border-radius: 14px; background: #427f8a; color: #fff; font: 600 14px/1.4 "Open Sans", sans-serif; text-decoration: none; transition: background .15s ease; }
 .telegram-connect:hover { background: #326b76; }
 .login-code-card { margin-top: 20px; padding: 24px; border: 1px solid #dcd6c8; border-radius: 14px; background: #fffdf8; box-shadow: 0 3px 10px rgb(68 57 32 / 4%); }
 .login-code-card label { font-size: 13px; font-weight: 500; color: #686c60; }
 .login-code-card input { text-align: center; font: 24px/1.4 "Open Sans", sans-serif; letter-spacing: .3em; padding-left: calc(14px + .3em); }
 .login-code-card input::placeholder { color: #c3c4bc; }
-.login-code-card input[aria-invalid="true"] { border-color: #a12e22; }
+.login-code-card input[aria-invalid="true"] { border-color: var(--color-error); }
 .login-code-card p { margin: 12px 0 0; color: #817e77; font-size: 12px; line-height: 1.6; }
 #auth-message { font-size: 13px; line-height: 1.6; color: #686c60; margin: 16px 0 0; }
 #auth-message:empty { display: none; }
-#auth-message.error { color: #a12e22; }
+#auth-message.error { color: var(--color-error); }
 .catalog-main { width: 100%; }
 @media (max-width: 480px) { #root { min-height: calc(100dvh - 40px); } .auth-main { padding: 20px 0; } .login-code-card { padding: 20px; } }
 
-.login-loader { width: 48px; height: 48px; padding: 8px; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; overflow: visible; cursor: wait; }
-.login-loader::backdrop { background: rgb(245 241 232 / 35%); cursor: wait; }
-.login-spinner { display: block; width: 32px; height: 32px; margin: auto; border: 3px solid #d9e5e5; border-top-color: #427f8a; border-radius: 50%; animation: login-spin .8s linear infinite; }
-@keyframes login-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .login-spinner { animation: none; } }
+.login-loader { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; cursor: wait; overscroll-behavior: contain; }
+.login-loader::backdrop { background: rgb(20 34 36 / 30%); cursor: wait; }
+.loader-book { position: relative; display: block; width: 72px; height: 48px; perspective: 220px; }
+.loader-book-left, .loader-book-right { position: absolute; top: 0; width: 36px; height: 48px; background: #427f8a; border: 2px solid #356b75; box-shadow: 0 3px 0 #2f6670; }
+.loader-book-left { left: 0; border-radius: 5px 1px 1px 5px; transform: skewY(10deg); }
+.loader-book-right { right: 0; border-radius: 1px 5px 5px 1px; transform: skewY(-10deg); }
+.loader-book-left::after, .loader-book-right::after { content: ''; position: absolute; inset: 5px 4px; border-radius: 2px; background: repeating-linear-gradient(to bottom, #edf0dc 0 6px, #cdd9cf 6px 7px); opacity: .85; }
+.loader-book-page { position: absolute; left: 36px; top: 6px; width: 30px; height: 36px; border: 1px solid #b8ceca; border-radius: 1px 3px 3px 1px; background: repeating-linear-gradient(to bottom, #f8f5e9 0 6px, #d3dfd6 6px 7px); transform-origin: left center; backface-visibility: visible; animation: loader-page-turn 1.8s calc(var(--page) * -.6s) infinite ease-in-out; }
+@keyframes loader-page-turn { 0%, 12% { transform: rotateY(0deg); opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 88%, 100% { transform: rotateY(-180deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .loader-book-page { animation: none; transform: rotateY(-35deg); } }
 
 /* The catalog uses a compact copy of the welcome-page identity. */
 header .brand-identity { gap: 12px; }
@@ -150,10 +149,10 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
  header .brand-identity .brand-wordmark { font-size: 21.5px; }
 }
 
-.account-link { padding: 8px 12px; border-radius: 8px; background: #eae9df; color: #292e26; font-size: 12px; font-weight: 600; text-decoration: none; }
+.account-link { padding: 6px 12px; border-radius: 12px; background: #eae9df; color: var(--color-text); font-size: 12px; font-weight: 600; text-decoration: none; }
 .registration-note { color: #817e77; font-size: 13px; line-height: 1.6; }
-.form-error { color: #a12e22; font-size: 14px; line-height: 1.5; }
-.text-button { padding: 2px 4px; background: transparent; color: #427f8a; text-decoration: underline; font-size: inherit; }
+.form-error { color: var(--color-error); font-size: 14px; line-height: 1.5; }
+.text-button { padding: 0 4px; background: transparent; color: #427f8a; text-decoration: underline; font-size: inherit; }
 .book-stepper { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0 0 22px; }
 .book-stepper li { flex: 1; display: flex; align-items: center; gap: 7px; padding-bottom: 12px; border-bottom: 2px solid #e4dfd3; color: #817e77; font-size: 12px; }
 .step-number { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 25px; height: 25px; border: 1px solid #dcd6c8; border-radius: 50%; }
@@ -172,17 +171,17 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 .book-form-dialog input, .book-form-dialog select { padding: 11px 12px; font-size: 14px; }
 .book-form-dialog .offer-option span { padding: 10px 8px; font-size: 13px; }
 .book-form-dialog .dialog-actions { gap: 8px; margin-top: 20px; }
-.book-form-dialog .dialog-actions button { padding: 11px 14px; font-size: 13px; }
+.book-form-dialog .dialog-actions button { padding: 9px 14px; font-size: 13px; }
 .book-form-section .offer-options.field { margin-top: 28px; }
 .optional-field { color: #817e77; font-weight: 400; font-size: 12px; }
 .admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0; }
 .admin-heading a { display: inline-block; color: #427f8a; margin-bottom: 16px; font-size: 14px; }
 .members-table-wrap { overflow-x: auto; border: 1px solid #dcd6c8; border-radius: 10px; background: #fffdf8; }
 .members-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-.members-table th, .members-table td { padding: 16px; border-bottom: 1px solid #e4dfd3; vertical-align: top; }
+.members-table th, .members-table td { padding: 8px 16px; border-bottom: 1px solid #e4dfd3; vertical-align: middle; }
 .members-table th { color: #686c60; background: #eeece4; font-weight: 600; }
 .members-table tr:last-child td { border-bottom: 0; }
-.member-status { display: inline-block; padding: 5px 8px; border-radius: 6px; background: #eeece4; white-space: nowrap; font-size: 12px; }
+.member-status { color: var(--primary-black); display: inline-block; padding: 5px 8px; border-radius: 6px; background: #eeece4; white-space: nowrap; font-size: 12px; }
 .member-status.registered { color: #405d3b; background: #e6efe4; }
 .members-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 20px; font-size: 13px; }
 
@@ -222,3 +221,497 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 .catalog-shelf-illustration { width: min(315px, 75%); margin: -8px auto 4px; }
 .catalog-shelf-illustration > svg { display: block; width: 100%; height: auto; overflow: visible; }
 .catalog-shelf-illustration svg svg { overflow: hidden; }
+
+.loader-content { width: min(340px, calc(100vw - 40px)); display: grid; justify-items: center; gap: 24px; }
+.loader-timeout { padding: 24px; border-radius: 12px; text-align: center; color: var(--color-text); background: #fffdf8; box-shadow: 0 4px 20px rgb(0 0 0 / 8%); }
+.loader-timeout p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; }
+.header-account { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.header-account button { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 8px 10px; }
+.header-account svg, .catalog-heading-actions svg { width: 13px; height: 13px; flex-shrink: 0; }
+.profile-button { overflow-wrap: anywhere; text-align: left; }
+.logout-button { flex-shrink: 0; }
+.catalog-heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.catalog-heading-actions .account-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+.profile-name { font-size: 16px; margin-bottom: 0; }
+@media (max-width: 640px) {
+ header:has(.header-account) { flex-wrap: wrap; gap: 10px; }
+ .header-account { max-width: 100%; }
+ .list-heading { flex-wrap: wrap; gap: 10px; }
+ .catalog-heading-actions { margin-left: auto; }
+}
+/* Shared controls and catalog shell. */
+header .brand-identity .logo-frame { transform: scale(.7); }
+.catalog-shelf-illustration { width: 315px; max-width: 100%; height: auto; aspect-ratio: var(--shelf-aspect, 600 / 252); display: flex; align-items: center; justify-content: center; }
+.catalog-shelf-illustration > svg { max-height: 100%; }
+input:focus-visible, .select-trigger:focus-visible { outline: none; border-color: #427f8a; box-shadow: 0 0 0 3px rgb(66 127 138 / 16%); }
+.select-field { position: relative; min-width: 0; }
+.select-trigger { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #b8bcaf; border-radius: 8px; color: inherit; background: white; font: inherit; text-align: left; }
+.select-options { position: absolute; z-index: 5; left: 0; right: 0; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; list-style: none; padding: 5px; margin: 5px 0 0; border: 1px solid #dcd6c8; border-radius: 9px; background: #fffdf8; box-shadow: 0 5px 18px rgb(40 50 40 / 12%); }
+.select-options li { padding: 10px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+.select-options li.active, .select-options li[aria-selected=true] { background: #e3f0f1; }
+.book-form-section + .book-form-section { margin-top: 12px; padding-top: 0; border-top: 0; }
+.book-form-section .offer-options.field { margin-top: 16px; }
+.book-form-dialog .select-trigger { font-size: 14px; padding: 12px; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 6px 8px; }
+.icon-button svg { width: 16px; height: 16px; }
+.members-table-wrap { margin-top: 18px; }
+.member-details { display: grid; gap: 10px; font-size: 13px; }
+.member-details > div { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.member-details dt { color: #817e77; }
+.member-details dd { margin: 0; overflow-wrap: anywhere; }
+.member-checkbox { display: flex; align-items: center; gap: 8px; margin: 20px 0; }
+.member-checkbox input { width: 17px; height: 17px; accent-color: #427f8a; }
+.snackbar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 9px; color: white; background: #386b74; box-shadow: 0 4px 18px rgb(0 0 0 / 12%); z-index: 20; font-size: 13px; }
+@media (max-width: 640px), (hover: none) and (pointer: coarse) { .book-form-dialog .select-trigger { font-size: 16px; } }
+#list-title, #open-add, .catalog-heading-actions .account-link, .header-account button { font-family: "Open Sans", sans-serif; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.header-account .profile-button { width: 180px; max-width: 180px; min-width: 0; flex-shrink: 1; }
+.profile-button span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#open-add { display: inline-flex; align-items: center; gap: 5px; }
+.catalog-heading-actions .icon-button { width: 36px; height: 36px; }
+.catalog-heading-actions .icon-button svg { width: calc(20px / 1.5); height: calc(20px / 1.5); }
+.select-trigger > svg { width: 16px; height: 16px; flex-shrink: 0; }
+.step-number svg { width: 12px; height: 12px; }
+@media (max-width: 640px) { .header-account .profile-button { width: 160px; max-width: 160px; } }
+
+.card-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; padding-top: 0; border-top: 0; }
+.card-details > div { align-items: flex-start; gap: 6px; }
+.card-details dt { display: flex; align-items: center; margin: 0; color: #637974; }
+.card-details dt svg { width: 14px; height: 14px; display: block; }
+.card-details dd, .card-details .pickup-location { font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--color-text); }
+.card-details .pickup-location { background: #f8efdc; padding: 2px 5px; border-radius: 5px; }
+.card-top .card-actions { margin-left: auto; }
+.member-dialog { width: min(520px, calc(100% - 32px)); }
+.member-books { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e4dfd3; }
+.member-books h3 { font-size: 15px; margin: 0 0 14px; }
+.member-books ul { list-style: none; margin: 0; padding: 0; }
+.member-books li { padding: 10px 0; border-bottom: 1px solid #eeeadf; font-size: 14px; }
+.member-books li p { margin: 4px 0 0; font-size: 12px; color: #686c60; }
+.site-credit .author-credit { display: inline-flex; align-items: center; gap: .45em; text-decoration: none; vertical-align: middle; }
+.author-credit svg { width: calc(1em - 2px); height: calc(1em - 2px); flex-shrink: 0; }
+.author-credit span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Shared logo proportions and updated welcome typography. */
+.brand-identity .logo, header .brand-identity .logo, .auth-screen .brand-identity .logo { position: static; display: block; width: 100%; height: 100%; max-width: 100%; left: auto; top: auto; }
+.auth-screen .brand-identity { --wordmark-size: 51px; align-items: stretch; }
+.auth-screen .brand-identity .brand-wordmark { font-size: var(--wordmark-size); line-height: .9; transform: none; }
+.auth-screen .brand-identity .logo-frame { width: calc(var(--wordmark-size) * 1.8 * 920 / 678); height: calc(var(--wordmark-size) * 1.8); border-radius: 0; align-self: center; }
+.welcome-caption { color: var(--color-text); font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 32px; line-height: 1.35; }
+.site-credit { font-size: 11px; color: var(--color-credit); }
+.site-credit .author-credit, .site-credit .author-credit:hover { color: var(--color-credit); text-decoration: none; }
+.author-credit span { text-decoration: none; }
+.author-credit svg { width: calc(0.85em - 2px); height: calc(0.85em - 2px); }
+@media (max-width: 640px) {
+ .auth-screen .brand-identity { --wordmark-size: clamp(28px, 9.5vw, 43.35px); gap: 16px; }
+ .welcome-caption { font-size: clamp(24px, 6.5vw, 28px); }
+ .site-credit { font-size: 10px; }
+}
+
+/* Three centered welcome sections with a shared logo/action width. */
+.auth-main { min-height: calc(100dvh - 24px); padding: 60px 0; }
+.auth-screen { width: min(68%, 285.6px); container-type: inline-size; }
+.auth-screen .brand-identity { width: 100%; --wordmark-size: min(36px, 12.6cqw); gap: min(16px, 5.6cqw); margin-bottom: 64px; }
+.telegram-login > .telegram-connect, .auth-screen > .telegram-connect { width: 100%; }
+.auth-main + .site-credit { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; }
+.site-credit { font-size: 22px; }
+.author-credit svg { width: calc(0.38em - 2px); height: calc(0.38em - 2px); }
+@media (max-width: 640px) { .site-credit { font-size: 20px; } }
+@media (max-height: 560px) {
+ .auth-main { min-height: calc(100dvh - 80px); padding: 28px 0; }
+ .auth-main + .site-credit { position: static; margin: 12px 0 16px; }
+}
+.auth-screen .welcome-caption { font-size: min(32px, 11.2cqw); }
+/* Match the welcome credit to the Telegram action label. */
+.auth-main + .site-credit { font-size: 14px; color: #888; }
+.auth-main + .site-credit .author-credit,
+.auth-main + .site-credit .author-credit:hover { color: #888; }
+.auth-main + .site-credit .author-credit svg { width: calc(1em - 2px); height: calc(1em - 2px); }
+@media (max-width: 640px) {
+ .auth-main + .site-credit { font-size: 16px; }
+}
+
+.auth-main + .site-credit .author-credit svg { width: calc(0.8em - 2px); height: calc(0.8em - 2px); }
+.auth-main + .site-credit .author-credit { display: inline-flex; align-items: center; }
+.auth-main + .site-credit .author-credit svg { width: calc(1.1em - 2px); height: calc(1.1em - 2px); }
+.auth-main + .site-credit .author-credit span { line-height: 1; }
+
+.select-trigger, .select-options li { text-align: left; }
+.select-options { position: fixed; inset: auto; margin: 0; box-sizing: border-box; z-index: 100; }
+.select-options li { padding: 8px 10px; }
+.select-options::backdrop { background: transparent; pointer-events: none; }
+
+.dialog-close { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 4px 6px; background: transparent; color: var(--color-text); border-radius: 10px; }
+.dialog-close:hover { background: #eeece7; }
+dialog:not(.login-loader) > h2 { padding-right: 28px; }
+
+.catalog-main { margin: 0 auto; align-self: stretch; }
+.catalog-main > header { margin-top: 0; }
+button:not(:disabled):hover, .telegram-connect:hover, .account-link:hover { filter: brightness(.94); }
+.header-account .profile-button { width: auto; max-width: 240px; }
+.dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.dialog-header h2 { font-size: 26px; padding: 0; margin: 0; }
+.dialog-header .dialog-close { position: static; flex: 0 0 30px; }
+.book-form-dialog .dialog-header h2, .delete-book-dialog .dialog-header h2 { font-size: 15px; margin: 0; }
+dialog:focus { outline: none; }
+.field-label, .select-field > label { font-size: 13px; font-weight: 600; }
+.input-field, .select-trigger, .book-form-dialog .input-field, .book-form-dialog .select-trigger { min-height: 46px; padding: 12px 14px; border: 1px solid #b8bcaf; border-radius: 8px; background: white; color: var(--color-text); font: 400 16px/1.4 "Open Sans", sans-serif; }
+.input-field:focus-visible, .select-trigger:focus-visible { outline: none; border-color: #427f8a; box-shadow: 0 0 0 3px rgb(66 127 138 / 16%); }
+@media(max-width:640px) { .header-account .profile-button { width: auto; max-width: 200px; } }
+
+.header-account .profile-button { background: transparent; }
+.header-account .profile-button:not(:disabled):hover, .header-account .profile-button:not(:disabled):active { background: #eae9df; }
+
+/* One header style for profile, book and participant dialogs. */
+.dialog-header h2, .book-form-dialog .dialog-header h2, .delete-book-dialog .dialog-header h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--primary-black); }
+.dialog-header .dialog-close, .card-details dt, .edit-button, .delete-button { color: var(--primary-black); }
+.field-label { margin-bottom: 6px; color: var(--primary-black); }
+.field-error { height: 16px; min-height: 16px; font: 400 14px/16px var(--font-family-base); color: var(--color-error); white-space: nowrap; }
+.input-field[aria-invalid=true] { border-color: var(--color-error); }
+.select-options .other-district-option { font-weight: 500; }
+.profile-actions { justify-content: space-between; align-items: center; }
+.profile-save-actions { display: flex; justify-content: flex-end; gap: 12px; margin-left: auto; }
+.profile-logout { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--color-error); border: 2px solid var(--color-error); background: transparent; padding: 9px 14px; border-radius: 10px; }
+.profile-logout svg { width: 14px; height: 14px; }
+.profile-logout:not(:disabled):hover { color: white; background: var(--color-error); }
+
+dialog:not(.login-loader), .book-form-dialog, .book-form-dialog.editing, .delete-book-dialog, .member-dialog { padding: 12px; }
+.select-field > label { margin-bottom: 6px; color: var(--primary-black); }
+
+.membership-chip { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 12px; line-height: 1.5; }
+.membership-chip.visitor { background: #eeece7; color: #67645e; }
+.membership-chip.pending { background: #fbefd5; color: #876222; }
+.membership-chip.registered { background: #e4efdf; color: #46623c; }
+.member-details a { color: #427f8a; text-underline-offset: 3px; }
+.member-books { border-top: 0; padding-top: 0; }
+.member-tracker { margin-top: 20px; font-size: 13px; }
+.member-tracker summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; color: var(--primary-black); }
+.member-tracker summary::-webkit-details-marker { display: none; }
+.member-tracker summary svg { width: 14px; height: 14px; transition: transform .15s; }
+.member-tracker[open] summary svg { transform: rotate(180deg); }
+.member-tracker ol { list-style: none; padding: 0 0 0 16px; margin: 16px 0 0; }
+.member-tracker ol li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 0 0 16px; }
+.member-tracker ol li::before { content: ''; position: absolute; width: 6px; height: 6px; left: -16px; top: 6px; border-radius: 50%; background: #d9d6cc; }
+.member-tracker ol li.completed::before { background: #427f8a; }
+.member-tracker time { color: #777; font-size: 12px; }
+dialog:not(.login-loader), .book-form-dialog, .book-form-dialog.editing, .delete-book-dialog, .member-dialog { padding: 16px; }
+.dialog-header h2, .book-form-dialog .dialog-header h2, .delete-book-dialog .dialog-header h2 { font-size: 19px; font-weight: 600; }
+.field-label, .select-field > label { margin-bottom: 4px; }
+
+/* Components own their label/control spacing; the form owns a single inter-component gap. */
+.input-field-group { min-width: 0; }
+.book-form-fields, .book-form-section { display: flex; flex-direction: column; gap: 12px; }
+.book-form-section + .book-form-section { margin-top: 0; padding-top: 0; border: 0; }
+.book-form-fields .field { margin-top: 0; }
+.book-form-fields > .dialog-actions { margin-top: 8px; }
+.option-field { min-width: 0; border: 0; padding: 0; margin: 0; }
+.book-form-section .option-field legend { margin: 0 0 4px; padding: 0; font-size: 13px; font-weight: 600; color: var(--primary-black); }
+.option-field-options { display: flex; gap: 10px; }
+.option-field.vertical .option-field-options { display: flex; flex-direction: column; gap: 10px; }
+.option-field-options .offer-option { margin: 0; min-width: 0; }
+.option-field-options .offer-option span { text-align: left; }
+
+.members-table .member-name { display: inline-block; width: auto; padding: 3px 8px; margin: 0 0 0 -8px; border: 0; border-radius: 10px; background: transparent; color: var(--primary-black); font: inherit; line-height: inherit; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.members-table .member-name:hover, .members-table .member-name:active, .members-table .member-name:focus-visible { color: #427f8a; background: #eeece4; }
+.members-table-wrap { margin-top: 9px; }
+:root { --layout-gap: 24px; --layout-top: 12px; }
+body { padding: var(--layout-top) var(--layout-gap) var(--layout-gap); }
+#root:has(.catalog-main) { min-height: calc(100dvh - var(--layout-top) - var(--layout-gap)); }
+.book-grid { gap: var(--layout-gap); }
+@media (max-width: 480px) { :root { --layout-gap: 16px; --layout-top: 8px; } }
+
+:root { --font-family-base: "Open Sans", sans-serif; font-size: 14px; }
+body, button, input, select, textarea { font-family: var(--font-family-base); }
+.field-label, .select-field > label, .book-form-dialog label, .book-form-section .option-field legend, .member-details, .registration-note { font-size: 14px; }
+.input-field, .select-trigger, .book-form-dialog .input-field, .book-form-dialog .select-trigger { font-size: 14px; }
+.dialog-header h2, .book-form-dialog .dialog-header h2, .delete-book-dialog .dialog-header h2, .book-title { font: 600 18px/1.4 var(--font-family-base); color: var(--primary-black); letter-spacing: normal; text-align: left; text-transform: none; }
+.member-tracker summary { min-height: 40px; padding: 7px 10px; border-radius: 8px; background: #eae9df; font: 600 18px/1.4 var(--font-family-base); color: var(--primary-black); }
+.member-tracker summary:hover, .member-tracker summary:active { background: #deddd3; }
+.member-tracker summary svg { color: var(--primary-black); }
+.empty-books { text-align: center; color: #777; font: 400 12px/1.5 var(--font-family-base); }
+.book-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-details > div { min-width: 0; }
+.card-details dd, .card-details .pickup-location { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 14px/1.5 var(--font-family-base); }
+.member-books li strong, .member-books li p { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loader-timeout-actions { display: flex; align-items: center; justify-content: center; gap: 8px; }
+@media(max-width:640px), (hover:none) and (pointer:coarse) { .input-field, .select-trigger, .book-form-dialog .input-field, .book-form-dialog .select-trigger { font-size: 16px; } }
+
+/* Shared form groups reserve the same error line, with a single spacing rule. */
+.form-stack { display: flex; flex-direction: column; gap: 12px; }
+.form-stack .field { margin-top: 0; }
+.card-details { display: flex; flex-wrap: nowrap; align-items: center; width: 100%; gap: 10px; }
+.card-details > div { flex: 1 1 auto; align-items: center; min-width: 0; }
+.card-details dt svg { width: 11px; height: 11px; color: #427f8a; }
+
+.member-books h3 { font: 600 18px/1.4 var(--font-family-base); }
+.member-tracker { border: 1px solid #ddd; border-radius: 8px; padding: 0; }
+.member-tracker[open] { padding: 12px; }
+.member-tracker summary { background: transparent; color: var(--primary-black); font-size: 14px; }
+.member-tracker summary svg { color: inherit; }
+.member-tracker summary:hover, .member-tracker summary:active { background: #f2f1eb; }
+.member-tracker ol li:last-child { padding-bottom: 0; }
+.member-sort { background: transparent; color: inherit; border: 0; padding: 0; font: inherit; border-radius: 0; }
+.member-sort:hover, .member-sort:active { background: transparent; color: #427f8a; }
+
+.pwa-update { position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); padding: 16px; border: 1px solid #ddd; border-radius: 12px; color: var(--primary-black); background: #fffdf8; box-shadow: 0 4px 20px rgb(0 0 0 / 12%); font-size: 14px; }
+.pwa-update p { margin: 0 0 12px; }
+.pwa-update > div { display: flex; gap: 8px; }
+.pwa-update button { padding: 6px 12px; font-size: 14px; }
+
+.profile-dialog { position: fixed; inset: var(--layout-gap) var(--layout-gap) auto auto; margin: 0; width: min(460px, calc(100vw - 2 * var(--layout-gap))); max-width: calc(100vw - 2 * var(--layout-gap)); max-height: calc(100dvh - 2 * var(--layout-gap)); overflow-y: auto; }
+
+/* The contact block owns the vertical spacing inside the footer. */
+.book-card { padding-bottom: 0; }
+.card-owner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; padding: 10px 0 14px; line-height: 1; }
+.card-owner .owner-label, .card-owner .write-button { margin: 0; line-height: 1; }
+.card-footer .write-button { padding-block: 0; }
+
+:root { --color-error: crimson; }
+.input-field[aria-invalid="true"], .input-field[aria-invalid="true"]:focus-visible,
+.select-trigger[aria-invalid="true"], .select-trigger[aria-invalid="true"]:focus-visible,
+.option-field[aria-invalid="true"] .offer-option span,
+.option-field[aria-invalid="true"] .offer-option input:focus-visible + span {
+ border-color: var(--color-error); outline: 2px solid var(--color-error); outline-offset: -2px; box-shadow: none;
+}
+.snackbar-error { width: max-content; max-width: calc(100vw - 32px); border: 2px solid var(--color-error); border-radius: 9px; background: #fffdf8; color: var(--color-error); }
+
+.dialog-header + * { margin: 0; padding: 0; }
+.member-actions { align-items: center; }
+.member-actions .profile-logout { margin-right: auto; }
+.member-status.blocked { color: var(--color-error); background: #f9e6e3; }
+.member-books-content { padding-top: 12px; }
+.member-books-content > p { margin: 0; }
+.member-books.member-tracker ul { margin: 0; padding: 0; }
+.blocked-access { margin: 24px 0; padding: 20px; border: 1px solid var(--color-error); border-radius: 8px; color: var(--primary-black); text-align: center; }
+
+:root { --color-primary: #427f8a; }
+button, .account-link, .telegram-connect { text-transform: lowercase; }
+.select-trigger, .book-form-dialog .select-trigger { min-height: 42px; padding-block: 10px; border-radius: 12px; }
+.member-sort { border-radius: 4px; }
+.snackbar, .pwa-update { border: 0; border-radius: 16px; background: #fffdf8; box-shadow: 0 4px 18px rgb(0 0 0 / 12%); color: var(--color-primary); font: 600 18px/1.4 var(--font-family-base); }
+.snackbar { width: max-content; max-width: calc(100vw - 32px); }
+.snackbar-error { color: var(--color-error); }
+
+.member-tracker + .member-books { margin-top: 20px; }
+.member-tracker[data-expanded="false"] summary svg { transform: rotate(0deg); }
+.member-tracker[data-expanded="true"] summary svg { transform: rotate(180deg); }
+
+:root { --control-height: 42px; }
+.input-field, .select-trigger, .book-form-dialog .input-field, .book-form-dialog .select-trigger { height: var(--control-height); min-height: var(--control-height); padding-block: 10px; }
+.dialog-actions button { height: var(--control-height); min-height: var(--control-height); padding-block: 0; }
+.input-field-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--control-height); gap: 8px; align-items: start; }
+.telegram-field-action { display: inline-flex; align-items: center; justify-content: center; height: var(--control-height); width: var(--control-height); border: 0; border-radius: 12px; text-decoration: none; }
+.telegram-field-action:hover { filter: brightness(.94); }
+.telegram-field-action[aria-disabled="true"] { opacity: .55; cursor: wait; }
+.member-unblock { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border: 2px solid var(--color-primary); border-radius: 10px; color: var(--color-primary); background: transparent; }
+.member-unblock:not(:disabled):hover { color: white; background: var(--color-primary); }
+.member-actions .member-unblock { margin-right: auto; }
+.member-status, .membership-chip, .card-details .pickup-location { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; line-height: 1.5; font-weight: 400; }
+.member-status, .membership-chip { font-size: 12px; }
+
+:root { --chip-neutral-bg: #f3f2ee; }
+.member-status.visitor, .membership-chip.visitor { background: var(--chip-neutral-bg); color: var(--primary-black); }
+.members-table .member-name:hover, .members-table .member-name:active, .members-table .member-name:focus-visible { border-radius: 999px; background: var(--chip-neutral-bg); color: var(--primary-black); filter: none; }
+.member-sort { display: inline-flex; align-items: center; gap: 4px; }
+.member-sort svg { width: 14px; height: 14px; flex-shrink: 0; }
+.input-field, .select-trigger { transition: border-color .15s, box-shadow .15s; }
+.input-field:not([aria-invalid="true"]):hover, .select-trigger:not([aria-invalid="true"]):not(:disabled):hover { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(66 127 138 / 28%); }
+.input-field:focus-visible, .select-trigger:focus-visible { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(66 127 138 / 40%); }
+.select-trigger:not(:disabled):hover { filter: none; }
+.offer-option input:focus-visible + span { outline: none; box-shadow: 0 0 0 3px rgb(66 127 138 / 40%); }
+.input-field[aria-invalid="true"], .input-field[aria-invalid="true"]:focus-visible,
+.select-trigger[aria-invalid="true"], .select-trigger[aria-invalid="true"]:focus-visible,
+.option-field[aria-invalid="true"] .offer-option span,
+.option-field[aria-invalid="true"] .offer-option input:focus-visible + span { border: 2px solid var(--color-error); outline: none; box-shadow: none; }
+:root { --control-radius: 8px; }
+.input-field, .book-form-dialog .input-field,
+button:not(.member-name), .account-link, .telegram-connect, .telegram-field-action,
+.select-trigger, .book-form-dialog .select-trigger, .profile-logout, .member-unblock,
+.dialog-header .dialog-close { border-radius: var(--control-radius); }
+.input-field:not([aria-invalid="true"]):focus-visible,
+.select-trigger:not([aria-invalid="true"]):not(:disabled):focus-visible { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(66 127 138 / 40%); }
+
+/* Landing screen: 75% identity, 25% actions, with 12px outside padding. */
+body:has(.auth-screen .auth-brand-region) { padding: 12px; }
+#root:has(.auth-brand-region) { min-height: calc(100svh - 24px); }
+.auth-main:has(.auth-brand-region) { min-height: calc(100svh - 24px); padding: 0; justify-content: flex-start; }
+.auth-screen:has(.auth-brand-region) { width: 100%; max-width: none; container-type: normal; }
+.auth-brand-region { min-height: calc((100svh - 24px) * .75); display: flex; align-items: center; justify-content: center; }
+.auth-brand-region .brand-identity { width: max-content; flex-shrink: 0; --wordmark-size: 51px; gap: 16px; margin: 0; transform: scale(var(--brand-scale, 1)); transform-origin: center; }
+.auth-action-region { min-height: calc((100svh - 24px) * .25); display: flex; flex-direction: column; align-items: stretch; justify-content: center; }
+.auth-action-region .telegram-connect { width: 100%; height: var(--control-height); min-height: var(--control-height); padding-block: 0; }
+.auth-action-region .site-credit { position: static; margin: 20px 0 0; padding: 0; font-size: 14px; color: #888; }
+.auth-action-region .author-credit, .auth-action-region .author-credit:hover { color: #888; }
+.auth-action-region .author-credit svg { width: calc(1.1em - 2px); height: calc(1.1em - 2px); }
+.auth-action-region .author-credit span { line-height: 1; }
+@media (max-width:640px) { .auth-action-region .site-credit { font-size: 16px; } }
+.card-details .pickup-location { display: block; }
+
+.card-footer { align-items: baseline; }
+.card-owner { flex: 1 1 auto; }
+.book-added-date { flex-shrink: 0; padding: 10px 0 14px; color: #8c897e; font: 400 13px/1 var(--font-family-base); text-align: right; white-space: nowrap; }
+.book-card { font: 400 14px/1.5 var(--font-family-base); }
+.catalog-number { color: var(--primary-black); font: 400 18px/1.4 var(--font-family-base); letter-spacing: normal; }
+.card-owner, .card-owner .owner-label, .book-added-date { color: var(--primary-black); font: 400 14px/1 var(--font-family-base); }
+.card-owner .write-button { color: var(--primary-black); font: 600 14px/1 var(--font-family-base); text-decoration: none; transition: color .15s; }
+.card-owner .write-button:hover, .card-owner .write-button:active { color: #111; text-decoration: none; }
+:root { --section-gap: 16px; --action-gap: 8px; }
+.book-grid, .members-table-wrap { margin-top: var(--section-gap); }
+.catalog-heading-actions, .header-account, .card-actions, .dialog-actions, .book-form-dialog .dialog-actions, .profile-save-actions, .loader-timeout-actions, .pwa-update > div { gap: var(--action-gap); }
+
+.catalog-shelf-illustration { align-items: flex-start; margin-bottom: 0; }
+.card-owner .owner-label, .book-added-date { color: #777; }
+.catalog-number { color: #777; font-family: "Courier New", Courier, monospace; }
+.card-owner .write-button { color: var(--color-primary); opacity: 1; transition: opacity .15s; }
+.card-owner .write-button:hover, .card-owner .write-button:active { color: var(--color-primary); opacity: .7; }
+
+/* Two rows of metadata: language/date, then terms/district. */
+.card-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.card-details > div { display: flex; align-items: center; min-width: 0; }
+.card-details dt { display: flex; align-items: center; flex-shrink: 0; margin: 0; color: var(--color-primary); }
+.card-details dt svg { display: block; color: var(--color-primary); }
+.card-details .book-added-date { display: inline; padding: 0; font: inherit; color: #777; text-align: left; }
+
+:root { --form-gap: 8px; }
+.book-form-fields, .book-form-section { gap: var(--form-gap); }
+.book-form-section .option-field-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.book-form-section .option-field .offer-option span { display: flex; align-items: center; justify-content: center; min-height: var(--control-height); height: 100%; padding-inline: 4px; text-align: center; overflow-wrap: anywhere; }
+.card-details .book-added-date { color: var(--primary-black); font: inherit; }
+
+/* Notifications share the base typography and appear above the page. */
+.snackbar { top: var(--layout-gap); bottom: auto; font: 400 14px/1.5 var(--font-family-base); animation: notification-fade var(--notice-duration, 3s) ease both; }
+.pwa-update { top: var(--layout-gap); bottom: auto; font: 400 14px/1.5 var(--font-family-base); animation: notification-appear .2s ease both; }
+@keyframes notification-fade {
+ 0% { opacity: 0; transform: translate(-50%, -8px); }
+ 8%, 88% { opacity: 1; transform: translate(-50%, 0); }
+ 100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+@keyframes notification-appear { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .snackbar, .pwa-update { animation: none; } }
+button { font-size: 17px; }
+#open-add, .catalog-heading-actions .account-link, .header-account button { font-size: 18px; }
+.book-form-dialog .dialog-actions button, .members-table .member-name, .member-sort { font-size: 15px; }
+.pwa-update button { font-size: 16px; }
+.auth-screen button, .telegram-connect { font-size: 16px; }
+.text-button { font-size: calc(1em + 2px); }
+.book-form-dialog .offer-option span { font-size: 15px; }
+@media (max-width:640px) { .telegram-login > .telegram-connect { font-size: 18px; } }
+
+.member-tracker + .member-books { margin-top: 10px; }
+.member-accordion-content { min-width: 0; padding: 12px 10px 0; }
+.member-accordion-content > ol { margin: 0; padding: 0; list-style: none; }
+.member-accordion-content > p { margin: 0; }
+.member-tracker ol li { grid-template-columns: minmax(0, 1fr) auto; padding-left: 12px; }
+.member-tracker ol li::before { left: 0; }
+.member-tracker ol li.activity-failed::before { background: var(--color-error); }
+.member-accordion-content li span { min-width: 0; overflow-wrap: anywhere; }
+.member-books .member-accordion-content { padding: 12px 10px 0; }
+/* Small navigation controls share the list heading's typography. */
+:root { --compact-control-height: calc(46px * .6 + 4px); }
+.header-account .profile-button, .catalog-heading-actions .account-link, #open-add,
+.catalog-heading-actions .icon-button { height: var(--compact-control-height); min-height: var(--compact-control-height); padding-block: 0; font: 400 16px/1 var(--font-family-base); }
+.catalog-heading-actions .icon-button { width: var(--compact-control-height); padding-inline: 0; }
+.dialog-actions button, .book-form-dialog .dialog-actions button { font-size: 17px; }
+.book-form-dialog .book-stepper { margin-bottom: 8px; }
+.book-form-actions { justify-content: space-between; align-items: center; }
+.book-form-primary-actions { display: flex; align-items: center; gap: var(--action-gap); }
+.step-description { margin: 0; font: 400 14px/1.5 var(--font-family-base); }
+.field-error { font-size: 13px; text-transform: lowercase; white-space: normal; }
+.member-accordion-content, .member-books .member-accordion-content { padding-top: 0; }
+.member-books li:last-child { border-bottom: 0; padding-bottom: 0; }
+.member-books li strong, .member-books li p { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-decoration: none; }
+@keyframes loader-page-turn {
+ 0%, 12% { transform: rotateY(0deg) skewY(-10deg); opacity: 0; }
+ 20%, 75% { opacity: 1; }
+ 88%, 100% { transform: rotateY(-180deg) skewY(-10deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .loader-book-page { transform: rotateY(-35deg) skewY(-10deg); } }
+
+/* Fields and primary actions share one size; toolbar controls have their own size. */
+.input-field, .select-trigger, .book-form-dialog .input-field, .book-form-dialog .select-trigger,
+.dialog-actions button, .telegram-field-action, .auth-action-region .telegram-connect { height: var(--control-height); min-height: var(--control-height); }
+.book-form-section .option-field .offer-option span { min-height: var(--control-height); padding-block: 6px; }
+.header-account .profile-button, .catalog-heading-actions .account-link, #open-add,
+.catalog-heading-actions .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; }
+.header-account .profile-button > svg, .catalog-heading-actions > button > svg, .catalog-heading-actions .account-link > svg { display: block; flex-shrink: 0; }
+/* Hover leaves fields unchanged. Only focus draws a soft, diffuse shadow. */
+.input-field:not([aria-invalid="true"]):hover,
+.select-trigger:not([aria-invalid="true"]):not(:disabled):hover { border-color: #b8bcaf; box-shadow: none; outline: none; }
+.input-field:not([aria-invalid="true"]):focus,
+.input-field:not([aria-invalid="true"]):focus-visible,
+.select-trigger:not([aria-invalid="true"]):not(:disabled):focus,
+.select-trigger:not([aria-invalid="true"]):not(:disabled):focus-visible { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(66 127 138 / 9%), 0 2px 12px 3px rgb(66 127 138 / 15%); }
+.input-field, .select-trigger { outline: none; }
+.input-field[aria-invalid="true"]:hover, .input-field[aria-invalid="true"]:focus,
+.select-trigger[aria-invalid="true"]:hover, .select-trigger[aria-invalid="true"]:focus { outline: none; border: 2px solid var(--color-error); box-shadow: none; }
+.catalog-footer { height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #888; font: 400 14px/1.2 var(--font-family-base); }
+.catalog-footer p { margin: 0; }
+.catalog-footer .install-app { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; background: transparent; color: inherit; font: inherit; text-transform: none; }
+.catalog-footer .install-app > svg { width: 11px; height: 11px; flex-shrink: 0; }
+.install-instructions { margin: 0; font: 400 14px/1.5 var(--font-family-base); }
+/* Center the footer in the remaining screen space, with at least 90px after long lists. */
+body:has(.catalog-main) { padding-bottom: 0; }
+.catalog-main { display: flex; flex-direction: column; min-height: calc(100dvh - var(--layout-top)); }
+.catalog-main > * { flex-shrink: 0; }
+.catalog-main > .catalog-footer { height: auto; min-height: 90px; flex: 1 0 90px; }
+.catalog-footer .install-app:not(:disabled):hover, .catalog-footer .install-app:focus-visible { filter: none; background: transparent; }
+.catalog-footer .install-app:not(:disabled):hover > span, .catalog-footer .install-app:focus-visible > span { color: var(--color-primary); }
+/* Center all shared dialogs in the visible viewport, including above a mobile keyboard. */
+dialog.app-dialog { position: fixed; inset: auto; left: var(--dialog-center-x,50vw); top: var(--dialog-center-y,50dvh); margin: 0; transform: translate(-50%,-50%); max-width: calc(var(--dialog-viewport-width,100vw) - 2 * var(--layout-gap)); max-height: calc(var(--dialog-viewport-height,100dvh) - 2 * var(--layout-gap)); overflow-y: auto; }
+:root { --book-detail-icon-size: 13px; }
+.card-details .book-detail-item { display: flex; align-items: center; min-width: 0; gap: 6px; }
+.card-details .book-detail-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--book-detail-icon-size); width: var(--book-detail-icon-size); height: var(--book-detail-icon-size); color: var(--color-primary); }
+.card-details .book-detail-icon svg { display: block; flex: 0 0 auto; width: var(--book-detail-icon-size); height: var(--book-detail-icon-size); color: inherit; }
+.shelf-removed-chip { padding: 3px 8px; border-radius: 999px; background: var(--chip-neutral-bg); color: var(--primary-black); font: 400 12px/1.5 var(--font-family-base); }
+.card-top { flex-wrap: wrap; }
+.delete-book-dialog .confirmation-book-title, #delete-book-title.confirmation-book-title { margin: 0; font: 400 16px/1.4 var(--font-family-base); color: var(--primary-black); letter-spacing: normal; overflow-wrap: anywhere; }
+/* Hearts share the footer row without changing the owner spacing. */
+.card-footer { align-items: center; }
+.book-likes { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 0 auto; color: #777; }
+.book-likes button { display: inline-flex; align-items: center; justify-content: center; height: 28px; min-width: 24px; padding: 3px; background: transparent; color: inherit; font: 400 14px/1 var(--font-family-base); }
+.book-likes button:not(:disabled):hover { filter: none; color: var(--color-primary); }
+.book-like-heart svg { width: 16px; height: 16px; transition: fill .15s, color .15s, transform .15s; }
+.book-like-heart.is-liked { color: var(--color-primary); }
+.book-like-heart.is-liked svg { fill: currentColor; }
+.book-like-heart:active svg { transform: scale(.9); }
+.notice-panel { border-radius: 12px; background: #fffdf8; color: var(--primary-black); }
+.notice-panel-actions { display: flex; align-items: center; justify-content: center; gap: var(--action-gap); }
+.notice-dialog { width: min(400px,calc(100% - 32px)); box-shadow: 0 4px 20px rgb(0 0 0 / 8%); }
+.notice-dialog .notice-panel { margin: 0; padding: 0; }
+.notice-dialog .notice-panel > p { font: 400 14px/1.5 var(--font-family-base); }
+.book-likers-list { margin: 0; padding: 0; list-style: none; max-height: 45dvh; overflow-y: auto; }
+.book-likers-list li { padding: 8px 0; overflow-wrap: anywhere; font: 400 14px/1.5 var(--font-family-base); }
+.book-likers-list li + li { border-top: 1px solid #eeece7; }
+.book-likes-empty { color: #777; }
+@media(prefers-reduced-motion:reduce) { .book-like-heart svg { transition: none; } }
+dialog.notice-dialog { padding: 24px; border-radius: 12px; }
+.book-like-heart:not(.is-liked):hover svg { fill: rgb(66 127 138 / 15%); }
+.book-like-heart.is-liked:hover svg { fill: transparent; }
+/* One-line toolbar: count left, equally sized icon controls right. */
+.list-heading { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--action-gap); }
+.list-heading h2 { flex: 0 0 auto; }
+.catalog-heading-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--action-gap); }
+.catalog-heading-actions .toolbar-button, .catalog-heading-actions #open-add { display: inline-flex; flex: 0 0 var(--control-height); align-items: center; justify-content: center; height: var(--control-height); min-height: var(--control-height); width: var(--control-height); padding: 0; border-radius: var(--control-radius); text-decoration: none; }
+.catalog-heading-actions .toolbar-button svg { display: block; flex: 0 0 auto; }
+.header-account .profile-button { height: var(--control-height); min-height: var(--control-height); padding: 0 14px; font: 400 17px/1 var(--font-family-base); }
+.book-like-heart.is-liked svg, .book-like-heart.is-liked:hover svg { fill: none; }
+.book-like-heart:disabled { cursor: default; opacity: .4; }
+.book-like-comment { margin: 4px 0 0; color: var(--primary-black); font: 400 14px/1.5 var(--font-family-base); white-space: pre-wrap; overflow-wrap: anywhere; }
+.book-like-comment { color: #777; }
+/* Scale button icons only; book metadata and branding retain their sizes. */
+.header-account, .catalog-heading-actions { --button-icon-size: 13px; }
+.catalog-footer .install-app { --button-icon-size: 11px; }
+button .app-icon, .toolbar-button .app-icon, .telegram-field-action .app-icon,
+.catalog-footer .install-app > .app-icon { width: calc(var(--button-icon-size,16px) * 1.5); height: calc(var(--button-icon-size,16px) * 1.5); flex-shrink: 0; }
+.card-actions .edit-button, .card-actions .delete-button { padding: 4px; }
+.book-likes button { min-width: 28px; padding: 2px; }
+#list-title { white-space: nowrap; }
+.catalog-heading-actions { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+@media (hover:none) and (pointer:coarse) { .card-actions .edit-button, .card-actions .delete-button { padding: 10px; } }
+.dialog-header .dialog-close { padding: 3px; }
+/* The four book actions share one icon size and a centered button frame. */
+.book-card { --card-action-icon-size: calc(24px * .7); }
+.book-card .card-icon-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 32px; min-width: 32px; height: 32px; padding: 0; transition: color .15s, background-color .15s; }
+.book-card .card-icon-button > .app-icon { display: block; width: var(--card-action-icon-size); height: var(--card-action-icon-size); flex: 0 0 auto; }
+.book-card .book-like-heart.card-icon-button:not(:disabled):hover,
+.book-card .book-like-heart.card-icon-button:not(:disabled):focus-visible { color: var(--color-primary); background: rgb(66 127 138 / 14%); filter: none; }
+@media (hover:none) and (pointer:coarse) { .book-card .card-icon-button { width: 44px; min-width: 44px; height: 44px; padding: 0; } }
+.book-card .book-like-heart.card-icon-button:not(:disabled):hover { cursor: pointer; }

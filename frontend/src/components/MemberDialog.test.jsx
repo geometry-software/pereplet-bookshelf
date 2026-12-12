@@ -1,0 +1,91 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
+import MemberDialog,{memberDate} from './MemberDialog';
+vi.mock('../lib/supabase',()=>({supabase:{rpc:vi.fn()}}));
+import {supabase} from '../lib/supabase';
+beforeEach(()=>{
+ HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+ HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
+ supabase.rpc.mockResolvedValue({data:[]});
+});
+afterEach(()=>{cleanup();vi.clearAllMocks();});
+it('renders the requested participant fields, colored membership and collapsed date tracker',async()=>{
+ const member={user_id:'participant-1',display_name:'Hidden club name',telegram_first_name:'Анна',telegram_last_name:'Иванова',username:'reader',district:null,status:'telegram_started',is_admin:true,first_visit:'2026-12-13T10:00:00Z',timestamp:JSON.stringify([{status:'first_visit',date:'2026-12-13T10:00:00Z'},{status:'telegram_requested',date:'2026-12-13T10:05:00Z'},{status:'verification_failed',date:'2026-12-13T10:05:30Z'},{status:'telegram_verified',date:'2026-12-13T10:06:00Z'}])};
+ const {container}=render(<MemberDialog member={member} onClose={vi.fn()}/>);
+ expect([...container.querySelectorAll('.member-details dt')].map(node=>node.textContent)).toEqual(['ID:','Имя участника:','Местоположение по IP:','Имя из Telegram:','Фамилия из Telegram:','Telegram:','Район:','Статус:','Членство:']);
+ expect(screen.getByText('Hidden club name')).toBeTruthy();
+ expect(screen.queryByText('Роль:')).toBeNull();
+ expect(screen.getByRole('link',{name:'@reader'}).getAttribute('href')).toBe('https://t.me/reader');
+ expect(container.querySelector('.membership-chip.pending').textContent).toBe('Регистрация');
+ expect(container.querySelector('.member-books').open).toBe(true);
+ expect(screen.queryByRole('button',{name:'блокировать'})).toBeNull();
+ const details=container.querySelector('.member-tracker');
+ expect(details.open).toBe(false);
+ fireEvent.click(screen.getByText('История регистрации'));
+ expect(details.open).toBe(true);
+ expect(details.querySelectorAll('li')).toHaveLength(4);
+ await waitFor(()=>expect(screen.getByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ')).toBeTruthy());
+});
+
+it('requires confirmation, preserves membership and reports a successful block',async()=>{
+ const onStatusChange=vi.fn();
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_block_member'?{data:{user_id:'reader',status:'blocked',blocked_at:'2026-12-12T10:00:00Z'}}:{data:[]}));
+ const {container}=render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'registered',registration_completed_at:'2026-12-01T10:00:00Z'}} onClose={vi.fn()} onStatusChange={onStatusChange}/>);
+ await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
+ fireEvent.click(screen.getByRole('button',{name:'блокировать'}));
+ let confirmation=screen.getByRole('dialog',{name:'Заблокировать пользователя?'});
+ expect(within(confirmation).getByText('Вы уверены, что хотите заблокировать пользователя?')).toBeTruthy();
+ expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_block_member',expect.anything());
+ fireEvent.click(within(confirmation).getByRole('button',{name:'отмена'}));
+ expect(screen.queryByRole('dialog',{name:'Заблокировать пользователя?'})).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'блокировать'}));
+ confirmation=screen.getByRole('dialog',{name:'Заблокировать пользователя?'});
+ fireEvent.click(within(confirmation).getByRole('button',{name:'блокировать'}));
+ expect((await screen.findByText('Пользователь заблокирован')).className).toContain('snackbar-error');
+ expect(onStatusChange).toHaveBeenCalledWith(expect.objectContaining({user_id:'reader',status:'blocked'}));
+ expect(screen.getByText('Заблокирован')).toBeTruthy();
+ expect(container.querySelector('.membership-chip.registered').textContent).toBe('Участник');
+ expect(screen.getByRole('button',{name:'разблокировать'}).className).toBe('member-unblock');
+});
+it('keeps the confirmation open after a failed block so it can be retried',async()=>{
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_block_member'?{error:new Error('offline')}:{data:[]}));
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'registered'}} onClose={vi.fn()}/>);
+ await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
+ fireEvent.click(screen.getByRole('button',{name:'блокировать'}));
+ const confirmation=screen.getByRole('dialog',{name:'Заблокировать пользователя?'});
+ fireEvent.click(within(confirmation).getByRole('button',{name:'блокировать'}));
+ await screen.findByText('Не удалось заблокировать пользователя. Попробуйте ещё раз.');
+ expect(within(confirmation).getByRole('button',{name:'блокировать'}).disabled).toBe(false);
+ expect(screen.queryByText('Заблокирован')).toBeNull();
+});
+
+it('unblocks a participant and restores the active status in the card and parent list',async()=>{
+ const changed=vi.fn();
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_unblock_member'?{data:{user_id:'reader',status:'registered',blocked_at:null}}:{data:[]}));
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'blocked',registration_completed_at:'2026-12-01'}} onClose={vi.fn()} onStatusChange={changed}/>);
+ await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
+ fireEvent.click(screen.getByRole('button',{name:'разблокировать'}));
+ expect((await screen.findByText('Пользователь разблокирован')).className).not.toContain('snackbar-error');
+ expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_unblock_member',{p_user_id:'reader'});
+ expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'registered',blocked_at:null}));
+ expect(screen.getByRole('button',{name:'блокировать'})).toBeTruthy();
+ expect(screen.queryByText('Заблокирован')).toBeNull();
+});
+
+it('shows four book characteristics as text with the saved creation date',async()=>{
+ supabase.rpc.mockResolvedValue({data:[{id:'book',title:'Длинное название книги',language:'pt',created_at:'2026-12-12T12:00:00Z',offer_type:'продам',price:'50',district:'Lagoa da Conceição'}]});
+ const {container}=render(<MemberDialog member={{user_id:'reader',display_name:'Участник',telegram_first_name:'Анна',telegram_last_name:'Иванова',status:'registered'}} onClose={vi.fn()}/>);
+ await screen.findByText('Длинное название книги');
+ const text=container.querySelector('.member-books li p');
+ expect(text.textContent.split(' · ')).toHaveLength(4);
+ expect(text.textContent).toContain('12.12.26');expect(text.textContent).toContain('Lagoa da Conceição');
+ expect(text.querySelector('svg')).toBeNull();
+ expect(screen.getByText('ID:')).toBeTruthy();expect(screen.getByText('Местоположение по IP:')).toBeTruthy();
+});
+
+it('keeps the full year and time without the Russian year abbreviation',()=>{
+ const date=memberDate('2026-12-13T10:05:00Z');
+ expect(date).toContain('2026, 07:05');
+ expect(date).not.toMatch(/\u0433\./u);
+ expect(memberDate(null)).toBe('\u2014');
+});

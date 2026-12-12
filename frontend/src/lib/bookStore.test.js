@@ -1,12 +1,13 @@
 import {describe, it, expect, vi, afterEach} from 'vitest';
 import {createBookStore} from './bookStore';
-const book = {id:'book-1',title:'Книга',owner_user_id:'reader',created_at:'2026-12-01',available:true,deleted_at:null};
+const book = {id:'book-1',title:'Книга',owner_user_id:'reader',created_at:'2026-12-01',deleted_at:null};
 const deferred = () => {let resolve; const promise=new Promise(r=>{resolve=r;}); return {promise,resolve};};
-function setup() {
-  let event;
+function setup(scope='all') {
+  let event,invalidate;
   const reads=[], writes=[];
-  const channel={on:vi.fn((_type,_filter,callback)=>{event=callback;return channel;}),subscribe:vi.fn(()=>channel)};
+  const channel={on:vi.fn((_type,_filter,callback)=>{if(_filter.table==='книги')event=callback;else invalidate=callback;return channel;}),subscribe:vi.fn(()=>channel)};
   const client={
+    rpc:vi.fn(name=>{expect(name).toBe(scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');const d=deferred();reads.push(d);return d.promise;}),
     realtime:{setAuth:vi.fn().mockResolvedValue()},channel:vi.fn(()=>channel),removeChannel:vi.fn(),
     from:vi.fn(()=>({
       select:fields=>({is:()=>({order:()=>{const d=deferred(); reads.push(d); return d.promise.then(result=>({...result,data:result.data?.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>fields.split(',').includes(key))))}));}})}),
@@ -16,9 +17,9 @@ function setup() {
       })})})})),
     })),
   };
-  const store=createBookStore(client,'reader');
+  const store=createBookStore(client,'reader',false,scope);
   const stop=store.start('token');
-  return {store,client,reads,writes,stop,event:payload=>event(payload)};
+  return {store,client,reads,writes,stop,event:payload=>event(payload),invalidate:()=>invalidate()};
 }
 const cleanups=[];
 afterEach(()=>{cleanups.splice(0).forEach(fn=>fn());});
@@ -37,22 +38,22 @@ describe('catalog persistence and live updates',()=>{
   await vi.waitFor(()=>expect(s.store.getSnapshot().loading).toBe(false));
   expect(s.store.getSnapshot().books).toEqual([]);
  });
- it('blocks duplicate changes and shows the saved availability',async()=>{
+ it('blocks duplicate removals and removes the saved book',async()=>{
   const s=await ready();s.reads[0].resolve({data:[book]});
   await vi.waitFor(()=>expect(s.store.getSnapshot().books).toHaveLength(1));
-  const saving=s.store.toggle(book);
+  const saving=s.store.remove(book);
   expect(s.store.getSnapshot().pending.has(book.id)).toBe(true);
-  await expect(s.store.toggle(book)).rejects.toThrow();
-  s.writes[0].resolve({data:{...book,available:false}});await saving;
-  expect(s.store.getSnapshot().books[0].available).toBe(false);
+  await expect(s.store.remove(book)).rejects.toThrow();
+  s.writes[0].resolve({data:null});await saving;
+  expect(s.store.getSnapshot().books).toHaveLength(0);
   expect(s.store.getSnapshot().pending.size).toBe(0);
  });
  it('keeps a book and unlocks it after a failed change',async()=>{
   const s=await ready();s.reads[0].resolve({data:[book]});
   await vi.waitFor(()=>expect(s.store.getSnapshot().books).toHaveLength(1));
-  const saving=s.store.toggle(book),assertion=expect(saving).rejects.toThrow('offline');
+  const saving=s.store.remove(book),assertion=expect(saving).rejects.toThrow('offline');
   s.writes[0].resolve({error:new Error('offline')});await assertion;
-  expect(s.store.getSnapshot().books[0].available).toBe(true);
+  expect(s.store.getSnapshot().books[0].id).toBe(book.id);
   expect(s.store.getSnapshot().pending.size).toBe(0);
  });
  it('removes an already deleted book without a physical delete',async()=>{
@@ -82,4 +83,49 @@ it('retains event pickup IDs after reloading the catalog',async()=>{
  const reload=s.store.load();s.reads[1].resolve({data:[eventBook]});await reload;
  expect(s.store.getSnapshot().books[0].district_id).toBe('new-year-event');
  expect(s.store.getSnapshot().books[0].catalog_number).toBe(5);
+});
+
+it('derives owner name on the server instead of sending an editable label',async()=>{
+ const saved={...book,owner_name:'Имя для книги'};
+ const client={rpc:vi.fn(()=>({select:()=>({single:async()=>({data:saved})})}))};
+ const store=createBookStore(client,'reader');
+ await store.save({...saved,title:'Книга',author:null,offer_type:'отдам',district_id:'centro',language:'ru'});
+ expect(client.rpc).toHaveBeenCalledWith('save_bookshelf_book_for_member',expect.objectContaining({p_id:book.id}));
+ expect(client.rpc.mock.calls[0][1]).not.toHaveProperty('p_owner_name');
+ expect(store.getSnapshot().books[0]).toMatchObject({owner_name:'Имя для книги',owner_user_id:'reader'});
+});
+it('requests only my books and retains removed books only for their owner',async()=>{
+ const s=setup('mine');cleanups.push(s.stop);
+ await vi.waitFor(()=>expect(s.reads).toHaveLength(1));
+ expect(s.client.rpc).toHaveBeenCalledWith('bookshelf_my_books');
+ s.reads[0].resolve({data:[{...book,available:false},{...book,id:'other-book',owner_user_id:'other'}]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().loading).toBe(false));
+ expect(s.store.getSnapshot().books).toEqual([{...book,available:false}]);
+ s.event({eventType:'INSERT',new:{...book,id:'another-owner',owner_user_id:'other'}});
+ expect(s.store.getSnapshot().books).toHaveLength(1);
+});
+it('does not resurrect an off-shelf book with a stale all-books request',async()=>{
+ const s=await ready();s.event({eventType:'UPDATE',new:{...book,available:false}});
+ s.reads[0].resolve({data:[{...book,available:true}]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().loading).toBe(false));
+ expect(s.store.getSnapshot().books).toEqual([]);
+});
+it('refreshes on content-free revision events when RLS hides another owner book',async()=>{
+ const s=await ready();s.reads[0].resolve({data:[{...book,owner_user_id:'other',available:true}]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().books).toHaveLength(1));
+ s.invalidate();expect(s.reads).toHaveLength(2);s.reads[1].resolve({data:[]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().books).toEqual([]));
+});
+it('saves shelf state and keeps the loader pending until the list has reloaded',async()=>{
+ const s=await ready();s.reads[0].resolve({data:[{...book,available:true}]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().books).toHaveLength(1));
+ const read=s.client.rpc.getMockImplementation();
+ s.client.rpc.mockImplementation((name,args)=>name==='bookshelf_set_book_on_shelf'?{select:()=>({single:async()=>({data:{...book,available:false}})})}:read(name,args));
+ const pending=s.store.setOnShelf(book,false);
+ expect(s.store.getSnapshot().pending.has(book.id)).toBe(true);
+ await vi.waitFor(()=>expect(s.reads).toHaveLength(2));
+ expect(s.client.rpc).toHaveBeenCalledWith('bookshelf_set_book_on_shelf',{p_id:book.id,p_available:false});
+ expect(s.store.getSnapshot().pending.has(book.id)).toBe(true);
+ s.reads[1].resolve({data:[]});await pending;
+ expect(s.store.getSnapshot().pending.size).toBe(0);expect(s.store.getSnapshot().books).toEqual([]);
 });

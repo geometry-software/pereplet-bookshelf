@@ -1,11 +1,8 @@
-export default function DistrictSelect({items=[],value,onChange,customTitle='',onCustomChange,disabled=false,id='district',includeEvents=false}) {
- const events=includeEvents?items.filter(item=>item.kind==='event'):[];
- const districts=items.filter(item=>item.kind!=='event');
- const options=districts.map(district=><option key={district.id} value={district.id}>{district.legacy_name||district.title}</option>);
- return <><label htmlFor={id}>Район</label><select id={id} className={events.some(item=>item.id===value)?'pickup-event-selected':undefined} value={value||''} disabled={disabled} onChange={event=>onChange(event.target.value)} required>
-  <option value="" disabled>Выберите район</option>
-  {events.map(event=><option className="pickup-event-option" key={event.id} value={event.id}>✦ {event.title}</option>)}
-  {events.length?<optgroup label="Районы">{options}</optgroup>:options}
-  <option value="__other">Другой район</option>
- </select>{value==='__other'&&<div className="field"><label htmlFor={id+'-custom'}>Название района</label><input id={id+'-custom'} value={customTitle} onChange={event=>onCustomChange(event.target.value)} maxLength={120} disabled={disabled} required/></div>}</>;
+import InputField from './InputField';
+import SelectField from './SelectField';
+export default function DistrictSelect({items=[],value,onChange,customTitle='',onCustomChange,disabled=false,id='district',includeEvents=false,invalid=false,customInvalid=false,error='',customError=''}) {
+ const events=includeEvents?items.filter(item=>item.id==='new-year-event'):[];
+ const districts=items.filter(item=>item.id!=='new-year-event').sort((a,b)=>a.title.localeCompare(b.title,'pt-BR',{sensitivity:'base',numeric:true}));
+ const options=[...events.map(event=>({...event,kind:'event',label:'✦ '+event.title})),...districts.map(district=>({...district,label:district.title})),{id:'__other',label:'Другой район',kind:'other'}];
+ return <><SelectField {...{id,value,onChange,disabled,options,invalid}} error={error||(invalid?'выберите район':'')} label="Район" placeholder="Выберите район"/>{value==='__other'&&<div className="field"><InputField label="Название района" invalid={customInvalid} error={customError||(customInvalid?'введите название района':'')} id={id+'-custom'} value={customTitle} onChange={event=>onCustomChange(event.target.value)} maxLength={120} disabled={disabled} required/></div>}</>;
 }

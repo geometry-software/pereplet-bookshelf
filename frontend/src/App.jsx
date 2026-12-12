@@ -1,22 +1,23 @@
-import {useEffect} from 'react';
-import {HashRouter,Navigate,Route,Routes} from 'react-router-dom';
+import {BrowserRouter,Navigate,Route,Routes} from 'react-router-dom';
 import useAccount from './hooks/useAccount';
 import useDistricts from './hooks/useDistricts';
-import useWelcomeTextAlignment from './hooks/useWelcomeTextAlignment';
 import LoginScreen from './components/LoginScreen';
+import LoginLoader from './components/LoginLoader';
 import Catalog from './components/Catalog';
 import ClubRegistration from './components/ClubRegistration';
 import AdminUsers from './components/AdminUsers';
-import {Footer} from './components/Brand';
+import {BrandIdentity} from './components/Brand';
 function AccountApp() {
  const account=useAccount();
- useWelcomeTextAlignment(!account.ready&&!account.authenticated);
  const districts=useDistricts(account.authenticated?account.user.id:null);
- useEffect(()=>{if(account.ready&&/(?:index|auth-preview)\.html$/.test(location.pathname))history.replaceState(null,'',new URL('.',location.href).pathname+location.hash);},[account.ready]);
+ if(account.loading)return <LoginLoader active label="Проверяем вход…"/>;
+ if(account.blocked)return <main className="auth-main"><section className="auth-screen"><BrandIdentity/><p className="blocked-access" role="alert">Доступ к клубу заблокирован администратором.</p></section></main>;
  return <><main className={account.ready?'catalog-main':'auth-main'}>{account.ready?<Routes>
-  <Route path="/" element={<Catalog key={account.user.id} {...account} districts={districts}/>}/>
-  <Route path="/admin" element={account.isAdmin?<AdminUsers/>:<Navigate to="/" replace/>}/>
+  <Route element={<Catalog key={account.user.id} {...account} districts={districts}/>}>
+   <Route index element={null}/>
+   <Route path="/users" element={account.isAdmin?<AdminUsers/>:<Navigate to="/" replace/>}/>
+  </Route>
   <Route path="*" element={<Navigate to="/" replace/>}/>
- </Routes>:account.authenticated?<ClubRegistration key={account.user.id} profile={account.profile} districts={districts} onComplete={account.updateProfile}/>:<LoginScreen loading={account.loading} error={account.error}/>}</main><Footer/></>;
+ </Routes>:account.authenticated?<ClubRegistration key={account.user.id} profile={account.profile} districts={districts} onComplete={account.updateProfile} visitor={account.visitor}/>:<LoginScreen loading={account.loading} error={account.error} visitor={account.visitor}/>}</main></>;
 }
-export default function App(){return <HashRouter><AccountApp/></HashRouter>;}
+export default function App(){return <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/,'')||'/'}><AccountApp/></BrowserRouter>;}

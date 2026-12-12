@@ -34,3 +34,25 @@ test('plain start identifies the sender but never binds a browser session', () =
   assert.equal(privateTelegramSender({message:{...update.message,chat:{type:'group',id:123}}}), false);
   assert.equal(telegramStart({message:{...update.message,text:`/start@pereplet_bookshelf_bot ${id}`}}).id,id);
 });
+
+test('retains the exact Telegram first name separately from the surname',()=>{
+ const actor=telegramStart({message:{text:`/start ${id}`,chat:{type:'private',id:123},from:{id:123,first_name:'Mary Jane',last_name:'Smith'}}});
+ assert.equal(actor.first_name,'Mary Jane');
+ assert.equal(actor.last_name,'Smith');
+ assert.equal(actor.display_name,'Mary Jane Smith');
+});
+
+import {firstVisitLocation} from '../supabase/functions/telegram-auth/visit-location.mjs';
+test('first-visit location requests only coarse fields and ignores extra provider data',async()=>{
+ let requested;
+ const result=await firstVisitLocation(new Headers({'x-forwarded-for':'8.8.4.4, 127.0.0.1'}),async url=>{
+  requested=url;return {ok:true,json:async()=>({success:true,city:'City',region:'Region',country:'Country',latitude:12,ip:'8.8.4.4'})};
+ });
+ assert.equal(requested,'https://ipwho.is/8.8.4.4?fields=success,country,region,city');
+ assert.deepEqual(result,{city:'City',region:'Region',country:'Country'});
+});
+test('location lookup fails quietly without blocking registration',async()=>{
+ assert.equal(await firstVisitLocation(new Headers(),()=>{throw Error('must not call');}),null);
+ assert.equal(await firstVisitLocation(new Headers({'x-forwarded-for':'https://example.invalid'}),()=>{throw Error('must not call');}),null);
+ assert.equal(await firstVisitLocation(new Headers({'x-forwarded-for':'8.8.4.4'}),async()=>{throw Error('offline');}),null);
+});

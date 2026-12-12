@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {supabase} from '../lib/supabase';
+import {supabase,loginRequest} from '../lib/supabase';
+import {getOrCreateVisitorSession} from '../lib/visitorSession';
 import {readLegacyClaims} from '../lib/books';
 
 export default function useAccount() {
@@ -7,32 +8,47 @@ export default function useAccount() {
   const loadedUser = useRef(null);
   const [loginVersion, setLoginVersion] = useState(0);
   const [account, setAccount] = useState({loading: true, error: ''});
+  const blockedRef=useRef(false);blockedRef.current=Boolean(account.blocked);
   useEffect(() => {
-    let alive = true, receivedEvent = false;
-    const {data: {subscription}} = supabase.auth.onAuthStateChange((event, next) => {
-      receivedEvent = true;
-      if (alive) {
-        setSession(next);
-        if (!next) {loadedUser.current = null; setAccount({loading: false, error: ''});}
-        else if (event === 'SIGNED_IN' && loadedUser.current !== next.user.id) setLoginVersion(v => v + 1);
+    let alive=true,initializing=true;
+    const adopt=next=>{
+      if(!alive)return;
+      setSession(next);
+      if(!next){loadedUser.current=null;setAccount({loading:false,error:''});}
+      else if(loadedUser.current!==next.user.id)setAccount({loading:true,error:''});
+    };
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{
+      if(!next&&initializing)return;
+      adopt(next);
+      if(next&&event==='SIGNED_IN'&&loadedUser.current!==next.user.id)setLoginVersion(v=>v+1);
+      if(!next&&event==='SIGNED_OUT'){
+        setAccount({loading:true,error:''});
+        queueMicrotask(()=>getOrCreateVisitorSession().then(adopt).catch(()=>{if(alive)setAccount({loading:false,error:'Не удалось открыть гостевой вход. Обновите страницу.'});}));
       }
     });
-    supabase.auth.getSession().then(({data, error}) => {
-      if (!alive || receivedEvent) return;
-      setSession(data?.session || null);
-      if (error || !data?.session) setAccount({loading: false, error: error ? 'Не удалось восстановить вход. Войдите ещё раз.' : ''});
-    }).catch(() => {if (alive) setAccount({loading: false, error: 'Не удалось восстановить вход. Войдите ещё раз.'});});
+    getOrCreateVisitorSession().then(next=>{initializing=false;adopt(next);}).catch(()=>{initializing=false;if(alive)setAccount({loading:false,error:'Не удалось восстановить вход. Попробуйте перезагрузить страницу.'});});
     return () => {alive = false; subscription.unsubscribe();};
   }, []);
   const userId = session?.user.id;
+  const isAnonymous=Boolean(session?.user.is_anonymous);
   useEffect(() => {
     if (!userId) return;
     let alive = true;
     setAccount({loading: true, error: ''});
     (async () => {
       try {
+        const blocked=await supabase.rpc('bookshelf_is_blocked');
+        if(blocked.error)throw blocked.error;
+        if(blocked.data===true){if(alive){loadedUser.current=userId;setAccount({loading:false,userId,blocked:true,isAdmin:false,error:'Доступ к клубу заблокирован администратором.'});}return;}
+        const visit=await supabase.rpc('bookshelf_touch_visit');
+        if(visit.error)throw visit.error;
+        if(visit.data&&!visit.data.location_checked_at)void loginRequest('visit').catch(()=>{});
+        if(session.user.is_anonymous){
+          if(alive){loadedUser.current=userId;setAccount(current=>current.userId===userId&&current.blocked?current:{loading:false,userId,visitor:visit.data,isAdmin:false,error:''});}
+          return;
+        }
         const [profile, admin] = await Promise.all([
-          supabase.from('bookshelf_profiles').select('user_id,username,display_name,verified_at,district_id,registration_completed_at').eq('user_id', userId).single(),
+          supabase.from('bookshelf_profiles').select('user_id,username,telegram_url,telegram_first_name,telegram_last_name,display_name,verified_at,district_id,registration_completed_at').eq('user_id', userId).single(),
           supabase.rpc('bookshelf_is_admin'),
         ]);
         if (profile.error || admin.error || !profile.data?.verified_at) throw new Error();
@@ -44,16 +60,26 @@ export default function useAccount() {
         }
         if (alive) {
           loadedUser.current = userId;
-          setAccount({loading: false, userId, profile: profile.data, isAdmin: admin.data === true, error: '', warning});
+          setAccount(current=>current.userId===userId&&current.blocked?current:{loading: false, userId, visitor:visit.data, profile: profile.data, isAdmin: admin.data === true, error: '', warning});
         }
       } catch {
-        if (alive) setAccount({loading: false, error: 'Не удалось открыть книги. Войдите ещё раз.'});
+        if (alive) setAccount(current=>current.userId===userId&&current.blocked?current:{loading: false, error: 'Не удалось открыть книги. Войдите ещё раз.'});
       }
     })();
     return () => {alive = false;};
-  }, [userId, loginVersion]);
-  const authenticated = Boolean(userId && account.userId === userId && !account.loading);
+  }, [userId,isAnonymous,loginVersion]);
+  useEffect(()=>{
+    if(!userId)return;
+    let alive=true;
+    const block=()=>{if(alive)setAccount(current=>({...current,loading:false,userId,blocked:true,isAdmin:false,error:'Доступ к клубу заблокирован администратором.'}));};
+    const check=()=>{supabase.rpc('bookshelf_is_blocked').then(({data,error})=>{if(error||!alive)return;if(data===true)block();else if(blockedRef.current)setLoginVersion(value=>value+1);}).catch(()=>{});};
+    const visible=()=>{if(!document.hidden)check();};
+    window.addEventListener('focus',check);document.addEventListener('visibilitychange',visible);
+    const channel=supabase.channel?.('bookshelf-access-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'bookshelf_blocks',filter:'user_id=eq.'+userId},block).subscribe();
+    return()=>{alive=false;window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',visible);if(channel)supabase.removeChannel(channel);};
+  },[userId]);
+  const authenticated = Boolean(!account.blocked&&userId && account.userId === userId && Boolean(account.profile?.verified_at) && !account.loading);
   const ready = Boolean(authenticated && account.profile.registration_completed_at && account.profile.district_id);
   const updateProfile = profile => setAccount(current => current.userId === profile.user_id ? {...current, profile} : current);
-  return {...account, session, authenticated, ready, updateProfile, user: authenticated ? session.user : null};
+  return {...account, session, authenticated, ready, updateProfile, user: session?.user||null};
 }

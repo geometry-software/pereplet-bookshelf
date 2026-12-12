@@ -1,36 +1,20 @@
-import {useId} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import shelfSprites from '../../../assets/catalog-shelf-sprites.png';
 
 const colors = ['#285f64','#b64f32','#6c793e','#cf962f','#dfc992','#576d96','#853e59'];
 const lettering = [
- {family:'Georgia, serif',weight:700,horizontal:true},
+ {family:'Georgia, serif',weight:700,size:9},
  {family:'Georgia, serif',style:'italic',size:11},
  {family:'Arial, sans-serif',weight:700,uppercase:true,size:8},
  {family:'Courier New, monospace',weight:700,size:8},
- {family:'Georgia, serif',style:'italic',horizontal:true},
+ {family:'Georgia, serif',style:'italic',size:9},
 ];
 // Tint from luminance, retaining the painted texture instead of shifting similar hues.
 const tintMatrix = hex => {
  const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)/255);
  return channels.map(channel=>`.1063 .3576 .0361 0 ${channel*.72-.13}`).join(' ')+' 0 0 0 1 0';
 };
-const titleLines = title => title.split(/\s+/).reduce((lines,word)=>{
- if(lines.length&&lines.at(-1).length+word.length<11)lines[lines.length-1]+=' '+word;
- else lines.push(word);
- return lines;
-},[]);
 const seedFor = value => [...value].reduce((seed,letter)=>(seed*31+letter.charCodeAt(0))>>>0,7);
-const spineTitle = title => {
- if(/^The God of Small Things(?:\s*[,—–-]|$)/i.test(title.trim()))return 'The God of Small Things';
- if(/^Harry Potter\b/i.test(title))return 'HARRY POTTER';
- const words=title.split(',')[0].trim().split(/\s+/);
- if(words.length<=3)return words.join(' ');
- const short=words.slice(0,3);
- const connective=/^(?:в|во|на|и|с|со|к|ко|о|об|обо|от|до|для|из|за|под|над|по|при|без|у|а|но|или|the|a|an|and|or|of|in|on|to|for|with|&|e|de|do|da|dos|das|em)$/i;
- while(short.length>1&&connective.test(short.at(-1).replace(/[.,:;!?]/g,'')))short.pop();
- return short.join(' ').replace(/[,:;–—-]+$/,'').trim();
-};
-
 const ornamentPaths = [
  'M-1 7 Q1 0 0-9 M0 2 Q-7 1-6-4 Q-1-4 0 2 M0-2 Q7-3 6-7 Q1-7 0-2 M0 6 Q6 5 5 1 Q1 1 0 6',
  'M0-8 L1.8-2 7 0 1.8 1.6 0 8-1.8 1.6-7 0-1.8-2 Z M-9-6 h1 M8 6 h1',
@@ -50,50 +34,122 @@ function SpineOrnament({kind,width,height,ink}) {
  </g>;
 }
 
-export default function Bookshelf({books}) {
+function shelfTitle(title){
+ const clean=title.replace(/\s+/g,' ').trim();
+ if(/^The God of Small Things(?:\s*[,—–-]|$)/i.test(clean))return 'The God of Small Things';
+ if(/^Harry Potter\b/i.test(clean))return 'HARRY POTTER';
+ const words=clean.split(',')[0].split(' ');
+ if(words.length<=3)return words.join(' ');
+ const short=words.slice(0,3),connective=/^(?:в|во|на|и|с|со|к|ко|о|об|от|до|для|из|за|под|над|по|при|без|у|а|но|или|the|a|an|and|or|of|in|on|to|for|with|&|e|de|do|da|dos|das|em)$/i;
+ while(short.length>1&&connective.test(short.at(-1)))short.pop();
+ return short.join(' ').replace(/[,:;–—-]+$/,'').trim();
+}
+function SpineTitle({title,width,height,font,ink,decorated}){
+ const short=shelfTitle(title);
+ const full=font.uppercase?short.toUpperCase():short;
+ const node=useRef(null),[label,setLabel]=useState(full);
+ const available=Math.max(8,height-(decorated?64:24));
+ useLayoutEffect(()=>{
+  let alive=true;
+  const fit=()=>{
+   if(!alive)return;
+   const text=node.current,letters=Array.from(full);
+   const measure=value=>{
+    text.textContent=value;
+    return typeof text.getComputedTextLength==='function'?text.getComputedTextLength():Array.from(value).reduce((sum,char)=>sum+(/[MWЖШЩ]/.test(char)?.85:/[ilI.,' ]/.test(char)?.3:.56)*font.size,0);
+   };
+   let result=full;
+   if(measure(full)>available){
+    let low=0,high=letters.length;
+    while(low<high){const middle=Math.ceil((low+high)/2);if(measure(letters.slice(0,middle).join('').trimEnd()+'…')<=available)low=middle;else high=middle-1;}
+    result=letters.slice(0,low).join('').trimEnd()+'…';
+   }
+   text.textContent=result;setLabel(result);
+  };
+  fit();document.fonts?.ready.then(fit);
+  return()=>{alive=false;};
+ },[full,available,font]);
+ return <text ref={node} data-spine-title transform={`translate(${width/2} ${height/2}) rotate(-90)`} textAnchor="middle" dominantBaseline="central" fill={ink} fontFamily={font.family} fontStyle={font.style} fontWeight={font.weight||400} fontSize={font.size}>{label}</text>;
+}
+function BookSpine({book,width,height,index,id,ornament}){
+ const finish=index%colors.length,font=lettering[index%lettering.length],ink=finish===4?'#4a4b32':'#fff0cf';
+ return <g data-spine-content transform={`translate(${-width} ${-height})`}>
+  <title>{book.title}</title>
+  <svg width={width} height={height} viewBox="530 12 187 827" preserveAspectRatio="none"><image href={shelfSprites} width="1254" height="1254" filter={`url(#${id}-tint-${finish})`}/></svg>
+  <SpineTitle title={book.title} {...{width,height,font,ink}} decorated={ornament!==undefined}/>
+  {ornament!==undefined&&<SpineOrnament kind={ornament} {...{width,height,ink}}/>}
+ </g>;
+}
+const SHELF_Y=150;
+export default function Bookshelf({books,loading=false}) {
  const id=useId().replace(/[^a-z0-9_-]/gi,'');
- // Keep each book's appearance and place stable when its availability changes.
- const ordered=[...books].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id));
- const eligible=ordered.map((book,index)=>({book,index})).filter(({book,index})=>!lettering[index%lettering.length].horizontal||titleLines(spineTitle(book.title)).length<=3);
- const count=Math.min(Math.round(ordered.length*.45),eligible.length);
- const ornaments=new Map(Array.from({length:count},(_,i)=>[eligible[Math.floor((i+.5)*eligible.length/count)].book.id,i]));
- const rows=Array.from({length:Math.max(1,Math.ceil(ordered.length/10))},(_,index)=>ordered.slice(index*10,index*10+10));
- return <div className="catalog-shelf-illustration">
-  <svg viewBox={`0 0 600 ${rows.length*180}`} role="img" aria-label={`Книжная полка: ${ordered.length?ordered.map(book=>book.title).join('; '):'пока пусто'}`}>
+ const ordered=[...books].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).slice(0,15);
+ const lastId=ordered.at(-1)?.id;
+ const [fallId,setFallId]=useState(null),[settled,setSettled]=useState(false);
+ const motion=useRef(null);
+ useEffect(()=>{
+  if(loading||!lastId||fallId)return;
+  let alive=true,removeLoad=()=>{};
+  const ready=()=>{if(alive)setFallId(current=>current??lastId);};
+  const image=new Image();image.src=shelfSprites;
+  if(typeof image.decode!=='function')ready();
+  else {
+   const page=document.readyState==='complete'?Promise.resolve():new Promise(resolve=>{const loaded=()=>resolve();window.addEventListener('load',loaded,{once:true});removeLoad=()=>window.removeEventListener('load',loaded);});
+   Promise.all([page,image.decode().catch(()=>{}),document.fonts?.ready]).then(ready);
+  }
+  return()=>{alive=false;removeLoad();};
+ },[loading,lastId,fallId]);
+ const bottomId=ordered.some(book=>book.id===fallId)?fallId:lastId;
+ useEffect(()=>{
+  if(!fallId||settled||!bottomId)return;
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){setSettled(true);return;}
+  let fallback;
+  const animation=motion.current,finish=()=>setSettled(true);
+  animation?.addEventListener('endEvent',finish);
+  const timer=setTimeout(()=>{
+   if(animation?.beginElement){animation.beginElement();fallback=setTimeout(finish,1250);}
+   else finish();
+  },2000);
+  return()=>{clearTimeout(timer);clearTimeout(fallback);animation?.removeEventListener('endEvent',finish);};
+ },[fallId,settled,bottomId]);
+ const count=Math.round(ordered.length*.45);
+ const ornaments=new Map(Array.from({length:count},(_,i)=>[ordered[Math.floor((i+.5)*ordered.length/count)].id,i]));
+ const cut=10;
+ const rows=ordered.length>10?[ordered.slice(0,cut),ordered.slice(cut)]:[ordered];
+ const layouts=rows.map((row,rowIndex)=>{
+  const specs=row.map(book=>({book,index:ordered.indexOf(book),width:36+seedFor(book.id)%23,height:105+seedFor(book.id)%30}));
+  const bottom=specs.find(item=>item.book.id===bottomId);
+  const upright=specs.filter(item=>item!==bottom);
+  const uprightWidth=upright.reduce((sum,item,index)=>sum+item.width*(index===upright.length-1?1:.92),0);
+  const stackWidth=bottom?bottom.height:0;
+  const naturalWidth=uprightWidth+(bottom?bottom.width+stackWidth:0);
+  const scale=Math.min(1,480/Math.max(1,naturalWidth)),left=(600-naturalWidth*scale)/2;
+  let x=left;
+  const positions=new Map();
+  upright.forEach(item=>{positions.set(item.book.id,{x:x+item.width*scale,y:SHELF_Y,pose:'upright'});x+=item.width*scale*.92;});
+  const stackX=left+(uprightWidth+(bottom?.width||0))*scale;
+  if(bottom)positions.set(bottom.book.id,{x:stackX+(stackWidth-bottom.height)*scale/2,y:SHELF_Y,pose:settled?'horizontal':'falling',level:'bottom'});
+  return {specs,positions,scale,rowIndex};
+ });
+ const shelfTop=ordered.length?Math.min(...layouts[0].specs.map(item=>SHELF_Y-item.height*layouts[0].scale)):15;
+ if(!loading&&!books.length)return null;
+ return <div className="catalog-shelf-illustration" style={{'--shelf-aspect':`600 / ${rows.length*180-shelfTop+(2-rows.length)*36}`}}>
+  <svg viewBox={`0 ${shelfTop} 600 ${rows.length*180-shelfTop}`} role="img" aria-label={`Книжная полка: ${ordered.length?ordered.map(book=>book.title).join('; '):'пока пусто'}`}>
    <defs>{colors.map((color,index)=><filter key={color} id={`${id}-tint-${index}`} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values={tintMatrix(color)}/></filter>)}</defs>
-   {rows.map((row,rowIndex)=>{
-    const specs=row.map(book=>{const seed=seedFor(book.id);return {book,seed,width:36+seed%23,height:105+seed%30};});
-    const naturalWidth=specs.reduce((sum,item)=>sum+item.width,0);
-    const scale=Math.min(1,480/Math.max(1,naturalWidth));
-    // Overlap the transparent painted edges so the visible covers touch.
-    const total=naturalWidth*scale*.92+(specs.at(-1)?.width||0)*scale*.08;let x=(600-total)/2;
-    return <g key={rowIndex} transform={`translate(0 ${rowIndex*180})`}>
-     <ellipse cx="300" cy="160" rx="246" ry="5" fill="#775a38" opacity=".08"/>
-     {specs.map(({book,seed,width:originalWidth,height},index)=>{
-      const width=originalWidth*scale,finish=(rowIndex*10+index)%colors.length;
-      const font=lettering[(rowIndex*10+index)%lettering.length];
-      const title=font.uppercase?spineTitle(book.title).toUpperCase():spineTitle(book.title);
-      const lines=titleLines(title);
-      const ornament=ornaments.get(book.id);
-      const decorated=ornament!==undefined;
-      const ink=finish===4?'#4a4b32':'#fff0cf';
-      const left=x;x+=width*.92;
-      return <g key={book.id} transform={`translate(${left} ${149-height})`}>
-       <title>{book.title}</title>
-       <svg width={width} height={height} viewBox="530 12 187 827" preserveAspectRatio="none">
-        <image href={shelfSprites} width="1254" height="1254" filter={`url(#${id}-tint-${finish})`}/>
-       </svg>
-       <text transform={font.horizontal?`translate(${width/2} ${height/2-(lines.length-1)*5.5})`:`translate(${width/2} ${height/2}) rotate(-90)`} textAnchor="middle" dominantBaseline="central" fill={ink} fontFamily={font.family} fontStyle={font.style} fontWeight={font.weight||400} fontSize={font.horizontal?8:font.size} textLength={font.horizontal?undefined:Math.min(height-(decorated?74:49),title.length*(font.size||8)*.52)} lengthAdjust="spacingAndGlyphs">
-        {font.horizontal?lines.map((line,lineIndex)=><tspan key={lineIndex} x="0" dy={lineIndex?11:0} textLength={Math.min(width-9,line.length*4.5)} lengthAdjust="spacingAndGlyphs">{line+(lineIndex<lines.length-1?' ':'')}</tspan>):title}
-       </text>
-       {decorated&&<SpineOrnament kind={ornament} width={width} height={height} ink={ink}/>}
-      </g>;
-     })}
-     <svg x="45" y="146" width="510" height="28" viewBox="20 1016 1220 96" preserveAspectRatio="none">
-      <image href={shelfSprites} width="1254" height="1254"/>
-     </svg>
-    </g>;
-   })}
+   {layouts.map(({specs,positions,scale,rowIndex})=><g key={rowIndex} transform={`translate(0 ${rowIndex*180})`}>
+    <ellipse cx="300" cy="160" rx="246" ry="5" fill="#775a38" opacity=".08"/>
+    {specs.map(item=>{
+     const position=positions.get(item.book.id),width=item.width*scale,height=item.height*scale;
+     const bottom=position.level==='bottom';
+     return <g key={item.book.id} data-shelf-book={item.book.id} data-shelf-orientation={position.pose} data-stack-level={position.level} data-spine-width={width} data-spine-height={height} transform={`translate(${position.x} ${position.y})`} opacity={position.hidden?0:1}>
+      <g transform={`rotate(${position.pose==='horizontal'?90:0})`}>
+       {bottom&&!settled&&<animateTransform ref={motion} attributeName="transform" type="rotate" values="0;12;90;86;90" keyTimes="0;.25;.72;.86;1" calcMode="spline" keySplines=".42 0 1 1;.42 0 1 1;0 0 .58 1;.42 0 1 1" dur="1.25s" begin="indefinite" fill="freeze"/>}
+       <BookSpine {...item} {...{width,height,id}} ornament={ornaments.get(item.book.id)}/>
+      </g>
+     </g>;
+    })}
+    <svg data-shelf-surface x="45" y={SHELF_Y-3.5} width="510" height="28" viewBox="20 1016 1220 96" preserveAspectRatio="none"><image href={shelfSprites} width="1254" height="1254"/></svg>
+   </g>)}
   </svg>
  </div>;
 }

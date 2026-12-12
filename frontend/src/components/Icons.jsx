@@ -1,4 +1,6 @@
-export default function Icon({name}) {
- const paths={edit:<path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/>,trash:<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>,admin:<><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7z"/><path d="m8 12 3 3 5-6"/></>};
- return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+import {Pencil,Trash2,ShieldCheck,UserRound,UsersRound,BookOpen,LogOut,RefreshCw,Ellipsis,ChevronDown,ChevronUp,ChevronsUpDown,Check,Plus,Globe,Handshake,MapPin,Send,X,DollarSign,HandHelping,CalendarDays,Apple,Smartphone,Download,BookMinus,BookPlus,Heart} from 'lucide-react';
+const icons={heart:Heart,shelfRemove:BookMinus,shelfReturn:BookPlus,apple:Apple,android:Smartphone,install:Download,edit:Pencil,trash:Trash2,admin:ShieldCheck,user:UserRound,users:UsersRound,book:BookOpen,logout:LogOut,refresh:RefreshCw,more:Ellipsis,chevronDown:ChevronDown,chevronUp:ChevronUp,sort:ChevronsUpDown,check:Check,plus:Plus,language:Globe,terms:Handshake,sell:DollarSign,give:HandHelping,date:CalendarDays,location:MapPin,send:Send,close:X};
+export default function Icon({name,className='',...props}) {
+ const Component=icons[name];
+ return Component?<Component className={`app-icon ${className}`.trim()} size={name==='refresh'?18:16} strokeWidth={1.8} fill="none" aria-hidden="true" {...props}/>:null;
 }

@@ -1,17 +1,18 @@
-export const bookFields = 'id,title,created_at,available,deleted_at,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,catalog_number';
+export const bookFields = 'id,title,author,created_at,deleted_at,available,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,catalog_number';
 
 // Revision counters keep a slow list request from replacing a newer live event.
-export function createBookStore(client, userId, isAdmin = false) {
+export function createBookStore(client, userId, isAdmin = false, scope = 'all') {
   let rows = new Map(), revisions = new Map(), epoch = 0, request = 0;
   const listeners = new Set(), locks = new Set();
   let snapshot = {books: [], pending: new Set(), loading: true, error: ''};
+  const matches=book=>!book.deleted_at&&(scope==='mine'?book.owner_user_id===userId:book.available!==false);
   const emit = (patch = {}) => {
     snapshot = {...snapshot, books: [...rows.values()], pending: new Set(locks), ...patch};
     listeners.forEach(listener => listener());
   };
   const receive = book => {
     revisions.set(book.id, (revisions.get(book.id) || 0) + 1);
-    if (book.deleted_at) rows.delete(book.id);
+    if (!matches(book)) rows.delete(book.id);
     else rows.set(book.id, book);
   };
   const remove = id => {
@@ -21,20 +22,23 @@ export function createBookStore(client, userId, isAdmin = false) {
   async function load() {
     const version = ++request, started = epoch, before = new Map(revisions);
     try {
-      const {data, error} = await client.from('книги').select(bookFields).is('deleted_at', null).order('created_at', {ascending: true});
+      const {data, error} = await client.rpc(scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');
       if (version !== request || started !== epoch) return;
       if (error) throw error;
-      const ids = new Set(data.map(book => book.id));
+      const filtered=data.filter(matches);
+      const ids = new Set(filtered.map(book => book.id));
       for (const id of rows.keys()) {
         if (!ids.has(id) && revisions.get(id) === before.get(id)) rows.delete(id);
       }
-      data.forEach(book => { if (revisions.get(book.id) === before.get(book.id)) rows.set(book.id, book); });
+      filtered.forEach(book => { if (revisions.get(book.id) === before.get(book.id)) rows.set(book.id, book); });
       emit({loading: false, error: ''});
+      return true;
     } catch {
       if (started === epoch && version === request) emit({loading: false, error: 'Не удалось загрузить книги. Проверьте подключение и попробуйте ещё раз.'});
+      return false;
     }
   }
-  async function mutate(book, operation) {
+  async function mutate(book, operation, reload=false) {
     if (locks.has(book.id)) throw new Error('Книга уже сохраняется.');
     const existing = rows.get(book.id);
     if (existing && !isAdmin && existing.owner_user_id !== userId) throw new Error('Изменять книгу может её владелец.');
@@ -46,6 +50,7 @@ export function createBookStore(client, userId, isAdmin = false) {
       if (started !== epoch) return;
       if (data) receive(data); else remove(book.id);
       emit({error: ''});
+      if(reload)await load();
     } finally {
       if (started === epoch) { locks.delete(book.id); emit(); }
     }
@@ -71,6 +76,8 @@ export function createBookStore(client, userId, isAdmin = false) {
               if (started !== epoch) return;
               if (payload.eventType === 'DELETE') remove(payload.old.id); else receive(payload.new);
               emit();
+            }).on('postgres_changes',{event:'UPDATE',schema:'public',table:'bookshelf_catalog_revision'},()=>{
+              if(started===epoch)load();
             }).subscribe(status => {
               if (started !== epoch) return;
               if (status === 'SUBSCRIBED') load();
@@ -90,16 +97,16 @@ export function createBookStore(client, userId, isAdmin = false) {
     },
     save(book) {
       return mutate(book, () => client.rpc('save_bookshelf_book_for_member', {
-        p_id: book.id, p_title: book.title,
+        p_id: book.id, p_title: book.title, p_author: book.author?.trim()||null,
         p_telegram_url: book.telegram_url, p_offer_type: book.offer_type,
         p_price: book.price, p_loan_term: book.loan_term, p_district_id: book.district_id, p_language: book.language,
       }).select(bookFields).single());
     },
-    toggle(book) {
-      return mutate(book, () => client.from('книги').update({available: !book.available}).eq('id', book.id).is('deleted_at', null).select(bookFields).single());
-    },
     remove(book) {
       return mutate(book, () => client.from('книги').update({deleted_at: new Date().toISOString()}).eq('id', book.id).is('deleted_at', null).select(bookFields).maybeSingle());
+    },
+    setOnShelf(book,available) {
+      return mutate(book,()=>client.rpc('bookshelf_set_book_on_shelf',{p_id:book.id,p_available:available}).select(bookFields).single(),true);
     },
   };
 }
