@@ -12,7 +12,7 @@ const activityLabels={
  verification_submitted:'Ввод кода',verification_failed:'Неверный код',telegram_verified:'Telegram подтверждён',
  registration_opened:'Форма регистрации открыта',registration_cancelled:'Регистрация отменена',
  registration_submitted:'Отправка регистрации',registration_completed:'Регистрация завершена',
- signed_in:'Вход в клуб',signed_out:'Выход из аккаунта',blocked:'Пользователь заблокирован',unblocked:'Пользователь разблокирован',
+ signed_in:'Вход в клуб',signed_out:'Выход из аккаунта',blocked:'Участник архивирован',unblocked:'Участник восстановлен',
 };
 export const activityLabel=status=>Object.hasOwn(activityLabels,status)?activityLabels[status]:status;
 export const hasTelegramActivity=visitor=>Boolean(visitor?.telegram_requested_at||visitor?.telegram_verified_at||readRegistrationActivity(visitor?.timestamp).some(entry=>['telegram_requested','telegram_verified'].includes(entry.status)));

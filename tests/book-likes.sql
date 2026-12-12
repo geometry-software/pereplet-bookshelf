@@ -12,10 +12,8 @@ select set_config('request.jwt.claims','{"sub":"cccccca1-cccc-4ddd-8eee-00000000
 select public.bookshelf_complete_registration('Likes Owner','centro');
 select public.save_bookshelf_book_for_member('cccccca3-cccc-4ddd-8eee-0000000000a3','Book likes test',null,'отдам',null,null,'centro','ru',null);
 select set_config('test.catalog_revision',(select version::text from public.bookshelf_catalog_revision where singleton),true);
-do $$ begin
- begin perform public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',true);raise exception 'Owner liked own book through old API' using errcode='23514';exception when insufficient_privilege then null;end;
- begin perform public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',true,'Comment');raise exception 'Owner liked own book through new API' using errcode='23514';exception when insufficient_privilege then null;end;
-end; $$;
+select public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',true);
+select public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',false);
 select set_config('request.jwt.claims','{"sub":"cccccca2-cccc-4ddd-8eee-0000000000a2","role":"authenticated"}',true);
 select public.bookshelf_complete_registration('Likes Reader','centro');
 select public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',true,'  A thoughtful comment  ');
@@ -31,7 +29,7 @@ select public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',tru
 do $$ declare people jsonb;begin
  people:=public.bookshelf_book_likers('cccccca3-cccc-4ddd-8eee-0000000000a3');
  if jsonb_array_length(people)<>2 or people->0->>'display_name'<>'Likes Reader' then raise exception 'Liker list incomplete or not sorted';end if;
- if people->0->>'comment'<>'A thoughtful comment' then raise exception 'Comment was not trimmed or returned';end if;
+ if people->0 ? 'comment' then raise exception 'Comments are still exposed';end if;
  if people->0 ? 'telegram_id' or people->0 ? 'telegram_url' then raise exception 'Liker list leaks unrelated profile details';end if;
 end; $$;
 select public.bookshelf_set_book_like('cccccca3-cccc-4ddd-8eee-0000000000a3',false);

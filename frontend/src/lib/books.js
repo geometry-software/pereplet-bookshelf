@@ -1,4 +1,4 @@
-export const bookLanguages = [{id:'ru',title:'русский'},{id:'en',title:'английский'},{id:'pt',title:'португальский'}];
+export const bookLanguages = [{id:'ru',title:'русский'},{id:'en',title:'английский'},{id:'pt',title:'порту'}];
 export const languages = Object.fromEntries(bookLanguages.map(({id,title})=>[id,title]));
 export const bookConditions = [
  {id:'отдам',title:'отдам',value:null},
@@ -22,16 +22,14 @@ export function bookTelegramChat(book) {
  const term=book.offer_type==='одолжу'&&book.loan_term?.trim();
  const duration=term?' '+(/^на\s/i.test(term)?term:'на '+term):'';
  url.searchParams.set('text',`${name?'Привет, '+name+'!':'Привет!'} Я хотела бы ${action} у тебя книгу «${book.title}»${duration} 📚 `);
- return url.href;
+ return url.href.replace(/\+/g,'%20');
 }
 export function formatPrice(value='') {
  const text=String(value).trim();
  if (/[€£₽]|\b(?:USD|EUR)\b/i.test(text)) return text;
  const amount=text.replace(/^R\$\s*/i,'').replace(/\s*(?:R\$|BRL|reais|real|реалов|реала|реал)$/i,'').trim();
  if (!amount) return '';
- const n=Number(amount.replace(/\s/g,'').replace(',','.'));let currency='реалов';
- if(Number.isFinite(n)){if(!Number.isInteger(n))currency='реала';else if(n%100<11||n%100>14){if(n%10===1)currency='реал';else if(n%10>=2&&n%10<=4)currency='реала';}}
- return `${amount} ${currency}`;
+ return `R$ ${amount}`;
 }
 export function bookTerms(book) {
  if(book.offer_type==='продам'&&book.price)return 'продам за '+formatPrice(book.price);

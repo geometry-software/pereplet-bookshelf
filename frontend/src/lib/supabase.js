@@ -5,7 +5,7 @@ export const supabase = createClient(SUPABASE_URL, publicKey, {
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'pereplet-telegram-auth-v2'},
 });
 const messages = {
-  'Club access is blocked.':'Доступ к клубу заблокирован администратором.',
+  'Club access is blocked.':'Ваш аккаунт заархивирован. Обратитесь к администратору.',
   'Too many requests. Please try again in 10 minutes.': 'Слишком много запросов. Попробуйте через 10 минут.',
   'Enter the six-digit code.': 'Введите код из шести цифр.',
   'The code is incorrect or expired. Request a new code if needed.': 'Код неверный или устарел. Проверьте его или получите новый код.',

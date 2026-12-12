@@ -3,17 +3,18 @@ import {cleanup,render,screen} from '@testing-library/react';
 import {Footer} from './Brand';
 import BookCard from './BookCard';
 afterEach(cleanup);
-it('links the Send icon and Telegram username to Vera without the old credit text',()=>{
+it('shows the current-year copyright instead of the Telegram author credit',()=>{
  render(<Footer/>);
- const link=screen.getByRole('link',{name:'vera_slastenova'});
- expect(link.getAttribute('href')).toBe('https://t.me/vera_slastenova');
- expect(link.querySelector('.lucide-send').getAttribute('width')).toBe('1em');
+ expect(screen.getByText(`pereplet © ${new Date().getFullYear()}`)).toBeTruthy();
+ expect(screen.queryByRole('link',{name:'vera_slastenova'})).toBeNull();
  expect(screen.queryByText(/made by/)).toBeNull();
 });
 it('opens the owner chat with the full book title and greeting in the draft',()=>{
  const book={id:'one',title:'Книга & другая история',owner_name:'Анна Иванова',telegram_url:'https://telegram.me/anna_reader?profile=1',language:'ru',offer_type:'отдам'};
  render(<BookCard book={book} number={1}/>);
  const link=screen.getByRole('link',{name:'Анна Иванова'}),url=new URL(link.href);
+ expect(url.search).not.toContain('+');
+ expect(link.href).toContain('%20');
  expect(url.hostname).toBe('t.me');
  expect(url.pathname).toBe('/anna_reader');
  expect(url.searchParams.get('text')).toBe('Привет, Анна! Я хотела бы взять у тебя книгу «Книга & другая история» 📚 ');

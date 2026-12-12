@@ -1,4 +1,5 @@
 import { firstVisitLocation } from './visit-location.mjs';
+import { captureTelegramAvatar } from './avatar.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { UUID, HEX_SECRET, randomHex, hash, otp, equalSecret, telegramStart, privateTelegramSender, validVerification } from './protocol.mjs';
 
@@ -82,6 +83,7 @@ async function getOrCreateTelegramUser(actor,visitor) {
     p_user_id: userId, p_telegram_id: actor.telegram_id, p_username: actor.username, p_display_name: actor.display_name, p_first_name: actor.first_name, p_last_name: actor.last_name
   });
   if (profileError || !actualId) throw new Error('Profile registration failed');
+  await captureTelegramAvatar({admin,userId:actualId,telegramId:actor.telegram_id,botToken});
   const { data: userData, error: userError } = await admin.auth.admin.getUserById(actualId);
   if (userError || !userData.user?.email) throw new Error('Account lookup failed');
   const {error:visitError}=await admin.rpc('bookshelf_link_visit',{p_visitor_id:visitor.id,p_profile_id:actualId});
@@ -110,6 +112,13 @@ Deno.serve(async request => {
     const visitor=await requestUser(request);
     if(!visitor)return json({error:'A visitor session is required. Reload the page.'},401,origin);
     if(['start','opened','verify'].includes(action))await assertClubAccess(visitor.id);
+    if(action==='avatar'){
+      await assertClubAccess(visitor.id);
+      const {data:profile,error}=await admin.from('bookshelf_profiles').select('telegram_id,verified_at,avatar_path,avatar_captured_at').eq('user_id',visitor.id).maybeSingle();
+      if(error||!profile?.verified_at)return json({error:'Profile required'},403,origin);
+      const avatar=profile.avatar_captured_at?profile:await captureTelegramAvatar({admin,userId:visitor.id,telegramId:profile.telegram_id,botToken});
+      return json({avatar_path:avatar?.avatar_path||null,avatar_captured_at:avatar?.avatar_captured_at||null},200,origin);
+    }
     if(action==='visit'){
       const {data:claimed,error}=await admin.rpc('bookshelf_claim_location',{p_user_id:visitor.id});
       if(error)throw new Error('Could not record first visit');

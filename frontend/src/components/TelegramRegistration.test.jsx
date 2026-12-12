@@ -117,3 +117,32 @@ it('records each Telegram click and restores code entry for the same visitor',as
  expect(screen.getByLabelText('Код из Telegram')).toBeTruthy();
  expect(loginRequest.mock.calls.filter(([action])=>action==='start')).toHaveLength(1);
 });
+it('keeps missing code positions as gray zeros without submitting those placeholders',async()=>{
+ const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
+ const input=screen.getByLabelText('Код из Telegram');await user.type(input,'0012');
+ const card=input.closest('.login-code-card'),digits=[...card.querySelectorAll('.code-digit')];
+ expect(input.value).toBe('0012');expect(digits.map(node=>node.textContent).join('')).toBe('001200');
+ expect(digits.slice(0,4).every(node=>node.classList.contains('filled'))).toBe(true);
+ expect(digits.slice(4).every(node=>node.classList.contains('empty'))).toBe(true);
+ expect(card.querySelector('.telegram-code-digits').getAttribute('aria-hidden')).toBe('true');
+ expect(card.contains(screen.getByText(/Нажмите «Старт»/))).toBe(true);
+ expect(card.contains(document.getElementById('code-hint'))).toBe(true);
+ expect(loginRequest.mock.calls.filter(([action])=>action==='verify')).toHaveLength(0);
+});
+it('keeps incomplete-code validation and server errors inside the code card',async()=>{
+ loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
+ const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
+ const input=screen.getByLabelText('Код из Telegram'),card=input.closest('form');
+ fireEvent.change(input,{target:{value:'1234'}});fireEvent.submit(card);
+ expect(card.contains(screen.getByText('Введите все 6 цифр из Telegram.'))).toBe(true);
+ expect(input.getAttribute('aria-invalid')).toBe('true');expect(card.classList.contains('has-error')).toBe(false);
+ fireEvent.change(input,{target:{value:'123456'}});
+ expect(card.contains(await screen.findByText('Код неверный'))).toBe(true);
+ expect(document.getElementById('auth-message').closest('form')).toBe(card);
+});
+it('places preparation errors inside the Telegram card even before the bot is opened',async()=>{
+ loginRequest.mockRejectedValue(new Error('Нет подключения'));
+ render(<LoginScreen/>);const message=await screen.findByText('Нет подключения');
+ expect(message.closest('.login-code-card')).toBeTruthy();
+ expect(screen.getByLabelText('Код из Telegram').disabled).toBe(true);
+});

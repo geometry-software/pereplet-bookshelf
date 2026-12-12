@@ -11,7 +11,7 @@ function setup(){
 it('updates immediately and only sends the like request, without reloading books',async()=>{
  const s=setup();s.store.toggle(book.id);
  expect(s.snapshot()).toMatchObject({count:1,liked:true,error:''});
- expect(s.client.rpc).toHaveBeenCalledWith('bookshelf_set_book_like',{p_book_id:book.id,p_liked:true,p_comment:null});
+ expect(s.client.rpc).toHaveBeenCalledWith('bookshelf_set_book_like',{p_book_id:book.id,p_liked:true});
  s.writes[0].resolve({data:{likes_count:1,liked:true,revision:1}});
  await vi.waitFor(()=>expect(s.snapshot()).toMatchObject({count:1,liked:true}));
  expect(s.client.rpc).toHaveBeenCalledTimes(1);s.stop();
@@ -48,16 +48,8 @@ it('updates the same member heart after an action from another device',()=>{
  s.event({likes_count:0,revision:2,last_actor:'reader',last_liked:false});
  expect(s.snapshot()).toMatchObject({count:0,liked:false});s.stop();
 });
-it('retains the latest comment through overlapping requests without changing the count twice',async()=>{
- const s=setup();s.store.setLiked(book.id,true,' First ');s.store.setLiked(book.id,true,'Final');
- expect(s.writes).toHaveLength(1);expect(s.writes[0].args.p_comment).toBe('First');
- s.writes[0].resolve({data:{likes_count:1,liked:true,revision:1,comment:'First'}});
- await vi.waitFor(()=>expect(s.writes).toHaveLength(2));expect(s.writes[1].args.p_comment).toBe('Final');
- s.writes[1].resolve({data:{likes_count:1,liked:true,revision:1,comment:'Final'}});
- await vi.waitFor(()=>expect(s.snapshot()).toMatchObject({count:1,liked:true}));s.stop();
-});
-it('does not send a like for your own book even if invoked outside the component',()=>{
- const client={rpc:vi.fn()},store=createBookLikesStore(client,'reader');
+it('allows liking your own book',()=>{
+ const client={rpc:vi.fn().mockResolvedValue({data:{liked:true,likes_count:1,revision:1}})},store=createBookLikesStore(client,'reader');
  store.getSnapshot('own',{owner_user_id:'reader'});store.setLiked('own',true,'Comment');
- expect(client.rpc).not.toHaveBeenCalled();expect(store.getSnapshot('own')).toMatchObject({liked:false,count:0});
+ expect(client.rpc).toHaveBeenCalled();expect(store.getSnapshot('own')).toMatchObject({liked:true,count:1});
 });

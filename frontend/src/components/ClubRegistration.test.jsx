@@ -15,7 +15,7 @@ const districts={items:[{id:'centro',title:'Centro'}],loading:false,error:'',ref
 it('cancels back to Telegram and code entry without completing registration',async()=>{
  const user=userEvent.setup(),complete=vi.fn();render(<ClubRegistration profile={profile} districts={districts} onComplete={complete}/>);
  expect(screen.getByRole('dialog',{name:'ура! вы попали в PEREPLET'})).toBeTruthy();
- await user.click(screen.getByRole('button',{name:'отмена'}));
+ await user.click(screen.getByRole('button',{name:'закрыть'}));
  expect(screen.queryByRole('dialog')).toBeNull();
  const link=await screen.findByRole('link',{name:'зайти через Telegram'});
  expect(screen.queryByRole('button',{name:'Зарегистрироваться в книжном клубе'})).toBeNull();
@@ -36,7 +36,7 @@ it('saves a single profile response before opening the catalog',async()=>{
  await user.click(screen.getByRole('button',{name:'Завершить регистрацию'}));
  await waitFor(()=>expect(complete).toHaveBeenCalledWith(saved));
  expect(single).toHaveBeenCalledOnce();
- expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_complete_registration',{p_name:'Анна',p_district_id:'centro'});
+ expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_complete_registration',{p_name:'Анна',p_district_id:'centro',p_custom_district:null});
 });
 it('keeps event pickup out of home districts and closes with the corner icon',async()=>{
  const user=userEvent.setup();render(<ClubRegistration profile={profile} districts={{...districts,items:[...districts.items,{id:'new-year-event',title:'принесу на Новый год'}]}} onComplete={vi.fn()}/>);

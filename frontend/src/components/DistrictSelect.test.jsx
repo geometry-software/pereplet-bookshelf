@@ -7,7 +7,7 @@ it('sorts districts alphabetically between the event and the emphasized other op
  render(<DistrictSelect items={items} includeEvents onChange={vi.fn()}/>);
  fireEvent.click(screen.getByRole('combobox',{name:'Район'}));
  const options=screen.getAllByRole('option');
- expect(options.map(node=>node.textContent)).toEqual(['✦ принесу на Новый год','Água','Bairro','Zeta','Другой район']);
+ expect(options.map(node=>node.textContent)).toEqual(['✦ Принесу на НГ','Água','Bairro','Zeta','Другой район']);
  expect(options.at(-1).className).toContain('other-district-option');
 });
 

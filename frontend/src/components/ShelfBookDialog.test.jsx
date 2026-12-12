@@ -22,8 +22,8 @@ it('keeps the dialog open when updating fails',async()=>{
  await screen.findByRole('alert');expect(close).not.toHaveBeenCalled();
 });
 it('shows the removed badge, puts shelf action first and shares one style across four metadata icons',()=>{
- const shelf=vi.fn();const {container}=render(<BookCard book={{...book,available:false}} number={1} manageable onShelf={shelf}/>);
- expect(screen.getByText('Убрано с полки')).toBeTruthy();
+ const shelf=vi.fn();const {container}=render(<BookCard book={{...book,available:false}} number={1} manageable mine onShelf={shelf}/>);
+ expect(screen.getByText('Убрана с полки')).toBeTruthy();
  const button=container.querySelector('.card-actions button');
  expect(button.getAttribute('aria-label')).toContain('вернуть книгу на полку');fireEvent.click(button);expect(shelf).toHaveBeenCalledOnce();
  expect(container.querySelectorAll('.book-detail-item')).toHaveLength(4);
