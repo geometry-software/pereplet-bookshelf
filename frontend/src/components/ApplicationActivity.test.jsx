@@ -7,7 +7,7 @@ afterEach(()=>{cleanup();vi.clearAllMocks();});
 const event=id=>({id:String(id),created_at:'2026-12-12T10:00:00Z',event_type:'book_added',actor_name:`Участник ${id}`,subject_title:`Книга ${id}`});
 it('loads five at a time, preserves earlier rows and uses only an inline indicator',async()=>{
  let next;supabase.rpc.mockResolvedValueOnce({data:{events:[9,8,7,6,5].map(event),has_more:true,next_cursor:'5'}}).mockImplementationOnce(()=>new Promise(resolve=>{next=resolve;}));
- const {container}=render(<ApplicationActivity/>);await screen.findByText('Участник 9 добавила книгу Книга 9');
+ const {container}=render(<ApplicationActivity/>);fireEvent.click(screen.getByText('посмотреть'));await screen.findByText('Участник 9 добавила книгу Книга 9');
  expect(container.querySelectorAll('.timeline-entry')).toHaveLength(5);
  fireEvent.click(screen.getByRole('button',{name:'загрузить ещё'}));
  expect(screen.getByRole('status').textContent).toContain('загрузка');expect(container.querySelector('.login-loader')).toBeNull();
@@ -17,6 +17,6 @@ it('loads five at a time, preserves earlier rows and uses only an inline indicat
 });
 it('keeps the cursor when loading fails and lets the user retry',async()=>{
  supabase.rpc.mockResolvedValueOnce({error:new Error()}).mockResolvedValueOnce({data:{events:[],has_more:false,next_cursor:null}});
- render(<ApplicationActivity/>);await screen.findByRole('alert');fireEvent.click(screen.getByRole('button',{name:'повторить'}));await screen.findByText('больше нет элементов');
+ render(<ApplicationActivity/>);fireEvent.click(screen.getByText('посмотреть'));await screen.findByRole('alert');fireEvent.click(screen.getByRole('button',{name:'повторить'}));await screen.findByText('больше нет элементов');
  expect(supabase.rpc).toHaveBeenLastCalledWith('bookshelf_application_activity',{p_before_id:null});
 });

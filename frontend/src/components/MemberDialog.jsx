@@ -1,8 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import Dialog from './Dialog';
 import {supabase} from '../lib/supabase';
-import Icon from './Icons';
-import AnimatedDetails from './AnimatedDetails';
+import DisclosureField from './DisclosureField';
 import LoginLoader from './LoginLoader';
 import Snackbar from './Snackbar';
 import ActivityTracker from './ActivityTracker';
@@ -41,9 +40,9 @@ export default function MemberDialog({member:initialMember,onClose,onStatusChang
   <dl className="member-details">{fields.map(([label,value])=><div key={label}><dt>{label}:</dt><dd title={typeof value==='string'?value:undefined}>{value||'—'}</dd></div>)}</dl>
   <ActivityTracker title="История регистрации" entries={stages.map((entry,index)=>({id:index,label:activityLabel(entry.status),date:entry.date,tone:entry.status.includes('failed')?'red':['blocked','unblocked'].includes(entry.status)?'gray':'green'}))}/>
 
-  <AnimatedDetails className="member-tracker member-books" defaultOpen summary={<>Книги участника{!state.loading&&` (${state.books.length})`}<Icon name="chevronDown"/></>}><div className="member-accordion-content member-books-content">
+  <DisclosureField className="member-books" defaultOpen label={`Книги участника${!state.loading?` (${state.books.length})`:''}`}><div className="member-accordion-content member-books-content">
    {state.loading?<p role="status">Загружаем книги…</p>:state.error?<p role="alert">{state.error}</p>:state.books.length?<ul>{state.books.map(book=><li key={book.id}><strong>{book.title}</strong><p>{[languages[book.language],bookAddedDate(book.created_at),bookTerms(book),districtTitle(book.district_id,book.custom_district,book.district)].filter(Boolean).join(' · ')}</p>{book.deleted_at&&<span className="registration-note">Снята с полки</span>}</li>)}</ul>:<p className="empty-books">ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ</p>}
-  </div></AnimatedDetails><div className="dialog-actions member-actions">{!member.is_admin&&<button type="button" className={archived?'member-unblock':'profile-logout'} disabled={busy} onClick={()=>{setActionError('');if(archived)changeBlock(true);else setConfirm(true);}}>{archived?'восстановить':'архивировать'}</button>}<button type="button" className="secondary" disabled={busy} onClick={onClose}>закрыть</button></div>
+  </div></DisclosureField><div className="dialog-actions member-actions">{!member.is_admin&&<button type="button" className={archived?'member-unblock':'profile-logout'} disabled={busy} onClick={()=>{setActionError('');if(archived)changeBlock(true);else setConfirm(true);}}>{archived?'восстановить':'архивировать'}</button>}<button type="button" className="secondary" disabled={busy} onClick={onClose}>закрыть</button></div>
   {notice&&<Snackbar key={notice} error={noticeType==='error'} onClose={()=>setNotice('')}>{notice}</Snackbar>}
   {!confirm&&actionError&&<Snackbar key={actionError} error>{actionError}</Snackbar>}
  </Dialog>

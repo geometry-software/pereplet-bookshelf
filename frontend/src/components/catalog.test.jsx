@@ -94,15 +94,15 @@ it('offers event pickup first and saves its stable location ID',async()=>{
  expect(save.mock.calls[0][0].district_id).toBe('new-year-event');
 });
 
-it('shows newest books first regardless of legacy availability and numbers the visible books',()=>{
+it('shows newest books first regardless of legacy availability without rendering catalog numbers',()=>{
  const rows=[{...book,id:'oldest',title:'Oldest',created_at:'2026-12-01',catalog_number:1},{...book,id:'middle',title:'Middle',created_at:'2026-12-02',available:false,catalog_number:2},{...book,id:'newest',title:'Newest',created_at:'2026-12-03',catalog_number:3}];
  const props={books:rows,pending:new Set(),user:{id:'reader'}};
  const {container,rerender}=render(<BookGrid {...props}/>);
  expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Middle','Oldest']);
- expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 003','№ 002','№ 001']);
+ expect(container.querySelector('.catalog-number')).toBeNull();
  rerender(<BookGrid {...props} books={[rows[0],{...rows[2],available:false}]}/>);
  expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Oldest']);
- expect([...container.querySelectorAll('.catalog-number')].map(el=>el.textContent)).toEqual(['№ 002','№ 001']);
+ expect(container.querySelector('.catalog-number')).toBeNull();
  rerender(<BookGrid {...props} books={rows.map(row=>({...row,available:true}))}/>);
  expect(screen.getAllByRole('heading',{level:3}).map(h=>h.textContent)).toEqual(['Newest','Middle','Oldest']);
 });
@@ -140,7 +140,7 @@ it('rejects price characters inline, keeps at most three digits and preserves a 
  expect(screen.getByText('допустимы только цифры')).toBeTruthy();
 });
 
-it.each([['одолжу','handshake'],['продам','dollar-sign'],['отдам','hand-helping']])('shows the matching condition icon for %s',(offer_type,icon)=>{
+it.each([['одолжу','handshake'],['продам','diamond'],['отдам','hand-helping']])('shows the matching condition icon for %s',(offer_type,icon)=>{
  const {container}=render(<BookGrid books={[{...book,offer_type}]} user={{id:'reader'}} pending={new Set()}/>);
  expect(container.querySelector('.lucide-'+icon)).toBeTruthy();
 });

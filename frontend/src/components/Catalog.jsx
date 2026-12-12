@@ -84,7 +84,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     <Bookshelf onOpen={()=>setShelfOpen(true)} books={shelfBooks} loading={(adminPage?allLoading:loading)||districts.loading||routeLoading}/>
     <section aria-label={adminPage?'Участники':'Каталог книг'}>
       <div className="catalog-toolbar">
-       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={adminPage?'users':bookScope} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:`Книги на полке: ${allBooks.length}`},{id:'mine',label:`Мои книги: ${myBooks.length}`},...(isAdmin?[{id:'users',label:'Пользователи',icon:'users',hideLabel:true}]:[])]}/>
+       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={adminPage?'users':bookScope} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:`Книги на полке: ${allBooks.length}`},{id:'mine',label:`Мои: ${myBooks.length}`},...(isAdmin?[{id:'users',label:'Пользователи',icon:'users',hideLabel:true}]:[])]}/>
         <ToolbarButton label="Обновить список" icon="refresh" disabled={refreshing||(adminPage&&adminInfo.loading)} onClick={refresh}/>
        </div>
        <div className="catalog-heading-actions">

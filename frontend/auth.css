@@ -994,3 +994,27 @@ header:has(.header-account) > .brand-identity { flex:0 0 auto; }
 header .header-account { flex:0 1 auto; min-width:0; max-width:calc(100% - 140px); }
 .header-account .profile-button { min-width:0; max-width:100%; flex:0 1 auto; white-space:nowrap; }
 .header-account .profile-button > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Shared labeled sections and compact, intrinsic toolbar controls. */
+label, .field-label, .select-field > label, .book-form-dialog label,
+.book-form-section .option-field legend, .login-code-card .field-label,
+.telegram-profile-values dt { font-weight:600; }
+.disclosure-field { margin:0; min-width:0; }
+.disclosure-field + .disclosure-field { margin-top:8px; }
+.disclosure-field .member-tracker { margin-top:0; }
+.disclosure-field .member-tracker summary { font-weight:400; }
+.application-info-group { margin-top:12px; }
+.application-info-field { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border:var(--field-border); border-radius:var(--control-radius); background:white; }
+.application-info-field > div { min-width:0; }
+.application-info-field p { margin:0; font:400 14px/1.5 var(--font-family-base); }
+.application-info-field .application-version { color:#777; font-size:12px; }
+.application-info-field button { flex:0 0 auto; }
+.catalog-toolbar { gap:0; justify-content:space-between; overflow-x:auto; scrollbar-width:none; }
+.catalog-toolbar-start { flex:0 0 auto; }
+.catalog-toolbar-start > .toolbar-button, .catalog-toolbar .catalog-heading-actions .toolbar-button { width:var(--control-height); min-width:var(--control-height); flex:0 0 var(--control-height); margin-right:0; }
+.catalog-toolbar .catalog-modes { flex:0 0 auto; }
+.catalog-toolbar .catalog-modes .button-group-button { flex:0 0 auto; white-space:nowrap; }
+.card-top { align-items:flex-start; gap:8px; margin-bottom:8px; }
+.card-top .book-title { flex:1 1 auto; min-width:0; margin:0; }
+.book-likes { gap:0; }
+.auth-tagline, .auth-action-region .telegram-login > .telegram-connect { font-size:18px; }
+.auth-action-region .telegram-login > .telegram-connect { font-weight:600; }

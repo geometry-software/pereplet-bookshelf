@@ -19,11 +19,11 @@ it('validates editable name and district without a request',()=>{
  render(<ProfileDialog profile={{display_name:''}} onSave={vi.fn()} onClose={vi.fn()}/>);
  fireEvent.click(screen.getByRole('button',{name:'сохранить'}));expect(screen.getByLabelText('Имя участника').getAttribute('aria-invalid')).toBe('true');expect(screen.getByRole('combobox',{name:'Район'}).getAttribute('aria-invalid')).toBe('true');expect(supabase.rpc).not.toHaveBeenCalled();
 });
-it('preserves edits between tabs and places logout on a separate row',async()=>{
+it('preserves edits between tabs and keeps close and logout on one row',async()=>{
  supabase.rpc.mockResolvedValue({data:{events:[],has_more:false}});const logout=vi.fn().mockResolvedValue(true);
  render(<ProfileDialog profile={{display_name:'Анна',district_id:'centro'}} onSave={vi.fn()} onClose={vi.fn()} onSignOut={logout}/>);
  fireEvent.change(screen.getByLabelText('Имя участника'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('tab',{name:'приложение'}));await screen.findByText('больше нет элементов');
- const button=screen.getByRole('button',{name:'выйти из приложения'});
- const manual=vi.fn();window.addEventListener('pereplet:request-app-update',manual,{once:true});fireEvent.click(screen.getByRole('button',{name:'обновить приложение'}));expect(manual).toHaveBeenCalledOnce();expect(button.previousElementSibling.textContent).toBe('закрытьобновить приложение');expect(screen.queryByText('все участники')).toBeNull();
+ const button=screen.getByRole('button',{name:'выйти'});
+ const manual=vi.fn();window.addEventListener('pereplet:request-app-update',manual,{once:true});fireEvent.click(screen.getByRole('button',{name:'обновить'}));expect(manual).toHaveBeenCalledOnce();expect(button.previousElementSibling.textContent).toBe('закрыть');expect(screen.queryByText('все участники')).toBeNull();
  fireEvent.click(button);expect(logout).toHaveBeenCalledOnce();fireEvent.click(screen.getByRole('tab',{name:'профиль'}));expect(screen.getByLabelText('Имя участника').value).toBe('Мария');
 });

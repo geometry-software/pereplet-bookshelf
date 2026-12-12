@@ -59,7 +59,7 @@ it('keeps the header across nested pages, loads all users and refreshes with a s
 it('keeps all and mine modes together on the left and shared actions on the right',async()=>{
  const props={user:{id:'reader'},profile:{display_name:'Анна'},session:{access_token:'token'},districts:{items:[],loading:false}};
  const {container}=render(<MemoryRouter><Routes><Route path="/" element={<Catalog {...props}/>}/></Routes></MemoryRouter>);
- const mine=await screen.findByRole('button',{name:'Мои книги: 0'}),all=screen.getByRole('button',{name:'Книги на полке: 0'});
+ const mine=await screen.findByRole('button',{name:'Мои: 0'}),all=screen.getByRole('button',{name:'Книги на полке: 0'});
  expect(all.getAttribute('aria-pressed')).toBe('true');
  fireEvent.click(mine);expect(mine.getAttribute('aria-pressed')).toBe('true');expect(all.getAttribute('aria-pressed')).toBe('false');
  fireEvent.click(all);expect(all.getAttribute('aria-pressed')).toBe('true');
@@ -79,7 +79,7 @@ it('finishes initial users loading and repeated mine-to-users transitions includ
  pending.splice(0).forEach(resolve=>resolve({data:{users:[],total:0}}));
  await waitFor(()=>expect(container.querySelector('.login-loader[open]')).toBeNull());
  for(let i=0;i<3;i++){
-  fireEvent.click(screen.getByRole('button',{name:'Мои книги: 0'}));
+  fireEvent.click(screen.getByRole('button',{name:'Мои: 0'}));
   await waitFor(()=>expect(container.querySelector('.login-loader[open]')).toBeNull());
   fireEvent.click(screen.getByRole('button',{name:'Пользователи'}));
   await waitFor(()=>expect(pending.length).toBeGreaterThan(0));
@@ -94,7 +94,7 @@ it('restores the chosen sort after leaving and reopening users',async()=>{
  render(<MemoryRouter initialEntries={['/users']}><Routes><Route element={<Catalog {...props}/>}><Route index element={null}/><Route path="/users" element={<AdminUsers/>}/></Route></Routes></MemoryRouter>);
  await screen.findByText('Анна');fireEvent.click(screen.getByRole('button',{name:'Район'}));fireEvent.click(screen.getByRole('button',{name:'Район'}));
  expect(screen.getByRole('columnheader',{name:'Район'}).getAttribute('aria-sort')).toBe('descending');
- fireEvent.click(screen.getByRole('button',{name:'Мои книги: 0'}));fireEvent.click(screen.getByRole('button',{name:'Пользователи'}));
+ fireEvent.click(screen.getByRole('button',{name:'Мои: 0'}));fireEvent.click(screen.getByRole('button',{name:'Пользователи'}));
  await screen.findByText('Анна');expect(screen.getByRole('columnheader',{name:'Район'}).getAttribute('aria-sort')).toBe('descending');
  expect(screen.getAllByRole('row')[1].textContent).toContain('Анна');
 });

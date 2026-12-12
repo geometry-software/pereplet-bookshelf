@@ -1,16 +1,15 @@
 import Icon from './Icons';
 import BookLikes from './BookLikes';
 import {languages,bookTelegramChat,bookTerms,bookAddedDate} from '../lib/books';
-export default function BookCard({book,number,manageable,busy,districtTitle,onEdit,onDelete,onShelf,likesStore,mine=false}) {
+export default function BookCard({book,manageable,busy,districtTitle,onEdit,onDelete,onShelf,likesStore,mine=false}) {
  const url=bookTelegramChat(book);
  const district=districtTitle||book.district||'—';
  const title=[book.title,book.author?.trim()].filter(Boolean).join(', ');
  return <li className="book-card" aria-labelledby={'book-'+book.id}>
-  <div className="card-top"><span className="catalog-number">№ {String(number).padStart(3,'0')}</span>
+  <div className="card-top"><h3 className="book-title" title={title} id={'book-'+book.id}>{title}</h3>
    {book.available===false&&!mine&&<span className="shelf-removed-chip">Убрано с полки</span>}
    {mine&&manageable&&<div className="card-actions"><button className="card-icon-button edit-button" title={book.available===false?'Вернуть на полку':'Убрать с полки'} aria-label={`${book.available===false?'вернуть книгу на полку':'убрать книгу с полки'} «${book.title}»`} disabled={busy} onClick={()=>onShelf(book)}><Icon name={book.available===false?'shelfReturn':'shelfRemove'}/></button><button className="card-icon-button edit-button" title="Редактировать книгу" aria-label={`редактировать книгу «${book.title}»`} disabled={busy} onClick={()=>onEdit(book)}><Icon name="edit"/></button><button className="card-icon-button delete-button" title="Удалить книгу" aria-label={`удалить книгу «${book.title}»`} disabled={busy} onClick={()=>onDelete(book)}><Icon name="trash"/></button></div>}
   </div>
-  <h3 className="book-title" title={title} id={'book-'+book.id}>{title}</h3>
   <dl className="card-details">
    <div className="book-detail-item"><dt className="book-detail-icon" title="Язык"><span className="sr-only">Язык</span><Icon name="language"/></dt><dd title={languages[book.language]}>{languages[book.language]||'язык не указан'}</dd></div>
    <div className="book-detail-item card-date"><dt className="book-detail-icon" title="Дата добавления"><span className="sr-only">Дата добавления</span><Icon name="date"/></dt><dd><time className="book-added-date" dateTime={book.created_at||undefined}>{bookAddedDate(book.created_at)}</time></dd></div>
