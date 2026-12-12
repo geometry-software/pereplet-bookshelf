@@ -1,14 +1,22 @@
 import Icon from './Icons';
-import {languages,normalizeTelegram,bookTerms} from '../lib/books';
-export default function BookCard({book,number,manageable,busy,districtTitle,onEdit,onDelete,onToggle}) {
- const url=normalizeTelegram(book.telegram_url),status=book.available?'доступно':'на руках';
- return <li className={'book-card'+(!book.available?' unavailable':'')} aria-labelledby={'book-'+book.id}>
+import BookLikes from './BookLikes';
+import {languages,bookTelegramChat,bookTerms,bookAddedDate} from '../lib/books';
+export default function BookCard({book,number,manageable,busy,districtTitle,onEdit,onDelete,onShelf,likesStore}) {
+ const url=bookTelegramChat(book);
+ const district=districtTitle||book.district||'—';
+ const title=[book.title,book.author?.trim()].filter(Boolean).join(', ');
+ return <li className="book-card" aria-labelledby={'book-'+book.id}>
   <div className="card-top"><span className="catalog-number">№ {String(number).padStart(3,'0')}</span>
-   {manageable?<button className="status-button" aria-pressed={book.available} aria-label={`доступность книги «${book.title}»: ${status}`} disabled={busy} onClick={()=>onToggle(book)}>{status}</button>:<span className="status-button read-only" data-available={book.available}>{status}</span>}
+   {book.available===false&&<span className="shelf-removed-chip">Убрано с полки</span>}
+   {manageable&&<div className="card-actions"><button className="card-icon-button edit-button" aria-label={`${book.available===false?'вернуть книгу на полку':'убрать книгу с полки'} «${book.title}»`} disabled={busy} onClick={()=>onShelf(book)}><Icon name={book.available===false?'shelfReturn':'shelfRemove'}/></button><button className="card-icon-button edit-button" aria-label={`редактировать книгу «${book.title}»`} disabled={busy} onClick={()=>onEdit(book)}><Icon name="edit"/></button><button className="card-icon-button delete-button" aria-label={`удалить книгу «${book.title}»`} disabled={busy} onClick={()=>onDelete(book)}><Icon name="trash"/></button></div>}
   </div>
-  <h3 className="book-title" id={'book-'+book.id}>{book.title}</h3><p className="book-language">{languages[book.language]||'язык не указан'}</p>
-  <dl className="card-details"><div><dt>условия</dt><dd>{bookTerms(book)}</dd></div><div><dt>район</dt><dd className={book.district_id==='new-year-event'?'pickup-location':undefined}>{districtTitle||book.district||'—'}</dd></div></dl>
-  <div className="card-footer"><div className="card-owner"><span className="owner-label">написать владельцу:</span>{url?<a className="write-button" href={url} target="_blank" rel="noopener noreferrer">{book.owner_name||'—'}</a>:<span>{book.owner_name||'—'}</span>}</div>
-  {manageable&&<div className="card-actions"><button className="edit-button" aria-label={`редактировать книгу «${book.title}»`} disabled={busy} onClick={()=>onEdit(book)}><Icon name="edit"/></button><button className="delete-button" aria-label={`удалить книгу «${book.title}»`} disabled={busy} onClick={()=>onDelete(book)}><Icon name="trash"/></button></div>}</div>
+  <h3 className="book-title" title={title} id={'book-'+book.id}>{title}</h3>
+  <dl className="card-details">
+   <div className="book-detail-item"><dt className="book-detail-icon" title="Язык"><span className="sr-only">Язык</span><Icon name="language"/></dt><dd title={languages[book.language]}>{languages[book.language]||'язык не указан'}</dd></div>
+   <div className="book-detail-item card-date"><dt className="book-detail-icon" title="Дата добавления"><span className="sr-only">Дата добавления</span><Icon name="date"/></dt><dd><time className="book-added-date" dateTime={book.created_at||undefined}>{bookAddedDate(book.created_at)}</time></dd></div>
+   <div className={`book-detail-item ${book.offer_type==='отдам'?'terms-give':book.offer_type==='продам'?'terms-sell':''}`}><dt className="book-detail-icon" title="Условия"><span className="sr-only">Условия</span><Icon name={book.offer_type==='продам'?'sell':book.offer_type==='отдам'?'give':'terms'}/></dt><dd title={bookTerms(book)}>{bookTerms(book)}</dd></div>
+   <div className="book-detail-item card-district"><dt className="book-detail-icon" title="Район"><span className="sr-only">Район</span><Icon name="location"/></dt><dd title={district} className={book.district_id==='new-year-event'?'pickup-location':undefined}>{district}</dd></div>
+  </dl>
+  <div className="card-footer"><div className="card-owner"><span className="owner-label">написать владельцу:</span>{url?<a className="write-button" href={url} rel="noreferrer">{book.owner_name||'—'}</a>:<span>{book.owner_name||'—'}</span>}</div>{likesStore&&<BookLikes book={book} store={likesStore}/>}</div>
  </li>;
 }

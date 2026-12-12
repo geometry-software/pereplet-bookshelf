@@ -28,7 +28,7 @@ export function telegramStart(update) {
   if (!privateTelegramSender(update)) return null;
   const match = /^\/start(?:@[a-z0-9_]+)?\s+([0-9a-f-]+)\s*$/i.exec(message.text || '');
   if (!match || !UUID.test(match[1])) return null;
-  return { id: match[1], telegram_id: message.from.id, username: String(message.from.username || '').slice(0,64), display_name: [message.from.first_name, message.from.last_name].filter(Boolean).join(' ').slice(0,120) || 'читатель' };
+  return { last_name: String(message.from.last_name || '').slice(0,120), first_name: String(message.from.first_name || '').slice(0,120), id: match[1], telegram_id: message.from.id, username: String(message.from.username || '').slice(0,64), display_name: [message.from.first_name, message.from.last_name].filter(Boolean).join(' ').slice(0,120) || 'читатель' };
 }
 export function validVerification(body) {
   return body && UUID.test(body.id || '') && HEX_SECRET.test(body.secret || '') && /^\d{6}$/.test(body.code || '');

@@ -8,7 +8,7 @@ export default function useDistricts(userId) {
   const request=++version.current;
   setState(s=>({...s,loading:true,error:''}));
   try {
-   const {data,error}=await supabase.from('bookshelf_districts').select('id,title,legacy_name,kind').order('title');
+   const {data,error}=await supabase.from('bookshelf_districts').select('id,title').order('title');
    if(error)throw error;
    if(request===version.current)setState({items:data||[],loading:false,error:''});
   } catch {if(request===version.current)setState(s=>({...s,loading:false,error:'Не удалось загрузить районы. Попробуйте ещё раз.'}));}

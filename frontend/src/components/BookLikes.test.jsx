@@ -1,0 +1,62 @@
+import {afterEach,beforeAll,expect,it,vi} from 'vitest';
+import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import BookLikes from './BookLikes';
+import {createBookLikesStore} from '../lib/bookLikesStore';
+vi.mock('../lib/supabase',()=>({supabase:{rpc:vi.fn()}}));
+import {supabase} from '../lib/supabase';
+beforeAll(()=>{HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};});
+afterEach(()=>{cleanup();vi.clearAllMocks();});
+const book={id:'book-1',title:'Книга',likes_count:0,liked_by_me:false,likes_revision:0};
+it('changes the count and heart instantly without a loader and rolls back on failure',async()=>{
+ let reply;const client={rpc:vi.fn(()=>new Promise(resolve=>{reply=resolve;}))};
+ render(<BookLikes book={book} store={createBookLikesStore(client,'reader')}/>);
+ fireEvent.click(screen.getByRole('button',{name:/Поставить лайк/}));
+ expect(screen.getByRole('dialog',{name:'Понравилась книга?'})).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'понравилась'}));
+ expect(screen.getByRole('button',{name:/Убрать лайк/}).getAttribute('aria-pressed')).toBe('true');
+ expect(screen.getByRole('button',{name:/Кому понравилась/}).textContent).toBe('1');
+ expect(screen.queryByRole('dialog')).toBeNull();
+ await act(async()=>reply({error:new Error('offline')}));
+ expect(screen.getByRole('button',{name:/Кому понравилась/}).textContent).toBe('0');
+ expect((await screen.findByRole('alert')).textContent).toContain('Не удалось сохранить лайк');
+});
+it('opens the shared notice panel with a user list only by clicking the count',async()=>{
+ supabase.rpc.mockResolvedValue({data:[{user_id:'a',display_name:'Анна',comment:'A reader comment'},{user_id:'v',display_name:'Вера'}]});
+ render(<BookLikes book={{...book,likes_count:2}} store={createBookLikesStore({rpc:vi.fn()},'reader')}/>);
+ fireEvent.click(screen.getByRole('button',{name:/Кому понравилась/}));
+ const dialog=screen.getByRole('dialog',{name:'Кому понравилось'});
+ expect(dialog.querySelector('.dialog-header')).toBeTruthy();expect(dialog.querySelector('.notice-panel')).toBeTruthy();
+ await screen.findByText('Анна');expect(screen.getByText('A reader comment')).toBeTruthy();expect(screen.getByText('Вера')).toBeTruthy();
+ expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_book_likers',{p_book_id:book.id});
+ expect(screen.queryByRole('button',{name:'обновить'})).toBeNull();
+ expect(dialog.querySelector('.notice-panel-actions')).toBeNull();
+ expect(dialog.querySelectorAll('button')).toHaveLength(1);
+ fireEvent.click(screen.getByRole('button',{name:'Закрыть окно'}));expect(screen.queryByRole('dialog')).toBeNull();
+});
+it('shows an empty list and allows retry after a list failure',async()=>{
+ supabase.rpc.mockResolvedValueOnce({error:new Error('offline')}).mockResolvedValueOnce({data:[]});
+ render(<BookLikes book={book} store={createBookLikesStore({rpc:vi.fn()},'reader')}/>);
+ fireEvent.click(screen.getByRole('button',{name:/Кому понравилась/}));await screen.findByRole('alert');
+ fireEvent.click(screen.getByRole('button',{name:'Закрыть окно'}));
+ fireEvent.click(screen.getByRole('button',{name:/Кому понравилась/}));await screen.findByText('Пока никто не поставил лайк');
+});
+it('accepts a comment and requires confirmation before removing a like',async()=>{
+ const client={rpc:vi.fn().mockResolvedValue({data:{likes_count:1,liked:true,revision:1,comment:'Очень понравилась'}})};
+ render(<BookLikes book={book} store={createBookLikesStore(client,'reader')}/>);
+ fireEvent.click(screen.getByRole('button',{name:/Поставить лайк/}));
+ const input=screen.getByLabelText('Хотите добавить комментарий?');expect(input.required).toBe(false);
+ fireEvent.change(input,{target:{value:'  Очень понравилась  '}});fireEvent.click(screen.getByRole('button',{name:'понравилась'}));
+ expect(client.rpc).toHaveBeenCalledWith('bookshelf_set_book_like',{p_book_id:book.id,p_liked:true,p_comment:'Очень понравилась'});
+ await waitFor(()=>expect(screen.getByRole('button',{name:/Убрать лайк/}).getAttribute('aria-pressed')).toBe('true'));
+ fireEvent.click(screen.getByRole('button',{name:/Убрать лайк/}));
+ expect(screen.getByRole('dialog',{name:'Вы хотите убрать ваш лайк?'})).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'отмена'}));expect(client.rpc).toHaveBeenCalledTimes(1);
+ client.rpc.mockResolvedValue({data:{likes_count:0,liked:false,revision:2,comment:null}});
+ fireEvent.click(screen.getByRole('button',{name:/Убрать лайк/}));fireEvent.click(screen.getByRole('button',{name:'убрать'}));
+ await waitFor(()=>expect(client.rpc).toHaveBeenCalledWith('bookshelf_set_book_like',{p_book_id:book.id,p_liked:false,p_comment:null}));
+});
+it('disables liking your own book but allows viewing the liker list',()=>{
+ render(<BookLikes book={{...book,owner_user_id:'reader'}} store={createBookLikesStore({rpc:vi.fn()},'reader')}/>);
+ const heart=screen.getByRole('button',{name:'Нельзя поставить лайк своей книге'});expect(heart.disabled).toBe(true);fireEvent.click(heart);expect(screen.queryByRole('dialog')).toBeNull();
+ expect(screen.getByRole('button',{name:/Кому понравилась/}).disabled).toBe(false);
+});

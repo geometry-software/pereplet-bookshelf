@@ -9,6 +9,7 @@ insert into public.bookshelf_profiles(user_id,telegram_id,display_name) values
 ('eeeeeee2-cccc-4ddd-8eee-000000000002',91000000000002,'Pending'),
 ('eeeeeee3-cccc-4ddd-8eee-000000000003',91000000000003,'Admin');
 insert into public.bookshelf_admins(user_id) values('eeeeeee3-cccc-4ddd-8eee-000000000003');
+update public.bookshelf_profiles set username='test_reader' where user_id::text like 'eeeeeee%' and username is null;
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"eeeeeee1-cccc-4ddd-8eee-000000000001","role":"authenticated"}',true);
 do $$ declare p public.bookshelf_profiles; b public."книги";

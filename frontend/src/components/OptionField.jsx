@@ -1,0 +1,4 @@
+export default function OptionField({label,name,options,value,onChange,disabled=false,vertical=false,invalid=false,error=''}) {
+ const message=String(error||(invalid?'выберите один из вариантов':'')).toLowerCase();
+ return <fieldset className={`option-field${vertical?' vertical':''}`} disabled={disabled} aria-invalid={Boolean(invalid||error)}><legend className="field-label">{label}</legend><div className="option-field-options">{options.map(option=><label className="offer-option" key={option.id}><input type="radio" name={name} aria-invalid={Boolean(invalid||error)} checked={value===option.id} onChange={()=>onChange(option.id)}/><span>{option.title??option.label}</span></label>)}</div><div className="field-error" role={message?'alert':undefined} aria-live="polite">{message}</div></fieldset>;
+}

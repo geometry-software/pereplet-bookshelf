@@ -1,5 +1,6 @@
+import { firstVisitLocation } from './visit-location.mjs';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { UUID, randomHex, hash, otp, equalSecret, telegramStart, privateTelegramSender, validVerification } from './protocol.mjs';
+import { UUID, HEX_SECRET, randomHex, hash, otp, equalSecret, telegramStart, privateTelegramSender, validVerification } from './protocol.mjs';
 
 const env = name => Deno.env.get(name) || '';
 const origins = new Set(env('BOOKSHELF_ALLOWED_ORIGINS').split(',').map(value => value.trim()).filter(Boolean));
@@ -37,33 +38,54 @@ async function webhook(request) {
   const code = otp();
   const {data: bound, error} = await admin.rpc('bookshelf_bind_login', {
     p_id: actor.id, p_telegram_id: actor.telegram_id, p_username: actor.username,
-    p_display_name: actor.display_name, p_code_hash: await hash(`${actor.id}:${code}`),
+    p_display_name: actor.display_name, p_first_name: actor.first_name, p_last_name: actor.last_name, p_code_hash: await hash(`${actor.id}:${code}`),
   });
   if (error) throw new Error('Login binding failed');
   if (bound) {
     const delivery = await telegramMessage(actor.telegram_id, `Ваш код входа в pereplet bookshelf: ${code}\n\nКод действует 10 минут. Введите его на странице сайта. Никому не сообщайте код.`);
+    await admin.rpc('bookshelf_record_login_event',{p_id:actor.id,p_status:delivery==='sent'?'telegram_code_sent':'telegram_delivery_failed'});
     console.info('telegram_login_delivery_' + delivery);
   } else {
     await telegramMessage(actor.telegram_id, 'Ссылка входа устарела или уже использована. Подключитесь к Telegram заново на сайте и нажмите «Старт» по новой ссылке.');
   }
   return json({ok: true});
 }
-async function getOrCreateTelegramUser(actor) {
+async function requestUser(request) {
+ const token=request.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1];
+ if(!token)return null;
+ const {data,error}=await admin.auth.getUser(token);
+ return error?null:data.user;
+}
+async function assertClubAccess(userId){
+ const {data,error}=await admin.rpc('bookshelf_is_user_blocked',{p_user_id:userId});
+ if(error)throw new Error('Access check failed');
+ if(data===true)throw new Error('Club access is blocked.');
+}
+async function getOrCreateTelegramUser(actor,visitor) {
   const { data: existing, error: findError } = await admin.from('bookshelf_profiles').select('user_id').eq('telegram_id', actor.telegram_id).maybeSingle();
   if (findError) throw new Error('Profile lookup failed');
   let userId = existing?.user_id;
+  if(userId)await assertClubAccess(userId);
   if (!userId) {
-    // Unpredictable address prevents an unverified email signup from preclaiming a Telegram ID.
-    const { data, error } = await admin.auth.admin.createUser({ email: `tg-${actor.telegram_id}-${crypto.randomUUID()}@login.pereplet.invalid`, password: randomHex(), email_confirm: true });
-    if (error || !data.user) throw new Error('Account creation failed');
-    userId = data.user.id;
+    const email=`tg-${actor.telegram_id}-${crypto.randomUUID()}@login.pereplet.invalid`;
+    if(visitor.is_anonymous){
+      const {data,error}=await admin.auth.admin.updateUserById(visitor.id,{email,password:randomHex(),email_confirm:true});
+      if(error||!data.user)throw new Error('Guest account conversion failed');
+      userId=data.user.id;
+    }else{
+      const {data,error}=await admin.auth.admin.createUser({email,password:randomHex(),email_confirm:true});
+      if(error||!data.user)throw new Error('Account creation failed');
+      userId=data.user.id;
+    }
   }
   const { data: actualId, error: profileError } = await admin.rpc('bookshelf_register_telegram', {
-    p_user_id: userId, p_telegram_id: actor.telegram_id, p_username: actor.username, p_display_name: actor.display_name
+    p_user_id: userId, p_telegram_id: actor.telegram_id, p_username: actor.username, p_display_name: actor.display_name, p_first_name: actor.first_name, p_last_name: actor.last_name
   });
   if (profileError || !actualId) throw new Error('Profile registration failed');
   const { data: userData, error: userError } = await admin.auth.admin.getUserById(actualId);
   if (userError || !userData.user?.email) throw new Error('Account lookup failed');
+  const {error:visitError}=await admin.rpc('bookshelf_link_visit',{p_visitor_id:visitor.id,p_profile_id:actualId});
+  if(visitError)throw new Error('Visitor linking failed');
   return userData.user;
 }
 Deno.serve(async request => {
@@ -85,6 +107,18 @@ Deno.serve(async request => {
     }
     if (!configured) return json({ error: 'Telegram sign-in is not connected yet.' }, 503, origin);
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, origin);
+    const visitor=await requestUser(request);
+    if(!visitor)return json({error:'A visitor session is required. Reload the page.'},401,origin);
+    if(['start','opened','verify'].includes(action))await assertClubAccess(visitor.id);
+    if(action==='visit'){
+      const {data:claimed,error}=await admin.rpc('bookshelf_claim_location',{p_user_id:visitor.id});
+      if(error)throw new Error('Could not record first visit');
+      if(claimed){
+        const location=await firstVisitLocation(request.headers);
+        if(location){const saved=await admin.rpc('bookshelf_save_location',{p_user_id:visitor.id,p_location:location});if(saved.error)throw new Error('Could not save first location');}
+      }
+      return json({ok:true},200,origin);
+    }
     if (action === 'start') {
       const id = crypto.randomUUID(), secret = randomHex();
       const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
@@ -93,24 +127,42 @@ Deno.serve(async request => {
       });
       if (error) throw new Error('Could not start login');
       if (!accepted) return json({error: 'Too many requests. Please try again in 10 minutes.', retry_after: 600}, 429, origin);
-      return json({id, secret, bot_url: `https://t.me/${botName}?start=${id}`, expires_in: 600}, 200, origin);
+      const {error:attachError}=await admin.rpc('bookshelf_attach_login_visitor',{p_id:id,p_user_id:visitor.id});
+      if(attachError)throw new Error('Visitor login attachment failed');
+      return json({id, secret, visitor_id:visitor.id, bot_url: `https://t.me/${botName}?start=${id}`, expires_in: 600}, 200, origin);
+    }
+    if(action==='opened'){
+      const body=await request.json().catch(()=>null);
+      if(!body||!UUID.test(body.id||'')||!HEX_SECRET.test(body.secret||''))return json({error:'Invalid request'},400,origin);
+      const {data:accepted,error}=await admin.rpc('bookshelf_mark_telegram_requested',{p_id:body.id,p_secret_hash:await hash(body.secret),p_user_id:visitor.id});
+      if(error)throw new Error('Could not record Telegram request');
+      return json({recorded:accepted===true},200,origin);
     }
     if (action === 'verify') {
       const text = await request.text();
       if (text.length > 4096) return json({ error: 'Request too large' }, 413, origin);
       let body;
       try { body = JSON.parse(text); } catch { return json({ error: 'Invalid request' }, 400, origin); }
-      if (!validVerification(body)) return json({ error: 'Enter the six-digit code.' }, 400, origin);
+      if (!validVerification(body)){await admin.rpc('bookshelf_record_visit_event',{p_user_id:visitor.id,p_status:'verification_failed'});return json({ error: 'Enter the six-digit code.' }, 400, origin);}
+      const {data:owns,error:ownsError}=await admin.rpc('bookshelf_visitor_owns_login',{p_id:body.id,p_user_id:visitor.id});
+      if(ownsError||!owns)return json({error:'The code is incorrect or expired. Request a new code if needed.'},400,origin);
+      const attempt=await admin.rpc('bookshelf_record_visit_event',{p_user_id:visitor.id,p_status:'verification_submitted'});
+      if(attempt.error)throw new Error('Could not record verification');
       const { data: actors, error } = await admin.rpc('bookshelf_consume_login', { p_id: body.id, p_secret_hash: await hash(body.secret), p_code_hash: await hash(`${body.id}:${body.code}`) });
       if (error) throw new Error('Code verification failed');
-      if (!actors?.length) return json({ error: 'The code is incorrect or expired. Request a new code if needed.' }, 400, origin);
-      const user = await getOrCreateTelegramUser(actors[0]);
+      if (!actors?.length){await admin.rpc('bookshelf_record_visit_event',{p_user_id:visitor.id,p_status:'verification_failed'});return json({ error: 'The code is incorrect or expired. Request a new code if needed.' }, 400, origin);}
+      const {data:identity,error:nameError}=await admin.rpc('bookshelf_login_identity',{p_id:body.id});
+      if(nameError)throw new Error('Telegram name lookup failed');
+      actors[0].first_name=identity?.first_name||'';
+      actors[0].last_name=identity?.last_name||'';
+      const user = await getOrCreateTelegramUser(actors[0],visitor);
       const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
       if (linkError || !link.properties?.hashed_token) throw new Error('Session creation failed');
       return json({ token_hash: link.properties.hashed_token }, 200, origin);
     }
     return json({ error: 'Not found' }, 404, origin);
-  } catch {
+  } catch(error) {
+    if(error?.message==='Club access is blocked.')return json({error:'Club access is blocked.'},403,origins.has(origin)?origin:'');
     // Never log codes, bot credentials, request bodies or session credentials.
     return json({ error: 'Sign-in is temporarily unavailable. Please request a new code.' }, 500, origins.has(origin) ? origin : '');
   }

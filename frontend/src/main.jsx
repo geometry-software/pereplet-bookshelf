@@ -1,5 +1,8 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
+import PwaUpdateNotice from './components/PwaUpdateNotice';
 import '../auth.css';
-createRoot(document.getElementById('root')).render(<StrictMode><App/></StrictMode>);
+import {restoreAppRoute} from './lib/appRoute';
+restoreAppRoute();
+createRoot(document.getElementById('root')).render(<StrictMode><App/><PwaUpdateNotice/></StrictMode>);

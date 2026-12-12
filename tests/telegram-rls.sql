@@ -26,7 +26,7 @@ select * from public.save_bookshelf_book_for_user('aaaaaaaa-aaaa-4aaa-8aaa-aaaaa
 do $$ declare changed integer;
 begin
   if public.bookshelf_is_admin() then raise exception 'Owner became admin'; end if;
-  update public."книги" set title='Owner edited', available=false where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  update public."книги" set title='Owner edited' where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   get diagnostics changed = row_count;
   if changed <> 1 then raise exception 'Owner update rejected'; end if;
   begin
@@ -43,7 +43,7 @@ select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-22222222
 do $$ declare changed integer;
 begin
   if not exists(select 1 from public."книги" where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then raise exception 'Reader cannot see card'; end if;
-  update public."книги" set available=true, deleted_at=now() where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  update public."книги" set deleted_at=now() where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   get diagnostics changed = row_count;
   if changed <> 0 then raise exception 'Reader modified another owner card'; end if;
   begin
@@ -56,7 +56,7 @@ select set_config('request.jwt.claims','{"sub":"33333333-3333-4333-8333-33333333
 do $$ declare changed integer;
 begin
   if not public.bookshelf_is_admin() then raise exception 'Admin not recognized'; end if;
-  update public."книги" set title='Admin edited',available=true,deleted_at=now() where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  update public."книги" set title='Admin edited',deleted_at=now() where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   get diagnostics changed = row_count;
   if changed <> 1 then raise exception 'Admin update rejected'; end if;
 end; $$;

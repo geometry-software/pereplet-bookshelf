@@ -1,27 +1,33 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {useOutletContext} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
-import Brand from './Brand';
-const PAGE_SIZE=50;
-const date=value=>value?new Intl.DateTimeFormat('ru',{dateStyle:'medium'}).format(new Date(value)):'—';
+import MemberDialog from './MemberDialog';
+import Icon from './Icons';
+import {memberStatusLabel} from '../lib/memberStatus';
 export default function AdminUsers() {
- const [page,setPage]=useState(0),[state,setState]=useState({users:[],total:0,loading:true,error:''});
+ const {setAdminInfo,registerRefresh}=useOutletContext();
+ const [state,setState]=useState({users:[],loading:true,error:''}),[selected,setSelected]=useState(null);
  const version=useRef(0);
+ const [sort,setSort]=useState({key:'display_name',direction:'asc'});
+ const statusLabel=member=>memberStatusLabel(member.status);
+ const valueFor=member=>sort.key==='status'?statusLabel(member):member[sort.key]||'—';
+ const sorted=[...state.users].sort((a,b)=>(String(valueFor(a)).localeCompare(String(valueFor(b)),'ru',{sensitivity:'base',numeric:true})||a.user_id.localeCompare(b.user_id))*(sort.direction==='asc'?1:-1));
+ const sortBy=key=>setSort(current=>({key,direction:current.key===key&&current.direction==='asc'?'desc':'asc'}));
  const load=useCallback(async()=>{
-  const request=++version.current;setState(s=>({...s,loading:true,error:''}));
+  const request=++version.current;setState(s=>({...s,loading:true,error:''}));setAdminInfo(s=>({...s,loading:true}));
   try {
-   const {data,error}=await supabase.rpc('bookshelf_list_members',{p_offset:page*PAGE_SIZE,p_limit:PAGE_SIZE});
-   if(error)throw error;
-   if(request===version.current)setState({users:data.users,total:data.total,loading:false,error:''});
-  }catch{if(request===version.current)setState(s=>({...s,loading:false,error:'Не удалось загрузить участников. Попробуйте ещё раз.'}));}
- },[page]);
- useEffect(()=>{load();return()=>{version.current++;};},[load]);
- return <><Brand/><div className="admin-heading"><div><Link to="/">← К книгам</Link><h2>Пользователи <span>({state.total})</span></h2></div><button className="secondary" onClick={load} disabled={state.loading}>Обновить</button></div>
+   const {data,error}=await supabase.rpc('bookshelf_all_members');
+   if(error)throw error;if(request!==version.current)return false;
+   setState({users:data.users,loading:false,error:''});setAdminInfo({total:data.total,loading:false});return true;
+  }catch{if(request===version.current){setState(s=>({...s,loading:false,error:'Не удалось загрузить участников. Попробуйте ещё раз.'}));setAdminInfo(s=>({...s,loading:false}));}return false;}
+ },[setAdminInfo]);
+ useEffect(()=>{registerRefresh(load);return()=>{version.current++;registerRefresh(null);};},[load,registerRefresh]);
+ return <>
   {state.error&&<p role="alert" className="form-error">{state.error}</p>}
-  <div className="members-table-wrap" aria-busy={state.loading}><table className="members-table"><caption className="sr-only">Все пользователи и состояние регистрации</caption><thead><tr><th>Имя</th><th>Telegram</th><th>Район</th><th>Статус</th><th>Роль</th><th>Вход через Telegram</th><th>Регистрация в клубе</th></tr></thead>
-   <tbody>{state.users.map(member=><tr key={member.user_id}><td>{member.display_name}</td><td>{member.username?'@'+member.username:'—'}</td><td>{member.district||'—'}</td><td><span className={'member-status '+member.status}>{member.status==='registered'?'Участник клуба':'Ожидает регистрации'}</span></td><td>{member.is_admin?'Администратор':'Пользователь'}</td><td>{date(member.created_at)}</td><td>{date(member.registration_completed_at)}</td></tr>)}</tbody>
+  <div className="members-table-wrap" aria-busy={state.loading}><table className="members-table"><caption className="sr-only">Участники клуба</caption><thead><tr>{[['display_name','Имя'],['status','Статус'],['district','Район']].map(([key,label])=><th key={key} aria-sort={sort.key===key?(sort.direction==='asc'?'ascending':'descending'):'none'}><button type="button" className="member-sort" onClick={()=>sortBy(key)}>{label}<Icon name={sort.key===key?(sort.direction==='asc'?'chevronUp':'chevronDown'):'sort'}/></button></th>)}</tr></thead>
+   <tbody>{sorted.map(member=><tr key={member.user_id}><td><button type="button" className="member-name" aria-haspopup="dialog" aria-label={`Информация: ${member.display_name}`} onClick={()=>setSelected(member)}>{member.display_name}</button></td><td><span className={'member-status '+member.status}>{statusLabel(member)}</span></td><td>{member.district||'—'}</td></tr>)}</tbody>
   </table></div>
-  {!state.users.length&&!state.error&&<p role="status">{state.loading?'Загружаем пользователей…':'Пользователей пока нет.'}</p>}
-  <div className="members-pagination"><button className="secondary" disabled={state.loading||!page} onClick={()=>setPage(p=>p-1)}>Назад</button><span>Страница {page+1} из {Math.max(1,Math.ceil(state.total/PAGE_SIZE))}</span><button className="secondary" disabled={state.loading||(page+1)*PAGE_SIZE>=state.total} onClick={()=>setPage(p=>p+1)}>Далее</button></div>
+  {!state.users.length&&!state.error&&!state.loading&&<p>Пользователей пока нет.</p>}
+  {selected&&<MemberDialog member={selected} onStatusChange={updated=>{setSelected(updated);setState(current=>({...current,users:current.users.map(member=>member.user_id===updated.user_id?updated:member)}));}} onClose={()=>setSelected(null)}/>}
  </>;
 }

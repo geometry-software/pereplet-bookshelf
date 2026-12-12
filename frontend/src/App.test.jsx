@@ -1,0 +1,37 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {cleanup,render,screen} from '@testing-library/react';
+import App from './App';
+import useAccount from './hooks/useAccount';
+vi.mock('./hooks/useAccount',()=>({default:vi.fn()}));
+vi.mock('./hooks/useDistricts',()=>({default:()=>({items:[],loading:false})}));
+vi.mock('./components/LoginScreen',()=>({default:()=> <div>Страница входа</div>}));
+vi.mock('./components/Catalog',()=>({default:()=> <div>Каталог</div>}));
+vi.mock('./components/ClubRegistration',()=>({default:()=> <div>Регистрация клуба</div>}));
+vi.mock('./components/AdminUsers',()=>({default:()=>null}));
+beforeEach(()=>{
+ HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+ HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
+});
+afterEach(()=>{cleanup();vi.clearAllMocks();});
+it('shows only the blocking loader until the session and profile are resolved',()=>{
+ useAccount.mockReturnValue({loading:true,ready:false,authenticated:false});
+ const {container,rerender}=render(<App/>);
+ expect(screen.getByRole('dialog',{name:'Проверяем вход…'})).toBeTruthy();
+ expect(screen.queryByText('Страница входа')).toBeNull();
+ expect(container.querySelector('footer')).toBeNull();
+ expect(document.body.style.overflow).toBe('hidden');
+ useAccount.mockReturnValue({loading:false,ready:true,authenticated:true,user:{id:'reader'}});
+ rerender(<App/>);
+ expect(screen.queryByRole('dialog')).toBeNull();
+ expect(screen.getByText('Каталог')).toBeTruthy();
+ expect(screen.queryByText('Страница входа')).toBeNull();
+ expect(document.body.style.overflow).not.toBe('hidden');
+});
+it('shows login only after confirming there is no active session',()=>{
+ useAccount.mockReturnValue({loading:true,ready:false,authenticated:false});
+ const {rerender}=render(<App/>);
+ expect(screen.queryByText('Страница входа')).toBeNull();
+ useAccount.mockReturnValue({loading:false,ready:false,authenticated:false});
+ rerender(<App/>);
+ expect(screen.getByText('Страница входа')).toBeTruthy();
+});

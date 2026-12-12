@@ -10,7 +10,7 @@ beforeAll(()=>{
  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
 });
-beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();loginRequest.mockReset();supabase.auth.verifyOtp.mockReset();loginRequest.mockResolvedValue(challenge);vi.spyOn(window,'open').mockReturnValue(null);});
+beforeEach(()=>{sessionStorage.clear();localStorage.clear();vi.clearAllMocks();loginRequest.mockReset();supabase.auth.verifyOtp.mockReset();loginRequest.mockResolvedValue(challenge);vi.spyOn(window,'open').mockReturnValue(null);});
 afterEach(cleanup);
 async function openLogin(user) {
  const link=await screen.findByRole('link',{name:'зайти через Telegram'});
@@ -48,7 +48,7 @@ describe('Telegram login',()=>{
   await user.type(input,'5');
   await waitFor(()=>expect(supabase.auth.verifyOtp).toHaveBeenCalledWith({token_hash:'one-use',type:'magiclink'}));
   expect(loginRequest).toHaveBeenCalledWith('verify',{id:'challenge',secret:'private',code:'012345'});
-  expect(sessionStorage.getItem('pereplet-pending-telegram-login')).toBeNull();
+  expect(localStorage.getItem('pereplet-pending-telegram-login-v3:default')).toBeNull();
  });
  it('restores the code entry after returning from the bot page',async()=>{
   const user=userEvent.setup();const {unmount}=render(<LoginScreen/>);await openLogin(user);
@@ -68,7 +68,8 @@ describe('Telegram login',()=>{
  it.each(['https://example.com/bot','https://t.me/another_bot'])('rejects an unexpected bot address %s',async bot_url=>{
   loginRequest.mockResolvedValue({...challenge,bot_url});render(<LoginScreen/>);
   expect(await screen.findByText(/временно недоступен/)).toBeTruthy();
-  expect(screen.queryByRole('link')).toBeNull();expect(window.open).not.toHaveBeenCalled();
+  expect(screen.queryByRole('link',{name:'зайти через Telegram'})).toBeNull();
+  expect(document.querySelector(`a[href="${bot_url}"]`)).toBeNull();expect(window.open).not.toHaveBeenCalled();
  });
  it('accepts a pasted code and allows correction after failure',async()=>{
   loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
@@ -103,4 +104,16 @@ describe('Telegram login',()=>{
    expect(screen.getByRole('button',{name:'зайти через Telegram'}).disabled).toBe(false);
   }finally{vi.useRealTimers();}
  });
+});
+
+it('records each Telegram click and restores code entry for the same visitor',async()=>{
+ const visitor={auth_user_id:'visitor-1',first_visit:'2026-12-13T00:00:00Z',timestamp:'[{"status":"first_visit","date":"2026-12-13T00:00:00Z"}]'};
+ const user=userEvent.setup();const {unmount}=render(<LoginScreen visitor={visitor}/>);
+ const link=await screen.findByRole('link',{name:'зайти через Telegram'});
+ link.addEventListener('click',event=>event.preventDefault());
+ await user.click(link);await user.click(link);
+ expect(loginRequest.mock.calls.filter(([action])=>action==='opened')).toHaveLength(2);
+ unmount();render(<LoginScreen visitor={visitor}/>);
+ expect(screen.getByLabelText('Код из Telegram')).toBeTruthy();
+ expect(loginRequest.mock.calls.filter(([action])=>action==='start')).toHaveLength(1);
 });
