@@ -22,7 +22,7 @@ it('filters all and my books locally without any additional list loads',async()=
  const all=screen.getByRole('button',{name:'Все книги (2)'}),mine=screen.getByRole('button',{name:'Мои (2)'});
  expect(screen.getAllByRole('heading',{level:3}).map(n=>n.textContent)).toEqual(['Книга two','Книга one']);
  const before=mocks.store.load.mock.calls.length;
- for(let i=0;i<3;i++){fireEvent.click(mine);expect(screen.getByText('Ожидает публикации')).toBeTruthy();fireEvent.click(all);}
+ for(let i=0;i<3;i++){fireEvent.click(mine);expect(screen.getByText('Ожидает публикации')).toBeTruthy();expect(screen.getByRole('img',{name:/Книжная полка:/}).getAttribute('aria-label')).not.toContain('Книга two');fireEvent.click(all);}
  expect(mocks.store.load).toHaveBeenCalledTimes(before);expect(mocks.store.start).toHaveBeenCalledOnce();
 });
 it('hides actions and contact footers in the pending public catalog but shows private drafts',async()=>{

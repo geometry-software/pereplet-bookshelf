@@ -53,7 +53,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
    finally{setRefreshing(false);}
   }
   const [profileOpen,setProfileOpen]=useState(false),[shelfOpen,setShelfOpen]=useState(false);
-  const shelfBooks=catalog.filter(book=>book.available!==false&&book.publication_status!=='pre_published');
+  const shelfBooks=(adminPage?allBooks:books).filter(book=>book.available!==false&&book.publication_status!=='pre_published');
   const addButton = useRef(null), trigger = useRef(null);
   // Refreshing an access token must keep the catalog and its open form in place.
   const token = useRef(session.access_token);
