@@ -38,6 +38,16 @@ it('shows login only after confirming there is no active session',()=>{
  expect(screen.getByText('Страница входа')).toBeTruthy();
 });
 
+it('shows archived access as a neutral notice followed by a page refresh button',()=>{
+ useAccount.mockReturnValue({loading:false,ready:false,authenticated:false,blocked:true});
+ render(<App/>);
+ const notice=screen.getByRole('status');
+ expect(notice.textContent).toContain('Ваш аккаунт заархивирован');
+ expect(screen.queryByRole('alert')).toBeNull();
+ expect(notice.nextElementSibling).toBe(screen.getByRole('button',{name:'обновить'}));
+ expect(screen.queryByText('Регистрация клуба')).toBeNull();
+});
+
 it('warms the avatar at initialization and does not reload it for ordinary profile edits',()=>{
  const account={loading:false,ready:true,authenticated:true,user:{id:'reader'},profile:{user_id:'reader',avatar_path:'reader/photo.jpg'}};useAccount.mockReturnValue(account);
  const {rerender}=render(<App/>);expect(loadTelegramAvatar).toHaveBeenCalledOnce();

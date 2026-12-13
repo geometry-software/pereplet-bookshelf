@@ -29,6 +29,7 @@ it('renders the requested participant fields, colored membership and collapsed d
  fireEvent.click(screen.getByRole('group',{name:/Книги участника/}).querySelector('summary'));
  expect(details.open).toBe(false);expect(container.querySelector('.member-books').open).toBe(true);
  expect(details.querySelectorAll('li')).toHaveLength(4);
+ expect([...details.querySelectorAll('time')].map(node=>node.dateTime)).toEqual(['2026-12-13T10:06:00Z','2026-12-13T10:05:30Z','2026-12-13T10:05:00Z','2026-12-13T10:00:00Z']);
  await waitFor(()=>expect(screen.getByText('Пока нет добавленных элементов')).toBeTruthy());
 });
 
@@ -106,6 +107,11 @@ it('unblocks a participant and restores the active status in the card and parent
  render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'archived',registration_completed_at:'2026-12-01',approved_at:'2026-12-01'}} onClose={vi.fn()} onStatusChange={changed}/>);
  await screen.findByText('Пока нет добавленных элементов');
  fireEvent.click(screen.getByRole('button',{name:'восстановить'}));
+ const confirmation=screen.getByRole('dialog',{name:'Восстановить участника?'});
+ expect(confirmation.classList.contains('standard-padding')).toBe(true);
+ expect(within(confirmation).getByText(/Его книги останутся снятыми с полки/)).toBeTruthy();
+ expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_restore_member',expect.anything());
+ fireEvent.click(within(confirmation).getByRole('button',{name:'восстановить'}));
  expect((await screen.findByText('Участник восстановлен')).className).not.toContain('snackbar-error');
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_restore_member',{p_user_id:'reader'});
  expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'active',blocked_at:null}));
@@ -135,6 +141,7 @@ it('approves a completed pending member and updates the parent record',async()=>
  const changed=vi.fn();render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'telegram_verified',registration_completed_at:'2026-12-11',approved_at:null}} onClose={vi.fn()} onStatusChange={changed}/>);
  fireEvent.click(screen.getByRole('button',{name:'подтвердить участника'}));
  const dialog=screen.getByRole('dialog',{name:'Подтвердить участника?'});
+ expect(dialog.classList.contains('standard-padding')).toBe(true);
  expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_approve_member',expect.anything());
  expect(within(dialog).getByText(/Все его книги/)).toBeTruthy();
  fireEvent.click(within(dialog).getByRole('button',{name:'подтвердить'}));await screen.findByText('Участник подтверждён. Книги опубликованы');expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'active',approved_at:'2026-12-12'}));expect(screen.queryByRole('button',{name:'подтвердить участника'})).toBeNull();
@@ -144,6 +151,7 @@ it('archives a pending application only after confirmation and keeps its drafts 
  supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_archive_member'?{data:{user_id:'reader',status:'archived'}}:{data:[{id:'draft',title:'Черновик',publication_status:'pre_published'}]}));
  const changed=vi.fn();render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'telegram_verified',registration_completed_at:'2026-12-11'}} onClose={vi.fn()} onStatusChange={changed}/>);
  fireEvent.click(screen.getByRole('button',{name:'архивировать'}));const dialog=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
+ expect(dialog.classList.contains('standard-padding')).toBe(true);
  expect(within(dialog).getByText(/книги, ожидающие публикации, не появятся/)).toBeTruthy();expect(changed).not.toHaveBeenCalled();
  fireEvent.click(within(dialog).getByRole('button',{name:'архивировать'}));await waitFor(()=>expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'archived'})));
  expect(supabase.rpc.mock.calls.some(([name])=>name==='bookshelf_approve_member')).toBe(false);expect(screen.getByText('Ожидает публикации')).toBeTruthy();

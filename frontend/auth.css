@@ -477,7 +477,7 @@ body, button, input, select, textarea { font-family: var(--font-family-base); }
 .member-books-content { padding-top: 12px; }
 .member-books-content > p { margin: 0; }
 .member-books.member-tracker ul { margin: 0; padding: 0; }
-.blocked-access { margin: 24px 0; padding: 20px; border: 1px solid var(--color-error); border-radius: 8px; color: var(--primary-black); text-align: center; }
+.blocked-access { margin: 24px 0; padding: 20px; border: var(--field-border); border-radius: var(--control-radius); color: var(--primary-black); text-align: center; }
 
 :root { --color-primary: #427f8a; }
 button, .account-link, .telegram-connect { text-transform: lowercase; }
@@ -1226,3 +1226,7 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 .button-group-button.is-active,
 .button-group.has-labels .button-group-button.is-active,
 .catalog-toolbar .catalog-modes .button-group-button.is-active { padding-inline:6px; }
+
+.registration-preview-notice { margin:0 0 var(--layout-gap); padding:16px; border:2px solid #d99034; border-radius:var(--control-radius); background:var(--color-surface); color:var(--primary-black); }
+.registration-preview-notice h3 { margin:0 0 8px; font:600 var(--font-size-heading)/1.4 var(--font-family-base); }
+.registration-preview-notice p { margin:0; color:#777; font:400 14px/1.5 var(--font-family-base); }

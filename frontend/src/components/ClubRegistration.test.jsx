@@ -15,12 +15,14 @@ const districts={items:[{id:'centro',title:'Centro'}],loading:false,error:'',ref
 it('cancels back to Telegram and code entry without completing registration',async()=>{
  const user=userEvent.setup(),complete=vi.fn();render(<ClubRegistration profile={profile} districts={districts} onComplete={complete}/>);
  expect(screen.getByRole('dialog',{name:'ура! вы попали в PEREPLET'})).toBeTruthy();
+ expect(document.querySelector('.profile-avatar-row .telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('82px');
+ expect(screen.queryByText(/Введите имя и район, чтобы завершить регистрацию/)).toBeNull();
  await user.click(screen.getByRole('button',{name:'закрыть'}));
  expect(screen.queryByRole('dialog')).toBeNull();
  const link=await screen.findByRole('link',{name:'зайти через Telegram'});
  expect(screen.queryByRole('button',{name:'Зарегистрироваться в книжном клубе'})).toBeNull();
  expect(complete).not.toHaveBeenCalled();expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_complete_registration',expect.anything());
- expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_record_activity',{p_status:'registration_opened'});
+ expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_record_activity',{p_status:'registration_opened'});
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_record_activity',{p_status:'registration_cancelled'});
  link.addEventListener('click',event=>event.preventDefault());await user.click(link);
  await user.type(screen.getByLabelText('Введите код из Telegram'),'012345');

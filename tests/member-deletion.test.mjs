@@ -96,7 +96,8 @@ test('archiving removes every owned book from the shelf and restoring never puts
    alter table public."книги" add available boolean default true;
    alter table public.bookshelf_blocks add blocked_at timestamptz default now(),add blocked_by uuid;
    alter table public.bookshelf_profiles add registration_completed_at timestamptz,add verified_at timestamptz;
-   alter table public.bookshelf_visitors add telegram_requested_at timestamptz;
+   alter table public.bookshelf_visitors add telegram_requested_at timestamptz,add "timestamp" text default '[]';
+   create function bookshelf_private.registration_history(p_user_id uuid) returns text language sql as $$select "timestamp" from public.bookshelf_visitors where auth_user_id=p_user_id$$;
    delete from public.bookshelf_blocks;
   `);
   const management=await readFile(new URL('../supabase/migrations/20261213027000_management_activity_and_avatars.sql',import.meta.url),'utf8');
@@ -104,18 +105,40 @@ test('archiving removes every owned book from the shelf and restoring never puts
   await db.exec(await readFile(new URL('../supabase/migrations/20261213017000_member_unblocking.sql',import.meta.url),'utf8'));
   await db.exec(management.match(/create function public\.bookshelf_restore_member[\s\S]*?\$\$;/)[0]);
   await db.exec(await readFile(new URL('../supabase/migrations/20261213032000_archive_member_books.sql',import.meta.url),'utf8'));
+  const activity=await readFile(new URL('../supabase/migrations/20261213019000_append_only_registration_activity.sql',import.meta.url),'utf8');
+  await db.exec(activity.match(/create or replace function public\.bookshelf_unblock_member[\s\S]*?\$\$;/)[0]);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
   await db.query("select set_config('test.actor',$1,false)",[id(4)]);
   await assert.rejects(db.query('select public.bookshelf_archive_member($1)',[id(2)]),/Administrator required/);
   assert.equal(await count(db,'public.bookshelf_blocks'),0);
   await db.query("select set_config('test.actor',$1,false)",[id(1)]);
   const archived=await db.query('select public.bookshelf_archive_member($1) as result',[id(2)]);
   assert.equal(archived.rows[0].result.status,'archived');assert.equal(archived.rows[0].result.removed_books,3);
+  assert.deepEqual(JSON.parse(archived.rows[0].result.timestamp).map(event=>event.status),['blocked']);
+  await db.query('select public.bookshelf_archive_member($1)',[id(2)]);
+  assert.equal(JSON.parse((await db.query('select bookshelf_private.registration_history($1) as history',[id(2)])).rows[0].history).length,1);
   assert.equal(await count(db,'public."книги" where available'),1);
   assert.equal(await count(db,'public."книги"'),4);
   await db.query('select public.bookshelf_restore_member($1)',[id(2)]);
+  assert.deepEqual(JSON.parse((await db.query('select bookshelf_private.registration_history($1) as history',[id(2)])).rows[0].history).map(event=>event.status),['blocked','unblocked']);
   assert.equal(await count(db,'public.bookshelf_blocks'),0);
   assert.equal(await count(db,'public."книги" where available'),1);
   const repeated=await db.query('select public.bookshelf_archive_member($1) as result',[id(2)]);
   assert.equal(repeated.rows[0].result.removed_books,0);
+ }finally{await db.close();}
+});
+
+test('the server logs only the eleven chosen events, preserves past entries and ignores excluded calls',async()=>{
+ const db=await fixture();try{
+  await db.exec(`alter table public.bookshelf_visitors add "timestamp" text default '[]';`);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
+  const kept=['first_visit','telegram_requested','verification_failed','telegram_verified','registration_cancelled','registration_submitted','registration_completed','admin_verified','signed_out','blocked','unblocked'];
+  const excluded=['page_visit','last_seen','telegram_login_started','telegram_code_sent','telegram_delivery_failed','verification_submitted','registration_opened','signed_in',null,'unknown'];
+  const old=[{status:'page_visit',date:'2026-12-12T00:00:00Z'}];
+  await db.query('update public.bookshelf_visitors set "timestamp"=$1 where auth_user_id=$2',[JSON.stringify(old),id(2)]);
+  for(const status of [...kept,...excluded])await db.query('select bookshelf_private.append_registration_event($1,$2)',[id(2),status]);
+  const events=JSON.parse((await db.query('select "timestamp" from public.bookshelf_visitors where auth_user_id=$1',[id(2)])).rows[0].timestamp);
+  assert.deepEqual(events[0],old[0]);assert.deepEqual(events.slice(1).map(event=>event.status),kept);
+  assert.ok(events.slice(1).every(event=>Number.isFinite(Date.parse(event.date))));
  }finally{await db.close();}
 });

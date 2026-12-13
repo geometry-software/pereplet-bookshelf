@@ -26,6 +26,8 @@ it('preserves edits, opens activity immediately and keeps logout only in the pro
  fireEvent.change(screen.getByLabelText('Имя участника Pereplet bookshelf'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('tab',{name:'диагностика'}));await screen.findByText('Пока нет добавленных элементов');
  expect(screen.queryByRole('button',{name:'выйти'})).toBeNull();
  expect(screen.getByRole('group',{name:'Версия'}).querySelector('details').dataset.expanded).toBe('true');
+ expect(document.querySelector('.application-name').textContent).toBe('pereplet_bookshelf');
+ expect(document.querySelector('.application-version').textContent).toMatch(/^\d+\.\d+\.\d+$/);
  const activity=screen.getByRole('group',{name:/Активность пользователей/});expect(activity.querySelector('details').dataset.expanded).toBe('false');
  fireEvent.click(activity.querySelector('summary'));expect(activity.querySelector('details').dataset.expanded).toBe('true');expect(screen.getByRole('group',{name:'Версия'}).querySelector('details').dataset.expanded).toBe('false');
  fireEvent.click(screen.getByRole('group',{name:'Версия'}).querySelector('summary'));expect(activity.querySelector('details').dataset.expanded).toBe('false');expect(screen.queryByRole('combobox',{name:'Анимации'})).toBeNull();

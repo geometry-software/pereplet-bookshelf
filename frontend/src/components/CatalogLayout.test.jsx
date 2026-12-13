@@ -27,6 +27,8 @@ it('filters all and my books locally without any additional list loads',async()=
 });
 it('hides actions and contact footers in the pending public catalog but shows private drafts',async()=>{
  mocks.setBooks([row('public','other'),row('draft','reader','pre_published')]);mount({...base,profile:{...base.profile,approved_at:null}});
+ expect(screen.getByRole('heading',{name:'Здравствуйте! Добро пожаловать в pereplet'})).toBeTruthy();
+ expect(screen.getByText(/Когда администратор подтвердит ваше участие/)).toBeTruthy();
  expect(screen.queryByText('написать владельцу:')).toBeNull();expect(screen.queryByRole('button',{name:/Поставить лайк/})).toBeNull();expect(screen.queryByRole('button',{name:/Действия с книгой/})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:/^Моё:/}));expect(screen.getByText('Ожидает публикации')).toBeTruthy();expect(screen.getByRole('button',{name:/Действия с книгой/})).toBeTruthy();expect(screen.getByRole('button',{name:'добавить'})).toBeTruthy();
 });
@@ -34,7 +36,7 @@ it('offers the first-book action in an empty personal catalog',()=>{
  mount({...base,profile:{...base.profile,approved_at:null}});fireEvent.click(screen.getByRole('button',{name:/^Моё:/}));fireEvent.click(screen.getByRole('button',{name:'добавить первую книгу'}));expect(screen.getByRole('dialog',{name:'Добавить книгу на полку'})).toBeTruthy();
 });
 it('gives the administrator settings on every book and no personal tab',()=>{
- mocks.setBooks([row('other','other')]);mount({...base,isAdmin:true});expect(screen.queryByRole('button',{name:/Моё/})).toBeNull();fireEvent.click(screen.getByRole('button',{name:/Действия с книгой/}));expect(screen.getByRole('menuitem',{name:'Редактировать книгу'})).toBeTruthy();expect(screen.getByRole('menuitem',{name:'Удалить книгу'})).toBeTruthy();
+ mocks.setBooks([row('other','other')]);mount({...base,isAdmin:true});expect(screen.queryByRole('heading',{name:'Здравствуйте! Добро пожаловать в pereplet'})).toBeNull();expect(screen.queryByRole('button',{name:/Моё/})).toBeNull();fireEvent.click(screen.getByRole('button',{name:/Действия с книгой/}));expect(screen.getByRole('menuitem',{name:'Редактировать книгу'})).toBeTruthy();expect(screen.getByRole('menuitem',{name:'Удалить книгу'})).toBeTruthy();
 });
 it('restores user sorting when reopening the users page',async()=>{
  supabase.rpc.mockResolvedValue({data:{total:2,users:[{user_id:'a',display_name:'Анна',district:'Zulu',status:'active'},{user_id:'b',display_name:'Вера',district:'Alpha',status:'active'}]}});
@@ -63,6 +65,7 @@ it('refreshes the catalog after archiving a member without returning their books
  await screen.findByRole('button',{name:'восстановить'});
  expect(mocks.store.load).toHaveBeenCalledTimes(before+1);
  fireEvent.click(screen.getByRole('button',{name:'восстановить'}));
+ fireEvent.click(within(screen.getByRole('dialog',{name:'Восстановить участника?'})).getByRole('button',{name:'восстановить'}));
  await screen.findByRole('button',{name:'архивировать'});
  expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_set_book_on_shelf',expect.anything());
  expect(mocks.store.load).toHaveBeenCalledTimes(before+2);

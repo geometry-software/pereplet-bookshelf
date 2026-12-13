@@ -18,7 +18,7 @@ function AccountApp() {
  },[account.loading,account.authenticated,account.user?.id,account.profile?.user_id,account.profile?.avatar_path,account.profile?.avatar_captured_at]);
  const districts=useDistricts(account.authenticated?account.user.id:null);
  if(account.loading)return <LoginLoader active label="Проверяем вход…"/>;
- if(account.blocked)return <main className="auth-main"><section className="auth-screen"><BrandIdentity/><p className="blocked-access" role="alert">Ваш аккаунт заархивирован. Обратитесь к администратору.</p></section></main>;
+ if(account.blocked)return <main className="auth-main"><section className="auth-screen"><BrandIdentity/><p className="blocked-access" role="status">Ваш аккаунт заархивирован. Обратитесь к администратору.</p><button type="button" onClick={()=>window.location.reload()}>обновить</button></section></main>;
  return <><main className={account.ready?'catalog-main':'auth-main'}>{account.ready?<Routes>
   <Route element={<Catalog key={account.user.id} {...account} districts={districts}/>}>
    <Route index element={null}/>

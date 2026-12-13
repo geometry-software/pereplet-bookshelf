@@ -99,6 +99,10 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
        </div>
       </div>
       {adminPage?<Outlet context={{setAdminInfo,registerRefresh,onMemberBooksChange:()=>{void store.load();}}}/>:<>
+      {!approved&&<aside className="registration-preview-notice" aria-labelledby="registration-preview-title">
+       <h3 id="registration-preview-title">Здравствуйте! Добро пожаловать в pereplet</h3>
+       <p>Вы прошли регистрацию. Сейчас вам доступны просмотр книг участников и добавление своих книг в режиме предпросмотра. Вы уже можете начинать добавлять книги: до подтверждения они видны только вам и администратору. Когда администратор подтвердит ваше участие, вам станут доступны все функции, а ваши книги появятся на общей полке.</p>
+      </aside>}
       <BookGrid {...{books, user, isAdmin, pending,likesStore}} canInteract={approved} mine={!isAdmin&&bookScope==='mine'} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onShelf={book=>open('shelf',book)}/>
       {!books.length&&!loading&&!error&&<><EmptyState id="empty"/>{!isAdmin&&bookScope==='mine'&&<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить первую книгу</button>}</>}
       </>}

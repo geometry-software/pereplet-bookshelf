@@ -1,6 +1,6 @@
 import InputField from './InputField';
 import {recordRegistrationActivity} from '../lib/registrationActivity';
-import {useEffect,useRef,useState} from 'react';
+import {useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {resolveDistrict} from '../lib/districts';
 import LoginScreen from './LoginScreen';
@@ -11,7 +11,6 @@ export default function ClubRegistration({profile,districts,onComplete,visitor})
  const [open,setOpen]=useState(true),[name,setName]=useState(profile.display_name||''),[district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [invalidFields,setInvalidFields]=useState({});
  const saving=useRef(false);
- useEffect(()=>{if(open)void recordRegistrationActivity('registration_opened').catch(()=>{});},[open]);
  const cancel=()=>{void recordRegistrationActivity('registration_cancelled').catch(()=>{});setOpen(false);};
  async function submit(event) {
   event.preventDefault();if(saving.current)return;
@@ -30,8 +29,7 @@ export default function ClubRegistration({profile,districts,onComplete,visitor})
  return <><LoginScreen visitor={visitor} forceCode paused={open} onVerified={()=>setOpen(true)}/>
   {open&&<Dialog titleId="registration-title" title="ура! вы попали в PEREPLET" busy={busy} onClose={cancel}>
    
-   <p className="registration-note">Введите имя и район, чтобы завершить регистрацию в PEREPLET BOOKSHELF.</p>
-   <div className="profile-avatar-row"><TelegramAvatar profile={profile}/></div>
+   <div className="profile-avatar-row"><TelegramAvatar profile={profile} size={82}/></div>
    <form onSubmit={submit} noValidate>
     <div className="form-stack">
     <InputField label="Ваше имя" id="member-name" error={invalidFields.name||''} value={name} onChange={event=>{setName(event.target.value);if(event.target.value.trim())setInvalidFields(current=>({...current,name:''}));}} maxLength={120} autoComplete="given-name" disabled={busy} required/>
