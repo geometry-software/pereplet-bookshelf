@@ -16,7 +16,7 @@
     .brand-subtitle { display: block; font-size: inherit; margin-top: 4px; letter-spacing: inherit; }
     .auth-screen > .logo-frame { width: 136px; height: 136px; margin: 0 auto 20px; }
     h1 { font: 400 clamp(24px, 3.5vw, 30px)/1.15 "Open Sans", sans-serif; margin: 0; letter-spacing: -.025em; text-wrap: balance; color: #427f8a; }
-    dialog { width: min(460px, calc(100% - 32px)); padding: 28px; border: 1px solid #deded2; border-radius: 16px; background: #fffdf8; color: inherit; }
+    dialog { width: min(460px, calc(100% - 32px)); border: 1px solid #deded2; border-radius: 16px; background: #fffdf8; color: inherit; }
     dialog::backdrop { background: rgb(29 35 27 / 45%); }
     dialog h2 { margin-bottom: 24px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
@@ -77,7 +77,7 @@
     #empty { color: #777; line-height: 1.5; }
     @media (min-width: 1200px) { .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .book-grid { grid-template-columns: 1fr; gap: 16px; } }
-    @media (max-width: 480px) { body { padding: 8px 16px 32px; } dialog { padding: 22px; } .book-card { padding: 16px; } .book-title { font-size: 21px; } }
+    @media (max-width: 480px) { body { padding: 8px 16px 32px; } .book-card { padding: 16px; } .book-title { font-size: 21px; } }
 
 .site-credit { margin: 32px auto 16px; padding: 0 16px; text-align: center; font: 12px/1.6 "Open Sans", sans-serif; color: #427f8a; }
 .site-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -152,7 +152,7 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 .registration-note { color: #817e77; font-size: 13px; line-height: 1.6; }
 .form-error { color: var(--color-error); font-size: 14px; line-height: 1.5; }
 .text-button { padding: 0 4px; background: transparent; color: #427f8a; text-decoration: underline; font-size: inherit; }
-.book-stepper { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0 0 8px; }
+.book-stepper { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0; }
 .book-stepper li { flex: 1; display: flex; align-items: center; gap: 7px; padding-bottom: 12px; border-bottom: 2px solid #e4dfd3; color: #817e77; font-size: 12px; }
 .step-number { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 25px; height: 25px; border: 1px solid #dcd6c8; border-radius: 50%; }
 .book-stepper .current { color: #427f8a; border-color: #427f8a; font-weight: 600; }
@@ -163,7 +163,7 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 .book-form-section legend { margin-bottom: 10px; font-size: 14px; font-weight: 600; }
 .book-form-section .offer-options { flex-wrap: wrap; }
 .book-form-section .offer-options legend { width: 100%; }
-.book-form-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; }
+.book-form-dialog { width: min(420px, calc(100% - 32px)); }
 .book-form-dialog.editing { width: min(500px, calc(100% - 32px)); }
 .book-form-dialog h2 { font-size: 17px; margin-bottom: 18px; }
 .book-form-dialog label, .book-form-section legend { font-size: 13px; }
@@ -206,7 +206,7 @@ header .brand-identity .brand-wordmark { font-size: 25.5px; }
 
 @media (hover: none) and (pointer: coarse) { .edit-button, .delete-button { width: 44px; height: 44px; padding: 12px; } }
 
-.delete-book-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; }
+.delete-book-dialog { width: min(420px, calc(100% - 32px)); }
 .delete-book-dialog h2 { font-size: 17px; margin-bottom: 16px; }
 .delete-book-dialog p { font-size: 14px; line-height: 1.5; }
 
@@ -372,7 +372,6 @@ dialog:focus { outline: none; }
 .profile-logout svg { width: 14px; height: 14px; }
 .profile-logout:not(:disabled):hover { color: white; background: var(--color-error); }
 
-dialog:not(.login-loader), .book-form-dialog, .book-form-dialog.editing, .delete-book-dialog, .member-dialog { padding: 12px; }
 .select-field > label { margin-bottom: 6px; color: var(--primary-black); }
 
 .membership-chip { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 12px; line-height: 1.5; }
@@ -391,7 +390,6 @@ dialog:not(.login-loader), .book-form-dialog, .book-form-dialog.editing, .delete
 .member-tracker ol li::before { content: ''; position: absolute; width: 6px; height: 6px; left: -16px; top: 6px; border-radius: 50%; background: #d9d6cc; }
 .member-tracker ol li.completed::before { background: #427f8a; }
 .member-tracker time { color: #777; font-size: 12px; }
-dialog:not(.login-loader), .book-form-dialog, .book-form-dialog.editing, .delete-book-dialog, .member-dialog { padding: 16px; }
 .dialog-header h2, .book-form-dialog .dialog-header h2, .delete-book-dialog .dialog-header h2 { font-size: 19px; font-weight: 600; }
 .field-label, .select-field > label { margin-bottom: 4px; }
 
@@ -609,7 +607,6 @@ button { font-size: 17px; }
 .catalog-heading-actions .icon-button { height: var(--compact-control-height); min-height: var(--compact-control-height); padding-block: 0; font: 400 16px/1 var(--font-family-base); }
 .catalog-heading-actions .icon-button { width: var(--compact-control-height); padding-inline: 0; }
 .dialog-actions button, .book-form-dialog .dialog-actions button { font-size: 17px; }
-.book-form-dialog .book-stepper { margin-bottom: 8px; }
 .book-form-actions { justify-content: space-between; align-items: center; }
 .book-form-primary-actions { display: flex; align-items: center; gap: var(--action-gap); }
 .step-description { margin: 0; font: 400 14px/1.5 var(--font-family-base); }
@@ -710,7 +707,6 @@ button .app-icon, .toolbar-button .app-icon, .telegram-field-action .app-icon,
 @media (hover:none) and (pointer:coarse) { .book-card .card-icon-button { width: 44px; min-width: 44px; height: 44px; padding: 0; } }
 .book-card .book-like-heart.card-icon-button:not(:disabled):hover { cursor: pointer; }
 /* Shared dialog and field spacing. */
-dialog.app-dialog { --dialog-padding:var(--profile-dialog-padding,16px); padding:var(--dialog-padding); }
 .field-label, .select-field > label, .book-form-section .option-field legend { margin-bottom:2px; }
 .select-trigger > .app-icon, .dialog-header .dialog-close > .app-icon { width:16px; height:16px; }
 .registration-note, .step-description { width:100%; max-width:none; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
@@ -756,7 +752,7 @@ dialog.app-dialog { --dialog-padding:var(--profile-dialog-padding,16px); padding
 .button-group-inner { display:flex; align-items:stretch; gap:4px; height:100%; }
 .button-group-button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:calc(var(--control-height) - 4px); height:100%; min-height:0; padding:0; border:0; border-radius:calc(var(--control-radius) - 2px); background:transparent; color:var(--primary-black); text-decoration:none; }
 .button-group-button.is-active { color:white; background:var(--color-primary); }
-.button-group-button:not(.is-active):not(:disabled):hover { background:#dce8e7; filter:none; }
+.button-group-button:not(.is-active):not(:disabled):hover { background:#d9d8d1; filter:none; }
 .button-group-button .app-icon { display:block; flex-shrink:0; width:calc(var(--button-icon-size,16px) * 1.5); height:calc(var(--button-icon-size,16px) * 1.5); }
 .select-trigger > .app-icon { width:18px; height:18px; }
 .profile-dialog .telegram-field-action > .app-icon, .profile-dialog .profile-logout > .app-icon { width:22px; height:22px; }
@@ -869,7 +865,7 @@ body, button, input, select, textarea { font-size:var(--font-size-base); }
  .catalog-toolbar .button-group-label { font-size:12px; }
 }
 /* Shared text hierarchy and bottom-of-form guidance. */
-:root { --font-size-base:14px; --font-size-heading:18px; --font-size-hint:12px; }
+:root { --font-size-base:14px; --font-size-heading:20px; --font-size-hint:12px; }
 body, button, input, select, textarea, .member-details, .activity-timeline .timeline-entry,
 .button-group.has-labels .button-group-button, .header-account .profile-button,
 .dialog-actions button, .book-form-dialog .dialog-actions button, .snackbar,
@@ -1020,7 +1016,6 @@ label, .field-label, .select-field > label, .book-form-dialog label,
 :root { --layout-gap:20px; --layout-top:8px; }
 @media(max-width:480px) { :root { --layout-gap:12px; --layout-top:4px; } }
 .card-top { margin-bottom:0; }
-dialog.app-dialog { padding-inline:calc(var(--profile-dialog-padding,16px) + 4px); }
 .loader-timeout { padding-inline:calc(var(--profile-dialog-padding,16px) + 4px); }
 .profile-dialog .management-panel { flex:1 1 auto; min-height:0; }
 .profile-dialog .management-diagnostics-panel { overflow-y:auto; }
@@ -1149,9 +1144,6 @@ dialog.app-dialog.confirmation-dialog { width:min(calc(var(--dialog-width) - 8px
 .loader-turning-page.is-reduced { animation:loader-indicator-glow 2.4s ease-in-out infinite; }
 
 /* Management is sized by the profile; diagnostics spends its remaining room on the feed. */
-:root { --dialog-padding:var(--profile-dialog-padding,16px); --dialog-padding-inline:calc(var(--dialog-padding) + 4px); }
-dialog.app-dialog { padding:var(--dialog-padding) var(--dialog-padding-inline); }
-dialog.app-dialog.confirmation-dialog { padding-inline:calc(var(--dialog-padding-inline) * 1.25); }
 .profile-dialog .management-panel { flex:1 1 0; }
 .profile-dialog #management-diagnostics-panel > .application-info-group { margin-top:0; }
 .profile-dialog .application-activity { flex:0 0 auto; min-height:0; max-height:none; margin-top:var(--component-gap); }
@@ -1169,7 +1161,6 @@ dialog.app-dialog.confirmation-dialog { padding-inline:calc(var(--dialog-padding
 .disclosure-field .member-tracker > summary { margin:0; padding:var(--disclosure-padding); min-height:40px; border-bottom:1px solid transparent; font:600 var(--font-size-base)/1.4 var(--font-family-base); }
 .disclosure-field .member-tracker[data-expanded="true"] > summary { border-bottom:var(--field-border); border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .disclosure-field .member-accordion-content { margin:0; padding:var(--disclosure-padding); }
-.book-form-dialog .book-stepper { margin-bottom:8px; }
 .app-dialog:is(.book-form-dialog,.confirmation-dialog,.member-dialog) .dialog-actions { margin-top:0; padding-top:12px; }
 
 /* Page spacing is 2% of the viewport width on every side. */
@@ -1177,8 +1168,8 @@ dialog.app-dialog.confirmation-dialog { padding-inline:calc(var(--dialog-padding
 body, body:has(.catalog-main), body:has(.auth-screen .auth-brand-region) { --auth-page-padding:2vw; padding:2%; }
 #root:has(.catalog-main), .catalog-main { min-height:calc(100dvh - 2 * var(--layout-gap)); }
 /* Calculate percentages from the actual modal width, including its responsive limit. */
-dialog.app-dialog { --modal-rendered-width:min(var(--dialog-width),calc(var(--dialog-viewport-width,100vw) - 2 * var(--layout-gap))); --dialog-padding-inline:calc(var(--modal-rendered-width) * .04); width:var(--modal-rendered-width); padding-inline:var(--dialog-padding-inline); }
-dialog.app-dialog.confirmation-dialog { --modal-rendered-width:min(calc(var(--dialog-width) - 8px),calc(var(--dialog-viewport-width,100vw) - 2 * var(--layout-gap) - 8px)); --dialog-padding-inline:calc(var(--modal-rendered-width) * .06); padding-inline:var(--dialog-padding-inline); }
+dialog.app-dialog { --modal-rendered-width:min(var(--dialog-width),calc(var(--dialog-viewport-width,100vw) - 2 * var(--layout-gap))); width:var(--modal-rendered-width); }
+dialog.app-dialog.confirmation-dialog { --modal-rendered-width:min(calc(var(--dialog-width) - 8px),calc(var(--dialog-viewport-width,100vw) - 2 * var(--layout-gap) - 8px)); }
 dialog.app-dialog.shelf-viewer-dialog { --modal-rendered-width:min(90vw,calc(var(--dialog-viewport-width,100vw) * .9)); }
 .loader-timeout { padding-inline:4%; }
 
@@ -1195,8 +1186,29 @@ dialog.app-dialog.shelf-viewer-dialog { --modal-rendered-width:min(90vw,calc(var
 .field-error[data-visible="true"] { opacity:1; }
 :root[data-motion="reduced"] .field-error { transition:none; }
 /* One padding token for creation, editing, management and every ordinary dialog. */
-dialog.app-dialog, dialog.app-dialog.book-form-dialog, dialog.app-dialog.profile-dialog { --dialog-padding:var(--profile-dialog-padding,16px); --dialog-padding-inline:var(--dialog-padding); padding:var(--dialog-padding); }
+dialog.app-dialog, dialog.app-dialog.book-form-dialog, dialog.app-dialog.profile-dialog { --dialog-padding:var(--profile-dialog-padding,16px); padding:var(--dialog-padding); }
 dialog.app-dialog.book-form-dialog { width:var(--modal-rendered-width); }
-dialog.app-dialog.confirmation-dialog { --dialog-padding:calc(var(--profile-dialog-padding,16px) * 2); --dialog-padding-inline:var(--dialog-padding); padding:var(--dialog-padding); }
 .application-version-tracker .application-info-field { padding:0; border:0; border-radius:0; background:transparent; }
 .confirmation-dialog .confirmation-submit { margin-left:auto; }
+/* Confirmation: the same 16px top/bottom and radius; twice the form's side padding. */
+:root { --dialog-radius:16px; }
+dialog.app-dialog { border-radius:var(--dialog-radius); }
+dialog.app-dialog.confirmation-dialog { padding:var(--dialog-padding) calc(var(--dialog-padding) * 2); border-radius:var(--dialog-radius); }
+.app-update-result p { margin:0; font:400 14px/1.5 var(--font-family-base); }
+.app-version-track { display:flex; align-items:center; gap:12px; margin-top:12px; color:var(--primary-black); font:500 14px/1.5 "Courier New",Courier,monospace; }
+.app-version-track > span { padding:4px 8px; border:var(--field-border); border-radius:var(--control-radius); background:white; }
+.app-version-track > .app-icon, .app-version-track > span:last-child { color:var(--color-primary); }
+.app-update-result .app-update-build-note { margin-top:8px; color:#777; font-size:12px; }
+
+.card-footer .card-owner-contact { flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:4px; }
+.card-owner-contact .owner-label, .card-owner-contact .write-button, .card-owner-contact > span:last-child { max-width:100%; font-size:12px; line-height:1.2; white-space:nowrap; }
+.card-owner-contact .write-button, .card-owner-contact > span:last-child { overflow:hidden; text-overflow:ellipsis; }
+.book-likes .book-like-count { font-size:16px; }
+
+.dialog-header .dialog-close > .app-icon { width:calc(var(--icon-size) + 2px); height:calc(var(--icon-size) + 2px); }
+.confirmation-dialog .confirmation-book-title { margin:0; font:400 16px/1.4 var(--font-family-base); color:var(--primary-black); overflow-wrap:anywhere; }
+
+dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-padding); }
+
+.book-form-body { display:flex; flex-direction:column; gap:16px; }
+.book-form-body > .book-form-fields { margin:0; }

@@ -2,6 +2,7 @@ import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
 import {readFileSync} from 'node:fs';
+const appVersion=JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8')).version;
 export const pwaOptions=base=>({
   registerType:'prompt',
   injectRegister:false,
@@ -38,7 +39,14 @@ export const pwaOptions=base=>({
 export default defineConfig(({command})=>({
   plugins: [react(), VitePWA(pwaOptions(command==='build'?'/pereplet-bookshelf/':'/')), {
     name: 'include-font-license',
+    configureServer(server) {
+      server.middlewares.use((request,response,next)=>{
+        if(request.url?.split('?')[0]!=='/version.json'){next();return;}
+        response.setHeader('Content-Type','application/json');response.setHeader('Cache-Control','no-store');response.end(JSON.stringify({version:appVersion}));
+      });
+    },
     generateBundle() {
+      this.emitFile({type:'asset',fileName:'version.json',source:JSON.stringify({version:appVersion})});
       this.emitFile({type:'asset',fileName:'404.html',source:`<!doctype html><html lang="ru"><meta charset="UTF-8"><title>pereplet bookshelf</title><script>const base='/pereplet-bookshelf/';const path=location.pathname.slice(base.length-1)+location.search+location.hash;location.replace(base+'?__route='+encodeURIComponent(path));</script></html>`});
       this.emitFile({type: 'asset', fileName: 'assets/OFL-Kirang-Haerang.txt', source: readFileSync(new URL('./assets/fonts/OFL-Kirang-Haerang.txt', import.meta.url), 'utf8')});
     },

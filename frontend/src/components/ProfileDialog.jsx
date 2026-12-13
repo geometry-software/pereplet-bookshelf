@@ -41,16 +41,16 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
   if(tab!=='diagnostics'||!diagnosticsPanel.current)return;
   const panel=diagnosticsPanel.current,activity=panel.querySelector('.application-activity');
   const content=activity?.querySelector('.member-accordion-content'),details=activity?.querySelector('details'),footer=panel.querySelector('.dialog-actions');
-  if(!content||!details||!footer)return;
+  if(!content||!details)return;
   const measure=()=>{
    if(!details.open||details.dataset.expanded==='false')return;
    const panelRect=panel.getBoundingClientRect();if(!panelRect.height)return;
    const style=getComputedStyle(details),bottomInset=(parseFloat(style.paddingBottom)||0)+(parseFloat(style.borderBottomWidth)||0);
-   const available=Math.max(0,Math.floor(panelRect.bottom-footer.getBoundingClientRect().height-content.getBoundingClientRect().top-bottomInset));
+   const available=Math.max(0,Math.floor(panelRect.bottom-(footer?.getBoundingClientRect().height||0)-content.getBoundingClientRect().top-bottomInset));
    activity.style.setProperty('--activity-scroll-height',available+'px');
   };
   measure();const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
-  observer?.observe(panel);observer?.observe(details);observer?.observe(footer);
+  observer?.observe(panel);observer?.observe(details);if(footer)observer?.observe(footer);
   const version=panel.querySelector('.application-info-group');if(version)observer?.observe(version);
   const mutations=new MutationObserver(measure);mutations.observe(details,{attributes:true,attributeFilter:['open','data-expanded']});
   window.addEventListener('resize',measure);
@@ -85,13 +85,12 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
    <DistrictSelect id="profile-district" items={districts.items} value={district} invalid={Boolean(invalidFields.district)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district||''} customError={invalidFields.customDistrict||''} onChange={value=>{setDistrict(value);clearInvalid('district',Boolean(value));}} customTitle={custom} onCustomChange={value=>{setCustom(value);clearInvalid('customDistrict',Boolean(value.trim()));}} disabled={blocked}/>
    </div>
    {error&&<p className="form-error" role="alert">{error}</p>}
-   <div className="dialog-actions profile-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button><div className="profile-save-actions">{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}<button disabled={blocked}>сохранить</button></div></div>
+   <div className="dialog-actions profile-actions">{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}<div className="profile-save-actions"><button disabled={blocked}>сохранить</button></div></div>
   </form></section>
   <section ref={diagnosticsPanel} hidden={tab!=='diagnostics'} role="tabpanel" id="management-diagnostics-panel" aria-labelledby="management-diagnostics-tab" className="management-panel">
    {error&&<p className="form-error" role="alert">{error}</p>}
    <ApplicationInfoField disabled={blocked} open={diagnosticSection==='version'} onOpenChange={open=>setDiagnosticSection(open?'version':'activity')}/>
    {tab==='diagnostics'&&<ApplicationActivity open={diagnosticSection==='activity'} onOpenChange={open=>setDiagnosticSection(open?'activity':'version')}/>}
-   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button></div>
   </section>
   {isAdmin&&<section hidden={tab!=='bulk'} role="tabpanel" id="management-bulk-panel" aria-labelledby="management-bulk-tab" className="management-panel">
    {tab==='bulk'&&<BulkActions onBooksChange={onBooksChange}/>}

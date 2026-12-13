@@ -62,6 +62,7 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
   finally{saving.current=false;setBusy(false);}
  }
  return <Dialog titleId="dialog-title" title={editing?'Редактировать книгу':'Добавить книгу на полку'} onClose={onClose} busy={busy} className={editing?'book-form-dialog editing':'book-form-dialog'}>
+  <div className="book-form-body">
   {!editing&&<ol className="book-stepper" aria-label="Шаги добавления книги">{steps.map((title,index)=><li key={title} className={index<step?'completed':index===step?'current':''} aria-current={index===step?'step':undefined}><span className="step-number" aria-hidden="true">{index<step?<Icon name="check"/>:index+1}</span><span>{title}</span>{index<step&&<span className="sr-only"> — завершён</span>}</li>)}</ol>}
   <form className="book-form-fields" onSubmit={submit} noValidate>
    {(editing||step===0)&&<section className="book-form-section" aria-label="Книга">
@@ -79,5 +80,6 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
    {error&&<p className="form-error" role="alert">{error}</p>}
    <div className="dialog-actions book-form-actions"><button className="secondary" type="button" disabled={busy} onClick={onClose}>закрыть</button><div className="book-form-primary-actions">{!editing&&step>0&&<button className="secondary" type="button" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>назад</button>}<button disabled={busy||districts.loading||Boolean(districts.error)}>{busy?'сохраняем…':editing||step===2?'сохранить':'далее'}</button></div></div>
   </form>
+  </div>
  </Dialog>;
 }

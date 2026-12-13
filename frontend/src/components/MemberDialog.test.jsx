@@ -40,7 +40,7 @@ it('requires confirmation, preserves membership and reports a successful block',
  let confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
  expect(within(confirmation).getByText('Вы уверены, что хотите архивировать пользователя?')).toBeTruthy();
  expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_archive_member',expect.anything());
- fireEvent.click(within(confirmation).getByRole('button',{name:'закрыть'}));
+ fireEvent.click(within(confirmation).getByRole('button',{name:'Закрыть окно'}));
  expect(screen.queryByRole('dialog',{name:'Архивировать пользователя?'})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
  confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});

@@ -8,8 +8,9 @@ const book={id:'1',title:'Книга',owner_name:'Анна',telegram_url:'https:
 it('confirms removal without deleting and offers returning an off-shelf book',async()=>{
  const save=vi.fn().mockResolvedValue(),close=vi.fn();
  const {rerender}=render(<ShelfBookDialog book={book} onSave={save} onClose={close}/>);
- expect(screen.getByRole('dialog',{name:'Вы хотите убрать книгу с полки?'})).toBeTruthy();
+ expect(screen.getByRole('dialog',{name:'Убрать книгу с полки'})).toBeTruthy();
  expect(screen.getByText('Книга').tagName).toBe('P');
+ expect(screen.queryByRole('button',{name:'закрыть'})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'убрать'}));
  await waitFor(()=>expect(close).toHaveBeenCalledOnce());expect(save).toHaveBeenCalledWith(book,false);
  rerender(<ShelfBookDialog book={{...book,available:false}} onSave={save} onClose={close}/>);

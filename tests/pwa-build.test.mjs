@@ -32,3 +32,9 @@ test('service worker precaches real static assets, excludes the Pages redirect a
  assert.ok(!sw.includes('telegram.org'));
  assert.ok(sw.includes(`${base}index.html`));
 });
+
+test('publishes version metadata outside the service worker precache',async()=>{
+ const metadata=JSON.parse(await readFile('dist/version.json','utf8'));const pkg=JSON.parse(await readFile('package.json','utf8'));
+ assert.equal(metadata.version,pkg.version);
+ const sw=await readFile('dist/sw.js','utf8');assert.ok(!sw.includes('url:"version.json"'));
+});

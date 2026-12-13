@@ -10,7 +10,7 @@ export default function ShelfBookDialog({book,onSave,onClose}){
   catch{setError('Не удалось изменить состояние книги. Попробуйте ещё раз.');}
   finally{lock.current=false;setBusy(false);}
  }
- return <ConfirmationDialog titleId="shelf-title" title={returning?'Вы хотите вернуть книгу на полку?':'Вы хотите убрать книгу с полки?'} onClose={onClose} busy={busy} className="delete-book-dialog" onConfirm={confirm} confirmLabel={busy?'сохраняем…':returning?'вернуть':'убрать'}>
+ return <ConfirmationDialog titleId="shelf-title" title={returning?'Вернуть книгу на полку':'Убрать книгу с полки'} onClose={onClose} busy={busy} className="shelf-book-dialog standard-padding" onConfirm={confirm} confirmLabel={busy?'сохраняем…':returning?'вернуть':'убрать'}>
   <p className="confirmation-book-title">{book.title}</p>
   {error&&<p className="form-error" role="alert">{error}</p>}
 
