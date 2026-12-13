@@ -14,12 +14,7 @@ import BulkActions from './BulkActions';
 
 export default function ProfileDialog({profile,districts={items:[]},onClose,onSave,onSignOut,signingOut=false,isAdmin=false,onBooksChange}) {
  const [tab,setTab]=useState('profile');
- const profilePanel=useRef(null),[dialogHeight,setDialogHeight]=useState(0);
- useLayoutEffect(()=>{
-  if(tab!=='profile'||!profilePanel.current)return;
-  const measure=()=>{const dialog=profilePanel.current.closest('dialog');if(dialog){const style=getComputedStyle(dialog),height=dialog.scrollHeight+(parseFloat(style.borderTopWidth)||0)+(parseFloat(style.borderBottomWidth)||0);if(height)setDialogHeight(current=>Math.max(current,height));}};
-  measure();const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;observer?.observe(profilePanel.current);return()=>observer?.disconnect();
- },[tab]);
+ const profilePanel=useRef(null),diagnosticsPanel=useRef(null),[dialogHeight,setDialogHeight]=useState(0);
  const [name,setName]=useState(profile.display_name||'');
  const [district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||'');
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -27,6 +22,40 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
  const clearInvalid=(field,valid)=>{setError('');if(valid)setInvalidFields(current=>({...current,[field]:false}));};
  const lock=useRef(false);
  const blocked=busy||signingOut;
+ // Measure the natural profile, without feeding the previous fixed height back into it.
+ useLayoutEffect(()=>{
+  if(tab!=='profile'||!profilePanel.current)return;
+  const panel=profilePanel.current,dialog=panel.closest('dialog');
+  const measure=()=>{
+   const previous=dialog.style.height,previousFlex=panel.style.flex;
+   panel.style.flex='0 0 auto';dialog.style.height='auto';
+   const style=getComputedStyle(dialog),height=Math.ceil(dialog.scrollHeight+(parseFloat(style.borderTopWidth)||0)+(parseFloat(style.borderBottomWidth)||0));
+   dialog.style.height=previous;panel.style.flex=previousFlex;if(height)setDialogHeight(height);
+  };
+  measure();const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  observer?.observe(panel);for(const child of panel.children)observer?.observe(child);
+  window.addEventListener('resize',measure);
+  return()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
+ },[tab,district,error]);
+ useLayoutEffect(()=>{
+  if(tab!=='diagnostics'||!diagnosticsPanel.current)return;
+  const panel=diagnosticsPanel.current,activity=panel.querySelector('.application-activity');
+  const content=activity?.querySelector('.member-accordion-content'),details=activity?.querySelector('details'),footer=panel.querySelector('.dialog-actions');
+  if(!content||!details||!footer)return;
+  const measure=()=>{
+   if(!details.open||details.dataset.expanded==='false')return;
+   const panelRect=panel.getBoundingClientRect();if(!panelRect.height)return;
+   const style=getComputedStyle(details),bottomInset=(parseFloat(style.paddingBottom)||0)+(parseFloat(style.borderBottomWidth)||0);
+   const available=Math.max(0,Math.floor(panelRect.bottom-footer.getBoundingClientRect().height-content.getBoundingClientRect().top-bottomInset));
+   activity.style.setProperty('--activity-scroll-height',available+'px');
+  };
+  measure();const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  observer?.observe(panel);observer?.observe(details);observer?.observe(footer);
+  const version=panel.querySelector('.application-info-group');if(version)observer?.observe(version);
+  const mutations=new MutationObserver(measure);mutations.observe(details,{attributes:true,attributeFilter:['open','data-expanded']});
+  window.addEventListener('resize',measure);
+  return()=>{observer?.disconnect();mutations.disconnect();window.removeEventListener('resize',measure);};
+ },[tab,dialogHeight]);
  async function logout(){if(await onSignOut?.()===false)setError('Не удалось выйти. Попробуйте ещё раз.');}
  async function submit(event){
   event.preventDefault();if(lock.current)return;
@@ -47,7 +76,7 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
  return <><Dialog style={dialogHeight?{height:`${dialogHeight}px`}:undefined} className="profile-dialog" titleId="profile-title" title="Управление" busy={blocked} onClose={onClose}>
 
 
-  <ButtonGroup label="Управление" id="management" variant="tabs" showLabels value={tab} onChange={setTab} items={[{id:'profile',label:'профиль',icon:'user',disabled:blocked},{id:'application',label:'приложение',icon:'application',disabled:blocked},...(isAdmin?[{id:'bulk',label:'массовые действия',icon:'settings',disabled:blocked}]:[])]}/>
+  <ButtonGroup label="Управление" id="management" variant="tabs" showLabels value={tab} onChange={setTab} items={[{id:'profile',label:'профиль',icon:'user',disabled:blocked},{id:'diagnostics',label:'диагностика',icon:'application',disabled:blocked},...(isAdmin?[{id:'bulk',label:'действия',icon:'check',disabled:blocked}]:[])]}/>
   <section ref={profilePanel} role="tabpanel" id="management-profile-panel" aria-labelledby="management-profile-tab" hidden={tab!=='profile'} className="management-panel">
    <TelegramProfileField profile={profile}/>
   <form onSubmit={submit} noValidate>
@@ -58,10 +87,10 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
    {error&&<p className="form-error" role="alert">{error}</p>}
    <div className="dialog-actions profile-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button><div className="profile-save-actions">{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}<button disabled={blocked}>сохранить</button></div></div>
   </form></section>
-  <section hidden={tab!=='application'} role="tabpanel" id="management-application-panel" aria-labelledby="management-application-tab" className="management-panel">
-   {tab==='application'&&<ApplicationActivity/>}
+  <section ref={diagnosticsPanel} hidden={tab!=='diagnostics'} role="tabpanel" id="management-diagnostics-panel" aria-labelledby="management-diagnostics-tab" className="management-panel">
    {error&&<p className="form-error" role="alert">{error}</p>}
    <ApplicationInfoField disabled={blocked}/>
+   {tab==='diagnostics'&&<ApplicationActivity/>}
    <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button></div>
   </section>
   {isAdmin&&<section hidden={tab!=='bulk'} role="tabpanel" id="management-bulk-panel" aria-labelledby="management-bulk-tab" className="management-panel">

@@ -20,6 +20,6 @@ export default function PwaUpdateNotice(){
  return <Dialog confirmation titleId="app-update-title" title="Обновить приложение" onClose={close} busy={updating} className="app-update-dialog">
   {notFound?<p className="app-update-warning" role="status">Новая версия не найдена.</p>:<p className="app-update-description">{needsUpdate?'Доступна новая версия приложения.':'Проверим наличие новой версии и обновим приложение.'}</p>}
   {error&&<p className="form-error" role="alert">{error}</p>}
-  <div className="dialog-actions">{notFound?<button type="button" className="secondary" onClick={close}>закрыть</button>:<button type="button" disabled={updating} onClick={update}>{updating?'обновляем…':'обновить'}</button>}</div>
+  <div className="dialog-actions">{notFound?<button type="button" className="secondary" onClick={close}>закрыть</button>:<button type="button" className="app-update-confirm" disabled={updating} onClick={update}>{updating?'обновляем…':'обновить'}</button>}</div>
  </Dialog>;
 }

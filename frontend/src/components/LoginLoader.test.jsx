@@ -1,8 +1,10 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import LoginLoader from './LoginLoader';
+const motion=vi.hoisted(()=>({reduced:false}));
+vi.mock('../hooks/useMotionPreference',()=>({default:()=>motion}));
 beforeEach(()=>{
- vi.useFakeTimers();
+ motion.reduced=false;vi.useFakeTimers();
  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
 });
@@ -28,34 +30,20 @@ it('blocks backdrop clicks and offers a header close icon only after ten seconds
  expect(screen.getByRole('dialog')).toBeTruthy();
  expect(screen.queryByRole('button',{name:'закрыть'})).toBeNull();
 });
-it('starts a hinged page rotation only when the loader opens and keeps a quiet indicator for reduced motion',async()=>{
- const {readFileSync}=await import('node:fs');
- const style=document.createElement('style');style.textContent=readFileSync('frontend/auth.css','utf8');document.head.append(style);
- try{
-  render(<LoginLoader active/>);
-  const pages=document.querySelectorAll('.loader-book-page');expect(pages).toHaveLength(3);
-  expect(getComputedStyle(pages[0]).animation).toContain('loader-page-turn');
-  expect(getComputedStyle(pages[0]).transform).toContain('rotateY');
-  document.documentElement.dataset.motion='reduced';
-  expect(getComputedStyle(pages[0]).animation).toBe('none');
-  expect(getComputedStyle(pages[0].querySelector('.loader-book-face')).animation).toContain('loader-page-glow');
-  document.documentElement.dataset.motion='full';
-  expect(getComputedStyle(pages[0]).animation).toContain('loader-page-turn');
- }finally{style.remove();}
+it('uses an upward page arc with a fixed binding over the original covers',()=>{
+ const {container}=render(<LoginLoader active/>);
+ expect(container.querySelector('.loader-book-left')).toBeTruthy();expect(container.querySelector('.loader-book-right')).toBeTruthy();
+ expect(container.querySelector('.loader-book-page')).toBeNull();
+ const turn=container.querySelector('animate[attributeName="d"]');
+ expect(turn.getAttribute('dur')).toBe('2.4s');expect(turn.getAttribute('repeatCount')).toBe('indefinite');
+ const frames=turn.getAttribute('values').split(';');
+ for(const frame of frames){expect(frame.startsWith('M36 6 ')).toBe(true);expect(frame.endsWith('L36 42 Z')).toBe(true);}
+ expect(frames[0]).toContain('L66 1');expect(frames.at(-1)).toContain('L6 1');
+ expect(frames.slice(2,5).every(frame=>Number(frame.match(/L[\d.]+ (-?[\d.]+)/)[1])<0)).toBe(true);
 });
-it('uses a fixed vertical hinge and two rigid paper faces without flattening the 3D container',async()=>{
- const {readFileSync}=await import('node:fs');
- const style=document.createElement('style');style.textContent=readFileSync('frontend/auth.css','utf8');document.head.append(style);
- try{
-  render(<LoginLoader active/>);
-  const page=document.querySelector('.loader-book-page');
-  expect(page.querySelectorAll('.loader-book-face')).toHaveLength(2);
-  expect(getComputedStyle(page.querySelector('.is-back')).backfaceVisibility).toBe('hidden');
-  expect(getComputedStyle(page.querySelector('.loader-book-leaf')).transform).toBe('none');
-  expect(getComputedStyle(page).left).toBe('50%');
-  expect(getComputedStyle(page).transformOrigin).toMatch(/^0(?:px)? 50%$/);
-  const frames=[...style.sheet.cssRules].find(rule=>rule.name==='loader-page-turn');
-  for(const frame of frames.cssRules){expect(frame.style.transform).toMatch(/^rotateY\(-?\d+deg\)$/);expect(frame.style.opacity||'').toBe('');}
-  expect([...frames.cssRules].at(-1).style.transform).toBe('rotateY(-180deg)');
- }finally{style.remove();}
+it('keeps a visible quiet page when the device requests reduced motion',()=>{
+ const {container,rerender}=render(<LoginLoader active/>);expect(container.querySelector('animate')).toBeTruthy();
+ motion.reduced=true;rerender(<LoginLoader active/>);
+ expect(container.querySelector('animate')).toBeNull();expect(container.querySelector('.loader-turning-page.is-reduced .loader-paper')).toBeTruthy();
+ motion.reduced=false;rerender(<LoginLoader active/>);expect(container.querySelector('animate')).toBeTruthy();
 });

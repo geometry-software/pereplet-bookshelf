@@ -12,13 +12,13 @@ export default function AnimatedDetails({summary,children,className='',defaultOp
   if(reduced&&animation.current){animation.current.onfinish=null;animation.current.cancel();animation.current=null;el.open=isExpanded;el.style.height='';el.style.overflow='';}
   if(expanded.current===isExpanded)return;
   expanded.current=isExpanded;
-  const startHeight=el.getBoundingClientRect().height,startPadding=getComputedStyle(el).padding;
+  const startHeight=el.getBoundingClientRect().height;
   if(animation.current){animation.current.onfinish=null;animation.current.cancel();}
   if(!el.animate||reduced){animation.current=null;el.open=isExpanded;el.style.height='';el.style.overflow='';return;}
   el.style.height='auto';el.open=isExpanded;
-  const endHeight=el.getBoundingClientRect().height,endPadding=getComputedStyle(el).padding;
+  const endHeight=el.getBoundingClientRect().height;
   el.open=true;el.style.height=startHeight+'px';el.style.overflow='hidden';
-  const motion=el.animate([{height:startHeight+'px',padding:startPadding},{height:endHeight+'px',padding:endPadding}],{duration:220,easing:'ease-in-out'});
+  const motion=el.animate([{height:startHeight+'px'},{height:endHeight+'px'}],{duration:220,easing:'ease-in-out'});
   animation.current=motion;
   motion.onfinish=()=>{el.open=isExpanded;el.style.height='';el.style.overflow='';animation.current=null;};
  },[isExpanded,reduced]);
