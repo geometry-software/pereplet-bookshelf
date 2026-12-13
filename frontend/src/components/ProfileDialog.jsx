@@ -13,7 +13,7 @@ import ApplicationInfoField from './ApplicationInfoField';
 import BulkActions from './BulkActions';
 
 export default function ProfileDialog({profile,districts={items:[]},onClose,onSave,onSignOut,signingOut=false,isAdmin=false,onBooksChange}) {
- const [tab,setTab]=useState('profile');
+ const [tab,setTab]=useState('profile'),[diagnosticSection,setDiagnosticSection]=useState('version');
  const profilePanel=useRef(null),diagnosticsPanel=useRef(null),[dialogHeight,setDialogHeight]=useState(0);
  const [name,setName]=useState(profile.display_name||'');
  const [district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||'');
@@ -81,7 +81,7 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
    <TelegramProfileField profile={profile}/>
   <form onSubmit={submit} noValidate>
    <div className="form-stack">
-   <InputField label="Имя участника" id="profile-name" invalid={Boolean(invalidFields.name)} error={invalidFields.name||''} required value={name} onChange={event=>{setName(event.target.value);clearInvalid('name',Boolean(event.target.value.trim()));}} maxLength={120} autoComplete="given-name" disabled={blocked}/>
+   <InputField label="Имя участника Pereplet bookshelf" id="profile-name" invalid={Boolean(invalidFields.name)} error={invalidFields.name||''} required value={name} onChange={event=>{setName(event.target.value);clearInvalid('name',Boolean(event.target.value.trim()));}} maxLength={120} autoComplete="given-name" disabled={blocked}/>
    <DistrictSelect id="profile-district" items={districts.items} value={district} invalid={Boolean(invalidFields.district)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district||''} customError={invalidFields.customDistrict||''} onChange={value=>{setDistrict(value);clearInvalid('district',Boolean(value));}} customTitle={custom} onCustomChange={value=>{setCustom(value);clearInvalid('customDistrict',Boolean(value.trim()));}} disabled={blocked}/>
    </div>
    {error&&<p className="form-error" role="alert">{error}</p>}
@@ -89,8 +89,8 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
   </form></section>
   <section ref={diagnosticsPanel} hidden={tab!=='diagnostics'} role="tabpanel" id="management-diagnostics-panel" aria-labelledby="management-diagnostics-tab" className="management-panel">
    {error&&<p className="form-error" role="alert">{error}</p>}
-   <ApplicationInfoField disabled={blocked}/>
-   {tab==='diagnostics'&&<ApplicationActivity/>}
+   <ApplicationInfoField disabled={blocked} open={diagnosticSection==='version'} onOpenChange={open=>setDiagnosticSection(open?'version':'activity')}/>
+   {tab==='diagnostics'&&<ApplicationActivity open={diagnosticSection==='activity'} onOpenChange={open=>setDiagnosticSection(open?'activity':'version')}/>}
    <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button></div>
   </section>
   {isAdmin&&<section hidden={tab!=='bulk'} role="tabpanel" id="management-bulk-panel" aria-labelledby="management-bulk-tab" className="management-panel">

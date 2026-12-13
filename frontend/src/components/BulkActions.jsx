@@ -1,5 +1,5 @@
 import {useRef,useState} from 'react';
-import Dialog from './Dialog';
+import ConfirmationDialog from './ConfirmationDialog';
 import LoginLoader from './LoginLoader';
 import Snackbar from './Snackbar';
 import {supabase} from '../lib/supabase';
@@ -21,6 +21,6 @@ export default function BulkActions({onBooksChange}){
   lock.current=false;setBusy(false);
  }
  return <><div className="bulk-action-group"><div className="field-label">Районы передачи книг</div><div className="bulk-action-field"><p>Заменить «Принесу на НГ» на район владельца. Все книги сохранятся, остальные районы останутся прежними.</p><button type="button" disabled={busy} onClick={()=>{setError('');setConfirm(true);}}>изменить районы</button></div></div>
- {confirm&&<Dialog confirmation titleId="bulk-district-title" title="Изменить районы передачи?" onClose={()=>setConfirm(false)} busy={busy}><p>У всех книг с районом «Принесу на НГ» будет установлен район из профиля владельца. Если выбран «Другой район», подставится личное название района. Книги не будут удалены.</p>{error&&<p role="alert" className="form-error">{error}</p>}<div className="dialog-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>setConfirm(false)}>закрыть</button><button type="button" disabled={busy} onClick={resetDistricts}>изменить</button></div></Dialog>}
+ {confirm&&<ConfirmationDialog titleId="bulk-district-title" title="Изменить районы передачи?" onClose={()=>setConfirm(false)} busy={busy} onConfirm={resetDistricts} confirmLabel="изменить"><p>У всех книг с районом «Принесу на НГ» будет установлен район из профиля владельца. Если выбран «Другой район», подставится личное название района. Книги не будут удалены.</p>{error&&<p role="alert" className="form-error">{error}</p>}</ConfirmationDialog>}
  <LoginLoader active={busy} label="Обновляем районы…"/>{notice&&<Snackbar key={notice} onClose={()=>setNotice('')}>{notice}</Snackbar>}</>;
 }

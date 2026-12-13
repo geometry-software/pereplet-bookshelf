@@ -11,23 +11,26 @@ it('shows fixed Telegram identity in a read-only field with a photo and saves on
  const {container}=render(<ProfileDialog profile={profile} districts={{items:[{id:'centro',title:'Centro'}]}} onSave={onSave} onClose={onClose}/>);
  expect(screen.getByRole('group',{name:'Профиль Telegram'})).toBeTruthy();expect(screen.getByText('Anna Reader')).toBeTruthy();expect(screen.getByText('@anna_reader')).toBeTruthy();
  expect(container.querySelector('.telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('92px');expect(screen.queryByLabelText('Мой Telegram')).toBeNull();
- fireEvent.change(screen.getByLabelText('Имя участника'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('button',{name:'сохранить'}));
+ fireEvent.change(screen.getByLabelText('Имя участника Pereplet bookshelf'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('button',{name:'сохранить'}));
  await waitFor(()=>expect(onClose).toHaveBeenCalledOnce());expect(onSave).toHaveBeenCalled();
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_update_member_profile',{p_name:'Мария',p_district_id:'centro',p_custom_district:null});
 });
 it('validates editable name and district without a request',()=>{
  render(<ProfileDialog profile={{display_name:''}} onSave={vi.fn()} onClose={vi.fn()}/>);
- fireEvent.click(screen.getByRole('button',{name:'сохранить'}));expect(screen.getByLabelText('Имя участника').getAttribute('aria-invalid')).toBe('true');expect(screen.getByRole('combobox',{name:'Район'}).getAttribute('aria-invalid')).toBe('true');expect(supabase.rpc).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'сохранить'}));expect(screen.getByLabelText('Имя участника Pereplet bookshelf').getAttribute('aria-invalid')).toBe('true');expect(screen.getByRole('combobox',{name:'Район'}).getAttribute('aria-invalid')).toBe('true');expect(supabase.rpc).not.toHaveBeenCalled();
 });
 it('preserves edits, opens activity immediately and keeps logout only in the profile',async()=>{
  supabase.rpc.mockResolvedValue({data:{events:[],has_more:false}});const logout=vi.fn().mockResolvedValue(true);
  render(<ProfileDialog profile={{display_name:'Анна',district_id:'centro'}} onSave={vi.fn()} onClose={vi.fn()} onSignOut={logout}/>);
  expect(screen.getByRole('button',{name:'выйти'})).toBeTruthy();
- fireEvent.change(screen.getByLabelText('Имя участника'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('tab',{name:'диагностика'}));await screen.findByText('Пока нет добавленных элементов');
+ fireEvent.change(screen.getByLabelText('Имя участника Pereplet bookshelf'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('tab',{name:'диагностика'}));await screen.findByText('Пока нет добавленных элементов');
  expect(screen.queryByRole('button',{name:'выйти'})).toBeNull();
- expect(screen.getByText('скрыть')).toBeTruthy();expect(screen.queryByRole('combobox',{name:'Анимации'})).toBeNull();
+ expect(screen.getByRole('group',{name:'Версия'}).querySelector('details').dataset.expanded).toBe('true');
+ const activity=screen.getByRole('group',{name:/Активность пользователей/});expect(activity.querySelector('details').dataset.expanded).toBe('false');
+ fireEvent.click(activity.querySelector('summary'));expect(activity.querySelector('details').dataset.expanded).toBe('true');expect(screen.getByRole('group',{name:'Версия'}).querySelector('details').dataset.expanded).toBe('false');
+ fireEvent.click(screen.getByRole('group',{name:'Версия'}).querySelector('summary'));expect(activity.querySelector('details').dataset.expanded).toBe('false');expect(screen.queryByRole('combobox',{name:'Анимации'})).toBeNull();
  const manual=vi.fn();window.addEventListener('pereplet:request-app-update',manual,{once:true});fireEvent.click(screen.getByRole('button',{name:'обновить'}));expect(manual).toHaveBeenCalledOnce();expect(screen.queryByText('все участники')).toBeNull();
- fireEvent.click(screen.getByRole('tab',{name:'профиль'}));expect(screen.getByLabelText('Имя участника').value).toBe('Мария');
+ fireEvent.click(screen.getByRole('tab',{name:'профиль'}));expect(screen.getByLabelText('Имя участника Pereplet bookshelf').value).toBe('Мария');
  fireEvent.click(screen.getByRole('button',{name:'выйти'}));expect(logout).toHaveBeenCalledOnce();
 });
 

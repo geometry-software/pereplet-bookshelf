@@ -1189,3 +1189,14 @@ dialog.app-dialog.shelf-viewer-dialog { --modal-rendered-width:min(90vw,calc(var
 :root[data-motion="reduced"] .button-group-button, :root[data-motion="reduced"] .catalog-heading-actions #open-add { transition:none; }
 /* A centered 1000px catalog, with at most two book columns. */
 @media(min-width:641px) { .book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Field errors keep their reserved slot while their text fades in and out. */
+.field-error { font:400 12px/16px var(--font-family-base); opacity:0; transition:opacity .2s ease; }
+.field-error[data-visible="true"] { opacity:1; }
+:root[data-motion="reduced"] .field-error { transition:none; }
+/* One padding token for creation, editing, management and every ordinary dialog. */
+dialog.app-dialog, dialog.app-dialog.book-form-dialog, dialog.app-dialog.profile-dialog { --dialog-padding:var(--profile-dialog-padding,16px); --dialog-padding-inline:var(--dialog-padding); padding:var(--dialog-padding); }
+dialog.app-dialog.book-form-dialog { width:var(--modal-rendered-width); }
+dialog.app-dialog.confirmation-dialog { --dialog-padding:calc(var(--profile-dialog-padding,16px) * 2); --dialog-padding-inline:var(--dialog-padding); padding:var(--dialog-padding); }
+.application-version-tracker .application-info-field { padding:0; border:0; border-radius:0; background:transparent; }
+.confirmation-dialog .confirmation-submit { margin-left:auto; }

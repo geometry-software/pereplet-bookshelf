@@ -2,6 +2,8 @@ import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {cleanup,render,screen} from '@testing-library/react';
 import App from './App';
 import useAccount from './hooks/useAccount';
+import {loadTelegramAvatar} from './lib/telegramAvatarCache';
+vi.mock('./lib/telegramAvatarCache',()=>({loadTelegramAvatar:vi.fn(),setAvatarOwner:vi.fn()}));
 vi.mock('./hooks/useAccount',()=>({default:vi.fn()}));
 vi.mock('./hooks/useDistricts',()=>({default:()=>({items:[],loading:false})}));
 vi.mock('./components/LoginScreen',()=>({default:()=> <div>Страница входа</div>}));
@@ -34,4 +36,10 @@ it('shows login only after confirming there is no active session',()=>{
  useAccount.mockReturnValue({loading:false,ready:false,authenticated:false});
  rerender(<App/>);
  expect(screen.getByText('Страница входа')).toBeTruthy();
+});
+
+it('warms the avatar at initialization and does not reload it for ordinary profile edits',()=>{
+ const account={loading:false,ready:true,authenticated:true,user:{id:'reader'},profile:{user_id:'reader',avatar_path:'reader/photo.jpg'}};useAccount.mockReturnValue(account);
+ const {rerender}=render(<App/>);expect(loadTelegramAvatar).toHaveBeenCalledOnce();
+ useAccount.mockReturnValue({...account,profile:{...account.profile,display_name:'New name'}});rerender(<App/>);expect(loadTelegramAvatar).toHaveBeenCalledOnce();
 });

@@ -1,6 +1,7 @@
 import EmptyState from './EmptyState';
 import {useEffect,useRef,useState} from 'react';
 import Dialog from './Dialog';
+import ConfirmationDialog from './ConfirmationDialog';
 import Icon from './Icons';
 import {supabase} from '../lib/supabase';
 import DisclosureField from './DisclosureField';
@@ -60,10 +61,9 @@ export default function MemberDialog({member:initialMember,onClose,onStatusChang
   {notice&&<Snackbar key={notice} error={noticeType==='error'} onClose={()=>setNotice('')}>{notice}</Snackbar>}
   {!confirm&&actionError&&<Snackbar key={actionError} error>{actionError}</Snackbar>}
  </Dialog>
- {confirm&&<Dialog confirmation titleId="member-confirm-title" title={confirm==='approve'?'Подтвердить участника?':'Архивировать пользователя?'} onClose={()=>setConfirm(null)} busy={busy} className="block-member-dialog">
+ {confirm&&<ConfirmationDialog titleId="member-confirm-title" title={confirm==='approve'?'Подтвердить участника?':'Архивировать пользователя?'} onClose={()=>setConfirm(null)} busy={busy} className="block-member-dialog" onConfirm={()=>confirm==='approve'?approve():changeBlock()} destructive={confirm!=='approve'} confirmLabel={confirm==='approve'?'подтвердить':'архивировать'}>
   <p>{confirm==='approve'?'Вы уверены, что хотите добавить пользователя в клуб? Все его книги, ожидающие публикации, появятся на общей полке.':pending?'Вы уверены, что хотите архивировать пользователя? Его заявка будет отклонена, а книги, ожидающие публикации, не появятся на общей полке.':'Вы уверены, что хотите архивировать пользователя?'}</p><p className="confirmation-book-title">{member.display_name||'—'}</p>
   {actionError&&<p role="alert" className="form-error">{actionError}</p>}
-  <div className="dialog-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>setConfirm(null)}>закрыть</button><button type="button" className={confirm==='approve'?'':'profile-logout'} disabled={busy} onClick={()=>confirm==='approve'?approve():changeBlock()}>{confirm==='approve'?'подтвердить':'архивировать'}</button></div>
- </Dialog>}
+ </ConfirmationDialog>}
  <LoginLoader active={busy} label="Обновляем статус…"/></>;
 }

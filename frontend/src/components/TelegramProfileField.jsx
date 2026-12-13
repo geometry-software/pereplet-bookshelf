@@ -6,7 +6,7 @@ export default function TelegramProfileField({profile}){
   <div id="telegram-profile-label" className="field-label">Профиль Telegram</div>
   <div className="telegram-profile-field">
    <TelegramAvatar profile={profile} size={92}/>
-   <dl className="telegram-profile-values"><div><dt>Имя в Telegram</dt><dd>{name}</dd></div><div><dt>Аккаунт</dt><dd>{account?'@'+account:'—'}</dd></div></dl>
+   <dl className="telegram-profile-values"><div><dt>Имя</dt><dd>{name}</dd></div><div><dt>Аккаунт</dt><dd>{account?'@'+account:'—'}</dd></div></dl>
   </div>
  </div>;
 }

@@ -1,3 +1,5 @@
+import {useEffect} from 'react';
+import {loadTelegramAvatar,setAvatarOwner} from './lib/telegramAvatarCache';
 import {BrowserRouter,Navigate,Route,Routes} from 'react-router-dom';
 import useAccount from './hooks/useAccount';
 import useDistricts from './hooks/useDistricts';
@@ -9,6 +11,11 @@ import AdminUsers from './components/AdminUsers';
 import {BrandIdentity} from './components/Brand';
 function AccountApp() {
  const account=useAccount();
+ useEffect(()=>{
+  if(account.loading)return;
+  setAvatarOwner(account.authenticated?account.user?.id:null);
+  if(account.authenticated&&account.profile)void loadTelegramAvatar(account.profile);
+ },[account.loading,account.authenticated,account.user?.id,account.profile?.user_id,account.profile?.avatar_path,account.profile?.avatar_captured_at]);
  const districts=useDistricts(account.authenticated?account.user.id:null);
  if(account.loading)return <LoginLoader active label="Проверяем вход…"/>;
  if(account.blocked)return <main className="auth-main"><section className="auth-screen"><BrandIdentity/><p className="blocked-access" role="alert">Ваш аккаунт заархивирован. Обратитесь к администратору.</p></section></main>;

@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {useRegisterSW} from 'virtual:pwa-register/react';
-import Dialog from './Dialog';
+import ConfirmationDialog from './ConfirmationDialog';
 import {APP_UPDATE_REQUEST,applyAppUpdate} from '../lib/appUpdate';
 export default function PwaUpdateNotice(){
  const {needRefresh:[needsUpdate,setNeedsUpdate],updateServiceWorker}=useRegisterSW();
@@ -17,9 +17,9 @@ export default function PwaUpdateNotice(){
   catch{setError('Не удалось обновить. Попробуйте ещё раз.');setUpdating(false);}
  }
  if(!needsUpdate&&!requested)return null;
- return <Dialog confirmation titleId="app-update-title" title="Обновить приложение" onClose={close} busy={updating} className="app-update-dialog">
+ return <ConfirmationDialog titleId="app-update-title" title="Обновить приложение" onClose={close} busy={updating} className="app-update-dialog" onConfirm={update} confirmLabel={updating?'обновляем…':'обновить'} showClose={notFound} showConfirm={!notFound}>
   {notFound?<p className="app-update-warning" role="status">Новая версия не найдена.</p>:<p className="app-update-description">{needsUpdate?'Доступна новая версия приложения.':'Проверим наличие новой версии и обновим приложение.'}</p>}
   {error&&<p className="form-error" role="alert">{error}</p>}
-  <div className="dialog-actions">{notFound?<button type="button" className="secondary" onClick={close}>закрыть</button>:<button type="button" className="app-update-confirm" disabled={updating} onClick={update}>{updating?'обновляем…':'обновить'}</button>}</div>
- </Dialog>;
+
+ </ConfirmationDialog>;
 }

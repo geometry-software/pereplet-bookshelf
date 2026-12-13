@@ -1,3 +1,4 @@
+import FieldError from './FieldError';
 import Icon from './Icons';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 export default function SelectField({id,label,options,value,onChange,disabled=false,invalid=false,error='',placeholder='Выберите значение'}) {
@@ -35,7 +36,7 @@ export default function SelectField({id,label,options,value,onChange,disabled=fa
   <button ref={button} id={id} type="button" role="combobox" value={value||''} aria-labelledby={`${id}-label`} aria-haspopup="listbox" aria-invalid={Boolean(invalid||error)} aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open?`${id}-option-${active}`:undefined} disabled={disabled} className={`select-trigger${selected?.kind==='event'?' pickup-event-selected':''}`} onClick={()=>open?setOpen(false):show()} onKeyDown={keyDown}>
    <span id={`${id}-value`}>{selected?.label||placeholder}</span><Icon name="chevronDown"/>
   </button>
-  <div className="field-error" role={message?'alert':undefined} aria-live="polite">{message}</div>
+  <FieldError id={`${id}-error`} message={message}/>
   {open&&<ul ref={list} popover={typeof HTMLElement.prototype.showPopover==='function'?'manual':undefined} role="listbox" id={`${id}-options`} aria-labelledby={`${id}-label`} className="select-options">{options.map((option,index)=><li key={option.id} id={`${id}-option-${index}`} role="option" aria-selected={option.id===value} className={`${index===active?'active ':''}${option.kind==='event'?'pickup-event-option':option.kind==='other'?'other-district-option':''}`} onPointerMove={()=>setActive(index)} onMouseDown={event=>event.preventDefault()} onClick={()=>choose(index)}>{option.label}</li>)}</ul>}
  </div>;
 }
