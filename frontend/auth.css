@@ -1092,3 +1092,5 @@ body:has(.auth-screen .auth-brand-region) { --auth-page-padding:20px; }
 .telegram-profile-field, .application-info-field { padding:8px 12px; }
 button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline:none; }
 button:focus-visible, a:focus-visible { outline-width:1px; outline-offset:1px; }
+@media(max-width:640px), (hover:none) and (pointer:coarse) { .input-field-shell { overflow:clip; overflow-clip-margin:8px; } }
+.auth-brand-frame { overflow:clip; }
