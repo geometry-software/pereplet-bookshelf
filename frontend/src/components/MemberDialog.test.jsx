@@ -12,7 +12,7 @@ afterEach(()=>{cleanup();vi.clearAllMocks();});
 it('renders the requested participant fields, colored membership and collapsed date tracker',async()=>{
  const member={user_id:'participant-1',display_name:'Hidden club name',telegram_first_name:'Анна',telegram_last_name:'Иванова',username:'reader',district:null,status:'telegram_started',is_admin:true,first_visit:'2026-12-13T10:00:00Z',timestamp:JSON.stringify([{status:'first_visit',date:'2026-12-13T10:00:00Z'},{status:'telegram_requested',date:'2026-12-13T10:05:00Z'},{status:'verification_failed',date:'2026-12-13T10:05:30Z'},{status:'telegram_verified',date:'2026-12-13T10:06:00Z'}])};
  const {container}=render(<MemberDialog member={member} onClose={vi.fn()}/>);
- expect([...container.querySelectorAll('.member-details dt')].map(node=>node.textContent)).toEqual(['ID:','Имя участника:','Местоположение по IP:','Имя из Telegram:','Фамилия из Telegram:','Telegram:','Район:','Статус:','Членство:']);
+ expect([...container.querySelectorAll('.member-details dt')].map(node=>node.textContent)).toEqual(['ID','Имя участника','Местоположение по IP','Имя из Telegram','Фамилия из Telegram','Telegram','Район','Статус','Членство']);
  expect(screen.getByText('Hidden club name')).toBeTruthy();
  expect(screen.queryByText('Роль:')).toBeNull();
  expect(screen.getByRole('link',{name:'@reader'}).getAttribute('href')).toBe('https://t.me/reader');
@@ -20,6 +20,7 @@ it('renders the requested participant fields, colored membership and collapsed d
  expect(container.querySelector('.member-books').open).toBe(false);
  expect(container.querySelector('.member-personal').open).toBe(true);
  expect(screen.queryByRole('button',{name:'архивировать'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'удалить'})).toBeNull();
  const details=container.querySelector('.activity-tracker');
  expect(details.open).toBe(false);
  fireEvent.click(screen.getByRole('group',{name:'История регистрации'}).querySelector('summary'));
@@ -38,7 +39,8 @@ it('requires confirmation, preserves membership and reports a successful block',
  await screen.findByText('Пока нет добавленных элементов');
  fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
  let confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
- expect(within(confirmation).getByText('Вы уверены, что хотите архивировать пользователя?')).toBeTruthy();
+ expect(within(confirmation).getByRole('button',{name:'архивировать'}).className).not.toContain('profile-logout');
+ expect(within(confirmation).getByText(/Вы уверены, что хотите архивировать пользователя\? Все его книги будут сняты/)).toBeTruthy();
  expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_archive_member',expect.anything());
  fireEvent.click(within(confirmation).getByRole('button',{name:'Закрыть окно'}));
  expect(screen.queryByRole('dialog',{name:'Архивировать пользователя?'})).toBeNull();
@@ -50,6 +52,41 @@ it('requires confirmation, preserves membership and reports a successful block',
  expect(screen.getByText('Архивирован')).toBeTruthy();
  expect(container.querySelector('.membership-chip.registered').textContent).toBe('Участник');
  expect(screen.getByRole('button',{name:'восстановить'}).className).toBe('member-unblock');
+});
+
+it('permanently deletes a member and their books only after explicit confirmation',async()=>{
+ const onDeleted=vi.fn(),onClose=vi.fn();
+ let complete;
+ supabase.rpc.mockImplementation(name=>name==='bookshelf_delete_member'?new Promise(resolve=>{complete=resolve;}):Promise.resolve({data:[]}));
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'active'}} onClose={onClose} onDeleted={onDeleted}/>);
+ await screen.findByText('Пока нет добавленных элементов');
+ expect(screen.getByRole('button',{name:'удалить'}).className).toContain('profile-logout');
+ expect(screen.getByRole('button',{name:'архивировать'}).className).toContain('member-unblock');
+ fireEvent.click(screen.getByRole('button',{name:'удалить'}));
+ const dialog=screen.getByRole('dialog',{name:'Удалить участника?'});
+ expect(within(dialog).getByText(/все его книги будут удалены без возможности восстановления/)).toBeTruthy();
+ expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_delete_member',expect.anything());
+ const remove=within(dialog).getByRole('button',{name:'удалить'});
+ expect(remove.className).toContain('profile-logout');
+ fireEvent.click(remove);fireEvent.click(remove);
+ expect(remove.disabled).toBe(true);
+ expect(supabase.rpc.mock.calls.filter(([name])=>name==='bookshelf_delete_member')).toEqual([['bookshelf_delete_member',{p_user_id:'reader'}]]);
+ complete({data:{deleted:true,user_id:'reader',deleted_books:3}});
+ await waitFor(()=>expect(onDeleted).toHaveBeenCalledWith({deleted:true,user_id:'reader',deleted_books:3}));
+ expect(onClose).toHaveBeenCalledOnce();
+});
+
+it('keeps the member and permits retry when deletion fails',async()=>{
+ const onDeleted=vi.fn(),onClose=vi.fn();
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_delete_member'?{error:new Error('offline')}:{data:[]}));
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'active'}} onClose={onClose} onDeleted={onDeleted}/>);
+ await screen.findByText('Пока нет добавленных элементов');
+ fireEvent.click(screen.getByRole('button',{name:'удалить'}));
+ const dialog=screen.getByRole('dialog',{name:'Удалить участника?'});
+ fireEvent.click(within(dialog).getByRole('button',{name:'удалить'}));
+ await screen.findByText('Не удалось удалить участника. Попробуйте ещё раз.');
+ expect(within(dialog).getByRole('button',{name:'удалить'}).disabled).toBe(false);
+ expect(onDeleted).not.toHaveBeenCalled();expect(onClose).not.toHaveBeenCalled();
 });
 it('keeps the confirmation open after a failed block so it can be retried',async()=>{
  supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_archive_member'?{error:new Error('offline')}:{data:[]}));
@@ -84,7 +121,7 @@ it('shows four book characteristics as text with the saved creation date',async(
  expect(text.textContent.split(' · ')).toHaveLength(4);
  expect(text.textContent).toContain('12.12.26');expect(text.textContent).toContain('Lagoa da Conceição');
  expect(text.querySelector('svg')).toBeNull();
- expect(screen.getByText('ID:')).toBeTruthy();expect(screen.getByText('Местоположение по IP:')).toBeTruthy();
+ expect(screen.getByText('ID')).toBeTruthy();expect(screen.getByText('Местоположение по IP')).toBeTruthy();
 });
 
 it('keeps the full year and time without the Russian year abbreviation',()=>{

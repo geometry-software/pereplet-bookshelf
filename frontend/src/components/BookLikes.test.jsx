@@ -42,6 +42,6 @@ it('keeps the count spinner until avatar pixels are ready, then opens the list',
  fireEvent.click(screen.getByRole('button',{name:/Кому понравилась/}));
  await waitFor(()=>expect(photos).toHaveLength(1));expect(screen.queryByRole('dialog')).toBeNull();expect(screen.getByRole('status',{name:'Загружаем лайки'})).toBeTruthy();
  await act(async()=>photos[0].onload());
- const dialog=await screen.findByRole('dialog',{name:'Кому понравилось'});expect(dialog.querySelector('img').getAttribute('src')).toBe('https://example.test/avatar');expect(dialog.querySelector('.telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('45px');
+ const dialog=await screen.findByRole('dialog',{name:'Кому понравилось'});expect(dialog.querySelector('img').getAttribute('src')).toBe('https://example.test/avatar');expect(dialog.querySelector('.telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('40px');
  expect(screen.queryByRole('status',{name:'Загружаем лайки'})).toBeNull();
 });

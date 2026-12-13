@@ -3,13 +3,14 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {useOutletContext} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
 import MemberDialog from './MemberDialog';
+import Snackbar from './Snackbar';
 import Icon from './Icons';
 import {districtTitle} from '../lib/districts';
 import {memberStatusLabel} from '../lib/memberStatus';
 import {readMemberSort,saveMemberSort} from '../lib/memberSort';
 export default function AdminUsers() {
- const {setAdminInfo,registerRefresh}=useOutletContext();
- const [state,setState]=useState({users:[],loading:true,error:''}),[selected,setSelected]=useState(null);
+ const {setAdminInfo,registerRefresh,onMemberBooksChange}=useOutletContext();
+ const [state,setState]=useState({users:[],loading:true,error:''}),[selected,setSelected]=useState(null),[notice,setNotice]=useState('');
  const version=useRef(0);
  const [sort,setSort]=useState(readMemberSort);
  useEffect(()=>{saveMemberSort(sort);},[sort]);
@@ -33,6 +34,7 @@ export default function AdminUsers() {
    <tbody>{sorted.map(member=><tr key={member.user_id}><td><button type="button" className="member-name" aria-haspopup="dialog" aria-label={`Информация: ${member.display_name}`} onClick={()=>setSelected(member)}>{member.display_name}</button></td><td><span className={'member-status '+member.status}>{statusLabel(member)}</span></td><td>{member.district||'—'}</td></tr>)}</tbody>
   </table></div>
   {!state.users.length&&!state.error&&!state.loading&&<EmptyState/>}
-  {selected&&<MemberDialog member={selected} onStatusChange={updated=>{setSelected(updated);setState(current=>({...current,users:current.users.map(member=>member.user_id===updated.user_id?updated:member)}));}} onClose={()=>setSelected(null)}/>}
+  {selected&&<MemberDialog member={selected} onDeleted={removed=>{version.current++;setSelected(null);setState(current=>({...current,users:current.users.filter(member=>member.user_id!==removed.user_id),loading:false,error:''}));setAdminInfo(current=>({...current,total:typeof current.total==='number'?Math.max(0,current.total-1):current.total,loading:false}));setNotice('Участник и его книги удалены');onMemberBooksChange?.();}} onStatusChange={updated=>{onMemberBooksChange?.();setSelected(updated);setState(current=>({...current,users:current.users.map(member=>member.user_id===updated.user_id?updated:member)}));}} onClose={()=>setSelected(null)}/>}
+  {notice&&<Snackbar key={notice} onClose={()=>setNotice('')}>{notice}</Snackbar>}
  </>;
 }

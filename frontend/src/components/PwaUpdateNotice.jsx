@@ -39,7 +39,7 @@ export default function PwaUpdateNotice(){
  }
  if(loader.blocking||(!needsUpdate&&!requested))return null;
  const label=phase==='checking'?'проверяем…':phase==='updating'?'обновляем…':phase==='intro'?'проверить':report?'обновить опять':result?.available?'обновить':'обновить принудительно';
- return <ConfirmationDialog titleId="app-update-title" title={report?'Результат обновления':'Обновить приложение'} onClose={close} busy={busy} className="app-update-dialog" onConfirm={confirm} confirmLabel={label} secondaryAction={report?{label:'закрыть',onClick:close}:null}>
+ return <ConfirmationDialog titleId="app-update-title" title={report?'Результат обновления':'Обновить приложение'} onClose={close} busy={busy} className="app-update-dialog standard-padding" onConfirm={confirm} confirmLabel={label} secondaryAction={report?{label:'закрыть',onClick:close}:null}>
   {report?<div className="app-update-result" role="status">
    {report.changed?<><p>Приложение обновлено с версии {report.fromVersion} до версии {report.actualVersion}.</p><div className="app-version-track" aria-label="Результат обновления версии"><span>{report.fromVersion}</span><Icon name="arrowRight"/><span>{report.actualVersion}</span></div></>:<p>После обновления версия не изменилась. Текущая версия: {report.actualVersion}.{report.expectedVersion!==report.actualVersion?` Ожидалась версия ${report.expectedVersion}.`:''}</p>}
   </div>:!result?<p className="app-update-description">Проверьте наличие новой версии приложения. Текущая версия: {version}.</p>:result.available?<div className="app-update-result" role="status">

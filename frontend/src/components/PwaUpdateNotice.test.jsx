@@ -14,7 +14,7 @@ beforeEach(()=>{localStorage.clear();vi.clearAllMocks();state.needsUpdate=false;
 afterEach(cleanup);
 it('opens the shared confirmation with check and header close, and does nothing until clicked',()=>{
  const {rerender}=render(<PwaUpdateNotice/>);expect(screen.queryByRole('dialog')).toBeNull();state.needsUpdate=true;rerender(<PwaUpdateNotice/>);
- const dialog=screen.getByRole('dialog',{name:'Обновить приложение'});expect(dialog.classList.contains('confirmation-dialog')).toBe(true);
+ const dialog=screen.getByRole('dialog',{name:'Обновить приложение'});expect(dialog.classList.contains('confirmation-dialog')).toBe(true);expect(dialog.classList.contains('standard-padding')).toBe(true);
  expect(screen.getByRole('button',{name:'проверить'})).toBeTruthy();expect(checkAppUpdate).not.toHaveBeenCalled();expect(applyAppUpdate).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'Закрыть окно'}));expect(state.dismiss).toHaveBeenCalledWith(false);
 });

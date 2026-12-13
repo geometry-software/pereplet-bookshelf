@@ -7,8 +7,8 @@ import TelegramAvatar from './TelegramAvatar';
 import {supabase} from '../lib/supabase';
 import {prepareAvatars} from '../lib/prepareAvatars';
 export function BookLikersPopover({people,anchorRef,id,onClose}){
- return <AnchoredPopover anchorRef={anchorRef} id={id} title="Кому понравилось" onClose={onClose} className="book-likers-popover">
-  {people.length?<ul className="book-likers-list">{people.map(person=><li key={person.user_id}><TelegramAvatar profile={person} size={45} captureOwn={false}/><span>{person.display_name||'Участник'}</span></li>)}</ul>:<EmptyState/>}
+ return <AnchoredPopover anchorRef={anchorRef} id={id} title="Кому понравилось" onClose={onClose} className="book-likers-popover" maxHeight={200}>
+  {people.length?<ul className="book-likers-list">{people.map(person=><li key={person.user_id}><TelegramAvatar profile={person} size={40} captureOwn={false}/><span>{person.display_name||'Участник'}</span></li>)}</ul>:<EmptyState/>}
  </AnchoredPopover>;
 }
 export default function BookLikes({book,store}){

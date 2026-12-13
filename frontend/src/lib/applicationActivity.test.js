@@ -11,3 +11,7 @@ it('formats every action with inclusive verbs with the subject in the same sente
 it('uses inclusive verbs for every actor name',()=>{
  expect(applicationActivityEntry({id:3,event_type:'book_deleted',actor_name:'Михаил',subject_title:'Книга'}).label).toBe('Михаил удалил(а) книгу Книга');
 });
+
+it('shows permanent member deletion as a red activity',()=>{
+ expect(applicationActivityEntry({id:4,event_type:'member_deleted',actor_name:'Вера',subject_title:'Анна'})).toMatchObject({label:'Вера удалил(а) участника Анна',tone:'red'});
+});

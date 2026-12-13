@@ -1010,7 +1010,9 @@ label, .field-label, .select-field > label, .book-form-dialog label,
 .book-actions-popover > button { display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:8px; border:0; border-radius:var(--control-radius); background:transparent; color:var(--primary-black); text-align:left; font:400 14px/1.5 var(--font-family-base); }
 .book-actions-popover > button:hover, .book-actions-popover > button:focus-visible { background:#e3eeed; outline:none; filter:none; }
 .book-actions-popover > button .app-icon { flex:0 0 16px; color:var(--color-primary); }
-.book-likers-popover .book-likers-list { margin:0; padding:0; list-style:none; }
+.book-likers-popover { display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden; }
+.book-likers-popover .popover-title { flex-shrink:0; }
+.book-likers-popover .book-likers-list { margin:0; padding:0; list-style:none; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; }
 .book-likers-popover .book-likers-list li { font:400 14px/1.5 var(--font-family-base); }
 /* Compact layout, one field scale, and identical segmented borders. */
 :root { --layout-gap:20px; --layout-top:8px; }
@@ -1212,3 +1214,15 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 
 .book-form-body { display:flex; flex-direction:column; gap:16px; }
 .book-form-body > .book-form-fields { margin:0; }
+
+.member-actions .member-action-controls { display:flex; align-items:center; gap:var(--action-gap); margin-left:auto; }
+.member-actions .member-action-controls > button { margin:0; }
+.member-dialog .member-personal .member-details > div { display:block; }
+.member-dialog .member-personal .member-details dt { max-width:100%; margin:0; color:var(--primary-black); font:600 14px/21px var(--font-family-base); }
+.member-dialog .member-personal .member-details dd { margin:0; color:var(--primary-black); font:400 14px/21px var(--font-family-base); }
+.member-personal .member-details dd a { color:var(--primary-black); text-decoration:none; }
+.member-personal .member-details dd a:hover { opacity:.7; }
+
+.button-group-button.is-active,
+.button-group.has-labels .button-group-button.is-active,
+.catalog-toolbar .catalog-modes .button-group-button.is-active { padding-inline:6px; }

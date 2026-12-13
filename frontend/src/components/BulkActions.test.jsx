@@ -8,7 +8,7 @@ afterEach(cleanup);
 it('requires explicit confirmation and updates the catalog after the atomic server action',async()=>{
  let finish;supabase.rpc.mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));const refresh=vi.fn().mockResolvedValue();
  render(<BulkActions onBooksChange={refresh}/>);fireEvent.click(screen.getByRole('button',{name:'изменить районы'}));
- const dialog=screen.getByRole('dialog',{name:'Изменить районы передачи?'});expect(dialog.classList.contains('confirmation-dialog')).toBe(true);expect(within(dialog).getByText(/Книги не будут удалены/)).toBeTruthy();expect(supabase.rpc).not.toHaveBeenCalled();
+ const dialog=screen.getByRole('dialog',{name:'Изменить районы передачи?'});expect(dialog.classList.contains('confirmation-dialog')).toBe(true);expect(dialog.classList.contains('standard-padding')).toBe(true);expect(within(dialog).getByText(/Книги не будут удалены/)).toBeTruthy();expect(supabase.rpc).not.toHaveBeenCalled();
  fireEvent.click(within(dialog).getByRole('button',{name:'изменить'}));fireEvent.click(within(dialog).getByRole('button',{name:'изменить'}));
  expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('bookshelf_reset_event_districts');expect(refresh).not.toHaveBeenCalled();
  finish({data:{updated:3,skipped:0}});await screen.findByText('Районы обновлены: 3');expect(refresh).toHaveBeenCalledOnce();expect(screen.queryByRole('dialog')).toBeNull();

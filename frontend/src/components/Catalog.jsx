@@ -38,7 +38,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
   const location=useLocation(),navigate=useNavigate();
   const adminPage=location.pathname==='/users';
   const activeMode=adminPage?'users':isAdmin?'all':bookScope;
-  const modeLabel=(title,mode,count)=>activeMode===mode?`${title}: ${count}`:title;
+  const modeLabel=(title,mode,count)=>mode==='users'?(activeMode===mode?`${title} ${count}`:title):`${title}: ${count}`;
   const [routeState,setRouteState]=useState({key:null,loading:true});
   const routeLoading=routeState.key!==location.key||routeState.loading;
   const [adminInfo,setAdminInfo]=useState({total:null,loading:true});
@@ -91,14 +91,14 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     <Bookshelf onOpen={()=>setShelfOpen(true)} books={shelfBooks} loading={loading||districts.loading||routeLoading}/>
     <section aria-label={adminPage?'Участники':'Каталог книг'}>
       <div className="catalog-toolbar">
-       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={activeMode} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:modeLabel('Книг на полке','all',allBooks.length)},...(!isAdmin?[{id:'mine',label:modeLabel('Моё','mine',myBooks.length)}]:[]),...(isAdmin?[{id:'users',label:modeLabel('Пользователи','users',adminInfo.total??'…'),displayLabel:adminPage?`: ${adminInfo.total??'…'}`:'',hideLabel:!adminPage,icon:'users'}]:[])]}/>
+       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={activeMode} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:modeLabel('Книг на полке','all',allBooks.length)},...(!isAdmin?[{id:'mine',label:modeLabel('Моё','mine',myBooks.length)}]:[]),...(isAdmin?[{id:'users',label:modeLabel('Пользователи','users',adminInfo.total??'…'),displayLabel:adminPage?String(adminInfo.total??'…'):'',hideLabel:!adminPage,icon:'users',iconAfter:true}]:[])]}/>
         <ToolbarButton label="Обновить список" icon="refresh" disabled={refreshing||(adminPage&&adminInfo.loading)} onClick={refresh}/>
        </div>
        <div className="catalog-heading-actions">
         <ToolbarButton ref={addButton} id="open-add" primary label="добавить" icon="plus" aria-haspopup="dialog" onClick={()=>open('form')}/>
        </div>
       </div>
-      {adminPage?<Outlet context={{setAdminInfo,registerRefresh}}/>:<>
+      {adminPage?<Outlet context={{setAdminInfo,registerRefresh,onMemberBooksChange:()=>{void store.load();}}}/>:<>
       <BookGrid {...{books, user, isAdmin, pending,likesStore}} canInteract={approved} mine={!isAdmin&&bookScope==='mine'} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onShelf={book=>open('shelf',book)}/>
       {!books.length&&!loading&&!error&&<><EmptyState id="empty"/>{!isAdmin&&bookScope==='mine'&&<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить первую книгу</button>}</>}
       </>}
