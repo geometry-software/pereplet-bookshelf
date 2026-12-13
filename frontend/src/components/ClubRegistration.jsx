@@ -1,5 +1,4 @@
 import InputField from './InputField';
-import {recordRegistrationActivity} from '../lib/registrationActivity';
 import {useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {resolveDistrict} from '../lib/districts';
@@ -11,10 +10,9 @@ export default function ClubRegistration({profile,districts,onComplete,visitor})
  const [open,setOpen]=useState(true),[name,setName]=useState(profile.display_name||''),[district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [invalidFields,setInvalidFields]=useState({});
  const saving=useRef(false);
- const cancel=()=>{void recordRegistrationActivity('registration_cancelled').catch(()=>{});setOpen(false);};
+ const cancel=()=>setOpen(false);
  async function submit(event) {
   event.preventDefault();if(saving.current)return;
-  void recordRegistrationActivity('registration_submitted').catch(()=>{});
   const invalid={name:!name.trim()?'введите имя участника':'',district:!district?'выберите район':'',customDistrict:district==='99'&&!custom.trim()?'введите название района':''};
   setInvalidFields(invalid);setError('');if(Object.values(invalid).some(Boolean)){return;}
   saving.current=true;setBusy(true);setError('');
@@ -27,7 +25,7 @@ export default function ClubRegistration({profile,districts,onComplete,visitor})
   finally{saving.current=false;setBusy(false);}
  }
  return <><LoginScreen visitor={visitor} forceCode paused={open} onVerified={()=>setOpen(true)}/>
-  {open&&<Dialog titleId="registration-title" title="ура! вы попали в PEREPLET" busy={busy} onClose={cancel}>
+  {open&&<Dialog className="club-registration-dialog" titleId="registration-title" title="ура! вы попали в PEREPLET" busy={busy} onClose={cancel}>
    
    <div className="profile-avatar-row"><TelegramAvatar profile={profile} size={82}/></div>
    <form onSubmit={submit} noValidate>

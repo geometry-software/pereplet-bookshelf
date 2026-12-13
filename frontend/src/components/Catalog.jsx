@@ -91,7 +91,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     <Bookshelf onOpen={()=>setShelfOpen(true)} books={shelfBooks} loading={loading||districts.loading||routeLoading}/>
     <section aria-label={adminPage?'Участники':'Каталог книг'}>
       <div className="catalog-toolbar">
-       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={activeMode} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:modeLabel('Книг на полке','all',allBooks.length)},...(!isAdmin?[{id:'mine',label:modeLabel('Моё','mine',myBooks.length)}]:[]),...(isAdmin?[{id:'users',label:modeLabel('Пользователи','users',adminInfo.total??'…'),displayLabel:adminPage?String(adminInfo.total??'…'):'',hideLabel:!adminPage,icon:'users',iconAfter:true}]:[])]}/>
+       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={activeMode} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:modeLabel('Книг на полке','all',allBooks.length)},...(!isAdmin?[{id:'mine',label:modeLabel('Мои','mine',myBooks.length)}]:[]),...(isAdmin?[{id:'users',label:modeLabel('Пользователи','users',adminInfo.total??'…'),displayLabel:adminPage?String(adminInfo.total??'…'):'',hideLabel:!adminPage,icon:'users',iconAfter:true}]:[])]}/>
         <ToolbarButton label="Обновить список" icon="refresh" disabled={refreshing||(adminPage&&adminInfo.loading)} onClick={refresh}/>
        </div>
        <div className="catalog-heading-actions">

@@ -2,14 +2,14 @@ import {useEffect,useRef,useState} from 'react';
 import {BrandIdentity,Footer} from './Brand';
 import TelegramRegistration from './TelegramRegistration';
 import LoginLoader from './LoginLoader';
-export default function LoginScreen({loading,error,visitor,forceCode=false,paused=false,onVerified}) {
+export default function LoginScreen({loading,error,notice,visitor,forceCode=false,paused=false,onVerified}) {
  const [verifying,setVerifying]=useState(false);
  const brandRegion=useRef(null);
  useEffect(()=>{
   const region=brandRegion.current,brand=region.querySelector('.brand-identity');let alive=true;
   const fit=()=>{
    if(!alive||!region.clientWidth||!region.clientHeight||!brand.offsetWidth||!brand.offsetHeight)return;
-   const scale=Math.max(.1,Math.min(region.clientWidth/brand.offsetWidth,(region.clientHeight-(region.querySelector('.auth-tagline')?.offsetHeight||84)-16)/brand.offsetHeight));
+   const scale=Math.max(.1,Math.min(region.clientWidth/brand.offsetWidth,(region.clientHeight-16)/brand.offsetHeight));
    region.style.setProperty('--brand-scale',String(scale));region.style.setProperty('--brand-rendered-height',`${brand.offsetHeight*scale}px`);
   };
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(fit):null;
@@ -19,7 +19,7 @@ export default function LoginScreen({loading,error,visitor,forceCode=false,pause
  },[]);
  return <><section className="auth-screen" aria-labelledby="welcome-title">
 
-  <div className="auth-brand-region" ref={brandRegion}><div className="auth-brand-content"><div className="auth-brand-frame"><BrandIdentity titleId="welcome-title"/></div><p className="auth-tagline">Мобильное приложение<br/>книжного клуба Pereplet</p></div></div>
-  <div className="auth-action-region"><TelegramRegistration {...{visitor,forceCode,paused,onVerified}} loading={loading} error={error} onVerifyingChange={setVerifying}/><Footer/></div>
+  <div className="auth-brand-region" ref={brandRegion}><div className="auth-brand-content"><div className="auth-brand-frame"><BrandIdentity titleId="welcome-title"/></div></div></div>
+  <div className="auth-action-region">{notice&&<p className="blocked-access" role="status">{notice}</p>}<TelegramRegistration {...{visitor,forceCode,paused,onVerified}} loading={loading} error={error} onVerifyingChange={setVerifying}/><Footer/></div>
  </section><LoginLoader active={verifying||loading} verifying={verifying}/></>;
 }

@@ -94,7 +94,6 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
   </section>
   {isAdmin&&<section hidden={tab!=='bulk'} role="tabpanel" id="management-bulk-panel" aria-labelledby="management-bulk-tab" className="management-panel">
    {tab==='bulk'&&<BulkActions onBooksChange={onBooksChange}/>}
-   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" onClick={onClose}>закрыть</button></div>
   </section>}
  </Dialog><LoginLoader active={busy} label="Сохраняем профиль…"/></>;
 }

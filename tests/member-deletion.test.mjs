@@ -128,17 +128,45 @@ test('archiving removes every owned book from the shelf and restoring never puts
  }finally{await db.close();}
 });
 
-test('the server logs only the eleven chosen events, preserves past entries and ignores excluded calls',async()=>{
+test('the server logs only the nine chosen events, preserves past entries and ignores excluded calls',async()=>{
  const db=await fixture();try{
   await db.exec(`alter table public.bookshelf_visitors add "timestamp" text default '[]';`);
   await db.exec(await readFile(new URL('../supabase/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
-  const kept=['first_visit','telegram_requested','verification_failed','telegram_verified','registration_cancelled','registration_submitted','registration_completed','admin_verified','signed_out','blocked','unblocked'];
-  const excluded=['page_visit','last_seen','telegram_login_started','telegram_code_sent','telegram_delivery_failed','verification_submitted','registration_opened','signed_in',null,'unknown'];
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213035000_drop_registration_submit_event.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213036000_pending_approval_activity.sql',import.meta.url),'utf8'));
+  const kept=['first_visit','telegram_requested','verification_failed','telegram_verified','registration_completed','admin_verified','signed_out','blocked','unblocked'];
+  const excluded=['registration_cancelled','registration_submitted','page_visit','last_seen','telegram_login_started','telegram_code_sent','telegram_delivery_failed','verification_submitted','registration_opened','signed_in',null,'unknown'];
   const old=[{status:'page_visit',date:'2026-12-12T00:00:00Z'}];
   await db.query('update public.bookshelf_visitors set "timestamp"=$1 where auth_user_id=$2',[JSON.stringify(old),id(2)]);
   for(const status of [...kept,...excluded])await db.query('select bookshelf_private.append_registration_event($1,$2)',[id(2),status]);
   const events=JSON.parse((await db.query('select "timestamp" from public.bookshelf_visitors where auth_user_id=$1',[id(2)])).rows[0].timestamp);
   assert.deepEqual(events[0],old[0]);assert.deepEqual(events.slice(1).map(event=>event.status),kept);
   assert.ok(events.slice(1).every(event=>Number.isFinite(Date.parse(event.date))));
+ }finally{await db.close();}
+});
+
+test('access signals survive account deletion and expose only the current account state',async()=>{
+ const db=await fixture();try{
+  await db.exec(`
+   create publication supabase_realtime;
+   grant usage on schema auth to authenticated;
+   create function public.bookshelf_is_user_blocked(p_user_id uuid) returns boolean language sql as $$select exists(select 1 from public.bookshelf_blocks where user_id=p_user_id)$$;
+  `);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213034000_live_account_access.sql',import.meta.url),'utf8'));
+  await db.query("select set_config('test.actor',$1,false)",[id(2)]);
+  assert.equal((await db.query('select public.bookshelf_access_state() as state')).rows[0].state.status,'archived');
+  await db.exec(`delete from public.bookshelf_blocks where user_id='${id(2)}'`);
+  assert.equal((await db.query('select public.bookshelf_access_state() as state')).rows[0].state.status,'active');
+  await db.exec(`insert into public.bookshelf_blocks(user_id) values('${id(2)}'),('${id(4)}')`);
+  assert.equal((await db.query('select status from public.bookshelf_access_signals where user_id=$1',[id(2)])).rows[0].status,'archived');
+  await db.exec('set role authenticated');
+  assert.equal(await count(db,'public.bookshelf_access_signals'),1);
+  await assert.rejects(db.query("update public.bookshelf_access_signals set status='active'"),/permission denied/);
+  await db.exec('reset role');
+  await db.exec(`delete from public.bookshelf_profiles where user_id='${id(2)}';delete from auth.users where id='${id(2)}'`);
+  await db.exec('set role authenticated');
+  assert.equal((await db.query('select status from public.bookshelf_access_signals')).rows[0].status,'deleted');
+  assert.equal((await db.query('select public.bookshelf_access_state() as state')).rows[0].state.status,'deleted');
+  assert.equal((await db.query("select has_function_privilege('anon','public.bookshelf_access_state()','execute') as allowed")).rows[0].allowed,false);
  }finally{await db.close();}
 });

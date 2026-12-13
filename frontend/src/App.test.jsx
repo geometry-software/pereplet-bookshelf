@@ -6,7 +6,7 @@ import {loadTelegramAvatar} from './lib/telegramAvatarCache';
 vi.mock('./lib/telegramAvatarCache',()=>({loadTelegramAvatar:vi.fn(),setAvatarOwner:vi.fn()}));
 vi.mock('./hooks/useAccount',()=>({default:vi.fn()}));
 vi.mock('./hooks/useDistricts',()=>({default:()=>({items:[],loading:false})}));
-vi.mock('./components/LoginScreen',()=>({default:()=> <div>Страница входа</div>}));
+vi.mock('./components/LoginScreen',()=>({default:({notice})=> <div>Страница входа{notice&&<p role="status">{notice}</p>}</div>}));
 vi.mock('./components/Catalog',()=>({default:()=> <div>Каталог</div>}));
 vi.mock('./components/ClubRegistration',()=>({default:()=> <div>Регистрация клуба</div>}));
 vi.mock('./components/AdminUsers',()=>({default:()=>null}));
@@ -46,6 +46,16 @@ it('shows archived access as a neutral notice followed by a page refresh button'
  expect(screen.queryByRole('alert')).toBeNull();
  expect(notice.nextElementSibling).toBe(screen.getByRole('button',{name:'обновить'}));
  expect(screen.queryByText('Регистрация клуба')).toBeNull();
+});
+it('unmounts the catalog after deletion and explains the reason on guest login',()=>{
+ useAccount.mockReturnValue({loading:false,ready:true,authenticated:true,user:{id:'reader'}});
+ const {rerender}=render(<App/>);expect(screen.getByText('Каталог')).toBeTruthy();
+ useAccount.mockReturnValue({loading:false,ready:false,authenticated:false,deleted:true,user:{id:'reader'}});
+ rerender(<App/>);expect(screen.queryByText('Каталог')).toBeNull();
+ expect(screen.getByRole('status').textContent).toContain('удалён администратором');
+ useAccount.mockReturnValue({loading:false,ready:false,authenticated:false,user:{id:'guest',is_anonymous:true},accessNotice:'Ваш аккаунт удалён администратором.'});
+ rerender(<App/>);expect(screen.getByRole('status').textContent).toContain('удалён администратором');
+ expect(screen.queryByText('Каталог')).toBeNull();
 });
 
 it('warms the avatar at initialization and does not reload it for ordinary profile edits',()=>{

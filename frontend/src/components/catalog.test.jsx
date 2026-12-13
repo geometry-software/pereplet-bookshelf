@@ -115,7 +115,7 @@ it('uses four outlined metadata icons in two rows and keeps edit actions at the 
  expect(container.querySelector('.lucide-hand-helping')).toBeTruthy();
  expect(container.querySelector('.lucide-map-pin')).toBeTruthy();
  expect(container.querySelector('.lucide-calendar-days')).toBeTruthy();
- expect([...container.querySelectorAll('.card-details dt')].map(node=>node.textContent)).toEqual(['Язык','Дата добавления','Условия','Район']);
+ expect([...container.querySelectorAll('.card-details dt')].map(node=>node.textContent)).toEqual(['Язык','Район','Условия','Дата добавления']);
  for(const icon of container.querySelectorAll('.card-details svg')){expect(icon.getAttribute('fill')).toBe('none');expect(icon.getAttribute('stroke-width')).toBe('1.8');}
  expect(screen.queryByText('на руках')).toBeNull();
  expect(screen.queryByText('доступно')).toBeNull();

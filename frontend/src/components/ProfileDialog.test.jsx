@@ -41,6 +41,7 @@ it('shows bulk actions only for the administrator',()=>{
  expect(screen.queryByRole('tab',{name:'действия'})).toBeNull();
  rerender(<ProfileDialog profile={{display_name:'Анна'}} isAdmin onClose={vi.fn()} onSave={vi.fn()}/>);
  fireEvent.click(screen.getByRole('tab',{name:'действия'}));
- expect(screen.getByRole('button',{name:'изменить районы'})).toBeTruthy();
+ expect(screen.getByRole('button',{name:'изменить'})).toBeTruthy();
+ expect(screen.queryByRole('button',{name:'закрыть'})).toBeNull();
  expect(supabase.rpc).not.toHaveBeenCalled();
 });

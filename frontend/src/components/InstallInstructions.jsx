@@ -18,8 +18,11 @@ export default function InstallInstructions({device,onClose,onInstall}){
   ['Установите приложение','Нажмите «'+text('Установить','Install')+'» или «'+text('Добавить','Add')+'». Ярлык появится на устройстве.'],
  ];
  return <Dialog titleId="install-title" title="Установить приложение" onClose={onClose} className="install-dialog">
-  <ol className="install-timeline">{steps.map(([title,description],index)=><li key={title}><span className="install-step-number" aria-hidden="true">{index+1}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol>
   <div className="install-language"><div className="field-label" id="install-language-label">Язык устройства</div><ButtonGroup label="Язык устройства" variant="radio" showLabels value={language} onChange={setLanguage} items={[{id:'en',label:'английский'},{id:'ru',label:'русский'}]}/></div>
-  <div className="dialog-actions"><button className="secondary" onClick={onClose}>закрыть</button>{onInstall&&<button onClick={onInstall}>установить</button>}</div>
+  <div className="install-instructions-group" role="group" aria-labelledby="install-instructions-label">
+   <div className="field-label" id="install-instructions-label">Инструкции по установке</div>
+   <div className="install-instructions-field"><ol className="install-timeline">{steps.map(([title,description],index)=><li key={title}><span className="install-step-number" aria-hidden="true">{index+1}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol></div>
+  </div>
+  {onInstall&&<div className="dialog-actions"><button onClick={onInstall}>установить</button></div>}
  </Dialog>;
 }
