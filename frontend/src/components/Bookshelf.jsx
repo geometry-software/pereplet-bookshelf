@@ -1,4 +1,5 @@
 import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
+import useMotionPreference from '../hooks/useMotionPreference';
 import shelfSprites from '../../../assets/catalog-shelf-sprites.png';
 
 const colors = ['#285f64','#b64f32','#6c793e','#cf962f','#dfc992','#576d96','#853e59'];
@@ -82,6 +83,7 @@ function BookSpine({book,width,height,index,id,ornament}){
 }
 const SHELF_Y=150;
 export default function Bookshelf({books,loading=false,onOpen}) {
+ const {reduced}=useMotionPreference(),played=useRef(false);
  const id=useId().replace(/[^a-z0-9_-]/gi,'');
  const ordered=[...books].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).slice(0,15);
  const lastId=ordered.at(-1)?.id;
@@ -101,17 +103,19 @@ export default function Bookshelf({books,loading=false,onOpen}) {
  },[loading,lastId,fallId]);
  const bottomId=ordered.some(book=>book.id===fallId)?fallId:lastId;
  useEffect(()=>{
-  if(!fallId||settled||!bottomId)return;
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){setSettled(true);return;}
+  if(!fallId||!bottomId)return;
+  if(reduced){setSettled(true);return;}
+  if(settled){if(!played.current)setSettled(false);return;}
   let fallback;
   const animation=motion.current,finish=()=>setSettled(true);
   animation?.addEventListener('endEvent',finish);
   const timer=setTimeout(()=>{
+   played.current=true;
    if(animation?.beginElement){animation.beginElement();fallback=setTimeout(finish,1250);}
    else finish();
   },2000);
   return()=>{clearTimeout(timer);clearTimeout(fallback);animation?.removeEventListener('endEvent',finish);};
- },[fallId,settled,bottomId]);
+ },[fallId,settled,bottomId,reduced]);
  const count=Math.round(ordered.length*.45);
  const ornaments=new Map(Array.from({length:count},(_,i)=>[ordered[Math.floor((i+.5)*ordered.length/count)].id,i]));
  const rows=[ordered];

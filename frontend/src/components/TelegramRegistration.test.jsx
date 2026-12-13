@@ -125,24 +125,36 @@ it('keeps missing code positions as gray zeros without submitting those placehol
  expect(digits.slice(0,4).every(node=>node.classList.contains('filled'))).toBe(true);
  expect(digits.slice(4).every(node=>node.classList.contains('empty'))).toBe(true);
  expect(card.querySelector('.telegram-code-digits').getAttribute('aria-hidden')).toBe('true');
- expect(card.contains(screen.getByText(/Нажмите «Старт»/))).toBe(true);
- expect(card.contains(document.getElementById('code-hint'))).toBe(true);
+ expect(screen.getByText(/Нажмите «Старт»/).closest('.auth-feedback-card')).toBeTruthy();
+ expect(card.contains(screen.getByText(/Нажмите «Старт»/))).toBe(false);
+ expect(screen.queryByText(/6 цифр/)).toBeNull();
  expect(loginRequest.mock.calls.filter(([action])=>action==='verify')).toHaveLength(0);
 });
-it('keeps incomplete-code validation and server errors inside the code card',async()=>{
+it('keeps validation in a separate feedback card below the code field',async()=>{
  loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
  const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
  const input=screen.getByLabelText('Введите код из Telegram'),card=input.closest('form');
  fireEvent.change(input,{target:{value:'1234'}});fireEvent.submit(card);
- expect(card.contains(screen.getByText('Введите все 6 цифр из Telegram.'))).toBe(true);
+ expect(screen.getByText('Введите код полностью.').closest('.auth-feedback-card')).toBe(card.nextElementSibling);
  expect(input.getAttribute('aria-invalid')).toBe('true');expect(card.classList.contains('has-error')).toBe(false);
  fireEvent.change(input,{target:{value:'123456'}});
- expect(card.contains(await screen.findByText('Код неверный'))).toBe(true);
- expect(document.getElementById('auth-message').closest('form')).toBe(card);
+ expect((await screen.findByText('Код неверный')).closest('.auth-feedback-card')).toBe(card.nextElementSibling);
+ expect(document.getElementById('auth-message').closest('form')).toBeNull();
 });
 it('places preparation errors inside the Telegram card even before the bot is opened',async()=>{
  loginRequest.mockRejectedValue(new Error('Нет подключения'));
  render(<LoginScreen/>);const message=await screen.findByText('Нет подключения');
- expect(message.closest('.login-code-card')).toBeTruthy();
+ expect(message.closest('.auth-feedback-card')).toBeTruthy();
  expect(screen.getByLabelText('Введите код из Telegram').disabled).toBe(true);
+});
+
+it('places the caret after the sixth digit and follows editing selection after a rejected code',async()=>{
+ loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
+ const user=userEvent.setup();const {container}=render(<LoginScreen/>);await openLogin(user);
+ const input=screen.getByLabelText('Введите код из Telegram');await user.type(input,'123456');await screen.findByText('Код неверный');
+ fireEvent.focus(input);input.setSelectionRange(6,6);fireEvent.select(input);
+ expect(container.querySelector('.telegram-code-caret').style.getPropertyValue('--code-caret')).toBe('6');
+ input.setSelectionRange(2,2);fireEvent.select(input);
+ expect(container.querySelector('.telegram-code-caret').style.getPropertyValue('--code-caret')).toBe('2');
+ fireEvent.blur(input);expect(container.querySelector('.telegram-code-caret')).toBeNull();
 });

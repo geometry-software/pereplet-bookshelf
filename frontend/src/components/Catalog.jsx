@@ -1,3 +1,4 @@
+import EmptyState from './EmptyState';
 import {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {Outlet,useLocation,useNavigate} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
@@ -88,7 +89,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     <Bookshelf onOpen={()=>setShelfOpen(true)} books={shelfBooks} loading={loading||districts.loading||routeLoading}/>
     <section aria-label={adminPage?'Участники':'Каталог книг'}>
       <div className="catalog-toolbar">
-       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={adminPage?'users':isAdmin?'all':bookScope} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:`Все книги (${allBooks.length})`},...(!isAdmin?[{id:'mine',label:`Мои (${myBooks.length})`}]:[]),...(isAdmin?[{id:'users',label:`Пользователи (${adminInfo.total??'…'})`,displayLabel:`(${adminInfo.total??'…'})`,icon:'users'}]:[])]}/>
+       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={adminPage?'users':isAdmin?'all':bookScope} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:`Книги на полке (${allBooks.length})`},...(!isAdmin?[{id:'mine',label:`Мои (${myBooks.length})`}]:[]),...(isAdmin?[{id:'users',label:`Пользователи (${adminInfo.total??'…'})`,displayLabel:`(${adminInfo.total??'…'})`,icon:'users'}]:[])]}/>
         <ToolbarButton label="Обновить список" icon="refresh" disabled={refreshing||(adminPage&&adminInfo.loading)} onClick={refresh}/>
        </div>
        <div className="catalog-heading-actions">
@@ -97,7 +98,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
       </div>
       {adminPage?<Outlet context={{setAdminInfo,registerRefresh}}/>:<>
       <BookGrid {...{books, user, isAdmin, pending,likesStore}} canInteract={approved} mine={!isAdmin&&bookScope==='mine'} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onShelf={book=>open('shelf',book)}/>
-      {!books.length&&!loading&&!error&&(!isAdmin&&bookScope==='mine'?<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить первую книгу</button>:<p id="empty" className="empty-books">ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ</p>)}
+      {!books.length&&!loading&&!error&&<><EmptyState id="empty"/>{!isAdmin&&bookScope==='mine'&&<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить первую книгу</button>}</>}
       </>}
     </section>
     <CatalogFooter/>
@@ -106,7 +107,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     {dialog?.kind === 'delete' && <DeleteBookDialog book={dialog.book} onDelete={store.remove} onClose={close}/>}
     {dialog?.kind === 'shelf' && <ShelfBookDialog book={dialog.book} onSave={store.setOnShelf} onClose={close}/>}
     <LoginLoader active={pending.size>0||signingOut||refreshing||routeLoading||(adminPage?adminInfo.loading:loading)} label={signingOut?'Выходим…':routeLoading||refreshing?'Загружаем список…':'Сохраняем изменения…'}/>
-    {profileOpen&&<ProfileDialog {...{profile,districts}} onClose={()=>setProfileOpen(false)} onSave={async updated=>{updateProfile(updated);await store.load();}} onSignOut={signOut} signingOut={signingOut}/>}
+    {profileOpen&&<ProfileDialog {...{profile,districts,isAdmin}} onBooksChange={async()=>{if(!await store.load())throw new Error('Refresh failed');}} onClose={()=>setProfileOpen(false)} onSave={async updated=>{updateProfile(updated);await store.load();}} onSignOut={signOut} signingOut={signingOut}/>}
     {toast&&<Snackbar key={toast} onClose={()=>setToast('')}>{toast}</Snackbar>}
   </>;
 }

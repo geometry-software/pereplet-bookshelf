@@ -5,7 +5,9 @@ import {readTelegramChallenge,prepareTelegramChallenge,saveTelegramChallenge,cle
 const CODE_LENGTH=6;
 export default function TelegramRegistration({loading,error,onVerifyingChange,visitor,forceCode=false,paused=false,onVerified}) {
  const [challenge,setChallenge]=useState(()=>readTelegramChallenge(visitor?.auth_user_id)),[code,setCode]=useState(''),[busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[notice,setNotice]=useState(''),[invalid,setInvalid]=useState(''),[now,setNow]=useState(Date.now);
- const [focused,setFocused]=useState(false);
+ const [focused,setFocused]=useState(false),[caret,setCaret]=useState(0);
+ const digits=useRef(null);
+ const syncCaret=event=>setCaret(event.target.selectionStart??code.length);
  const lock=useRef(false),input=useRef(null),mounted=useRef(true),signedIn=useRef(false);
  const expired=Boolean(challenge&&now>=challenge.expiresAt);
  const showCodeCard=Boolean(challenge?.opened||forceCode||invalid||error);
@@ -44,19 +46,21 @@ export default function TelegramRegistration({loading,error,onVerifyingChange,vi
    if(authError||!data.session)throw new Error('Не удалось войти. Получите новый код в Telegram.');
    void recordRegistrationActivity('signed_in').catch(()=>{});
    signedIn.current=true;clearTelegramChallenge(visitor?.auth_user_id);onVerified?.();
-   if(mounted.current){setCode('');setChallenge(null);setNotice('Открываем книги…');}
+   if(mounted.current){setCode('');setChallenge(null);setNotice('Вход выполнен…');}
   }catch(err){if(mounted.current)setInvalid(err.message);}
   finally{lock.current=false;if(mounted.current){setBusy(false);onVerifyingChange?.(false);}}
  }
  return <div className="telegram-login">
   {challenge&&!expired&&!loading?<a className="telegram-connect" href={challenge.url} rel="noreferrer" onClick={openBot}><span className="telegram-button-label">зайти через Telegram</span></a>:<button className="telegram-connect" type="button" disabled={busy||loading||preparing||paused} onClick={prepare}><span className="telegram-button-label">зайти через Telegram</span></button>}
-  {showCodeCard&&<div className="telegram-code-group"><label className="field-label" htmlFor="login-code">Введите код из Telegram</label><form className="login-code-card" noValidate onSubmit={event=>{event.preventDefault();if(code.length!==CODE_LENGTH){setInvalid('Введите все 6 цифр из Telegram.');return;}verify(code);}}>
+  {showCodeCard&&<div className="telegram-code-group"><label className="field-label" htmlFor="login-code">Введите код из Telegram</label><form className="login-code-card" noValidate onSubmit={event=>{event.preventDefault();if(code.length!==CODE_LENGTH){setInvalid('Введите код полностью.');return;}verify(code);}}>
    <div className="telegram-code-field">
-    <input ref={input} className="input-field" id="login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={CODE_LENGTH} placeholder="000000" value={code} disabled={busy||loading||expired||!challenge||paused} aria-describedby="code-hint auth-message" aria-invalid={codeError} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onChange={event=>{const value=event.target.value.replace(/\D/g,'').slice(0,CODE_LENGTH);setCode(value);setInvalid('');if(value.length===CODE_LENGTH)verify(value);}}/>
-    <span className="telegram-code-digits" aria-hidden="true">{Array.from({length:CODE_LENGTH},(_,index)=><span key={index} className={`code-digit ${index<code.length?'filled':'empty'}${focused&&!busy&&index===Math.min(code.length,CODE_LENGTH-1)?' is-caret':''}`}>{code[index]||'0'}</span>)}</span>
+    <input ref={input} className="input-field" id="login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={CODE_LENGTH} placeholder="000000" value={code} disabled={busy||loading||expired||!challenge||paused} aria-describedby={[expired?'code-hint':null,message?'auth-message':null].filter(Boolean).join(' ')||undefined} aria-invalid={codeError} onFocus={event=>{setFocused(true);syncCaret(event);}} onSelect={syncCaret} onKeyUp={syncCaret} onClick={event=>{const rect=digits.current?.getBoundingClientRect();if(rect?.width){const position=Math.max(0,Math.min(code.length,Math.round((event.clientX-rect.left)/(rect.width/CODE_LENGTH))));event.currentTarget.setSelectionRange(position,position);setCaret(position);}}} onBlur={()=>setFocused(false)} onChange={event=>{const value=event.target.value.replace(/\D/g,'').slice(0,CODE_LENGTH);setCode(value);setCaret(Math.min(value.length,event.target.selectionStart??value.length));setInvalid('');if(value.length===CODE_LENGTH)verify(value);}}/>
+    <span ref={digits} className="telegram-code-digits" aria-hidden="true">{Array.from({length:CODE_LENGTH},(_,index)=><span key={index} className={`code-digit ${index<code.length?'filled':'empty'}`}>{code[index]||'0'}</span>)}{focused&&!busy&&<span className="telegram-code-caret" style={{'--code-caret':caret}}/>}</span>
    </div>
-   <p id="code-hint" className={expired?'code-warning':undefined} role={expired?'status':undefined} aria-live="polite">{expired?'Время истекло. Нажмите «зайти через Telegram», чтобы получить новую ссылку.':'6 цифр. Вход произойдёт автоматически.'}</p>
-   <p id="auth-message" className={invalid||error?'error':''} role="status" aria-live="polite">{message}</p>
-  </form></div>}
+  </form>
+  {(message||expired)&&<div className="auth-feedback-card">
+   {expired&&<p id="code-hint" className="code-warning" role="status">Время истекло. Нажмите «зайти через Telegram», чтобы получить новую ссылку.</p>}
+   {message&&<p id="auth-message" className={invalid||error?'error':''} role={invalid||error?'alert':'status'} aria-live="polite">{message}</p>}
+  </div>}</div>}
  </div>;
 }

@@ -9,6 +9,6 @@ export const applicationActivityTypes=Object.fromEntries(APPLICATION_ACTIVITY_TY
 
 export function applicationActivityEntry(row){
  const actor=row.actor_name||'Система';
- const verbs={book_added:'добавила книгу',book_deleted:'удалила книгу',member_added:'добавила',member_archived:'положила в архив',member_restored:'вернула из архива'};
+ const verbs={book_added:'добавил(а) книгу',book_deleted:'удалил(а) книгу',member_added:'добавил(а)',member_archived:'положил(а) в архив',member_restored:'вернул(а) из архива'};
  return {id:String(row.id),date:row.created_at,label:`${actor} ${verbs[row.event_type]||'— действие'}${row.subject_title?' '+row.subject_title:''}`,detail:null,tone:applicationActivityTypes[row.event_type]?.tone||'gray'};
 }

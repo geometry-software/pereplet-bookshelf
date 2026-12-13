@@ -10,8 +10,8 @@ it('waits for installation before activating a manually found update',async()=>{
  expect(apply).not.toHaveBeenCalled();worker.state='installed';registration.waiting=worker;worker.dispatchEvent(new Event('statechange'));await result;
  expect(apply).toHaveBeenCalledWith(true);expect(reload).not.toHaveBeenCalled();
 });
-it('refreshes the current version if no newer worker is available',async()=>{
- const apply=vi.fn(),reload=vi.fn();await applyAppUpdate(apply,false,{serviceWorker:{getRegistration:async()=>({update:vi.fn().mockResolvedValue()})},reload});expect(reload).toHaveBeenCalledOnce();expect(apply).not.toHaveBeenCalled();
+it('does not reload the current version if no newer worker is available',async()=>{
+ const apply=vi.fn(),reload=vi.fn();const result=await applyAppUpdate(apply,false,{serviceWorker:{getRegistration:async()=>({update:vi.fn().mockResolvedValue()})},reload});expect(result.status).toBe('not_found');expect(reload).not.toHaveBeenCalled();expect(apply).not.toHaveBeenCalled();
 });
 it('preserves the current application on update failure',async()=>{
  const reload=vi.fn();await expect(applyAppUpdate(vi.fn(),false,{serviceWorker:{getRegistration:async()=>({update:async()=>{throw new Error('offline');}})},reload})).rejects.toThrow('offline');expect(reload).not.toHaveBeenCalled();

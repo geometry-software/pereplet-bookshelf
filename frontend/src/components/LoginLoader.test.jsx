@@ -36,20 +36,26 @@ it('starts a hinged page rotation only when the loader opens and keeps a quiet i
   const pages=document.querySelectorAll('.loader-book-page');expect(pages).toHaveLength(3);
   expect(getComputedStyle(pages[0]).animation).toContain('loader-page-turn');
   expect(getComputedStyle(pages[0]).transform).toContain('rotateY');
-  const reduced=[...style.sheet.cssRules].find(rule=>rule.conditionText==='(prefers-reduced-motion: reduce)'&&[...rule.cssRules].some(child=>child.selectorText==='.login-loader[open] .loader-book-page'));
-  const rule=[...reduced.cssRules].find(child=>child.selectorText==='.login-loader[open] .loader-book-page');
-  expect(rule.style.animation).toContain('loader-page-glow');expect(rule.style.animation).not.toBe('none');
+  document.documentElement.dataset.motion='reduced';
+  expect(getComputedStyle(pages[0]).animation).toBe('none');
+  expect(getComputedStyle(pages[0].querySelector('.loader-book-face')).animation).toContain('loader-page-glow');
+  document.documentElement.dataset.motion='full';
+  expect(getComputedStyle(pages[0]).animation).toContain('loader-page-turn');
  }finally{style.remove();}
 });
-it('uses a fixed vertical hinge and a separate angled paper surface',async()=>{
+it('uses a fixed vertical hinge and two rigid paper faces without flattening the 3D container',async()=>{
  const {readFileSync}=await import('node:fs');
  const style=document.createElement('style');style.textContent=readFileSync('frontend/auth.css','utf8');document.head.append(style);
  try{
   render(<LoginLoader active/>);
   const page=document.querySelector('.loader-book-page');
-  expect(page.querySelector('.loader-book-leaf')).toBeTruthy();
+  expect(page.querySelectorAll('.loader-book-face')).toHaveLength(2);
+  expect(getComputedStyle(page.querySelector('.is-back')).backfaceVisibility).toBe('hidden');
+  expect(getComputedStyle(page.querySelector('.loader-book-leaf')).transform).toBe('none');
+  expect(getComputedStyle(page).left).toBe('50%');
   expect(getComputedStyle(page).transformOrigin).toMatch(/^0(?:px)? 50%$/);
   const frames=[...style.sheet.cssRules].find(rule=>rule.name==='loader-page-turn');
-  for(const frame of frames.cssRules)expect(frame.style.transform).toMatch(/^rotateY\(-?\d+deg\)$/);
+  for(const frame of frames.cssRules){expect(frame.style.transform).toMatch(/^rotateY\(-?\d+deg\)$/);expect(frame.style.opacity||'').toBe('');}
+  expect([...frames.cssRules].at(-1).style.transform).toBe('rotateY(-180deg)');
  }finally{style.remove();}
 });

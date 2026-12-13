@@ -63,7 +63,7 @@ export default function useAccount() {
           setAccount(current=>current.userId===userId&&current.blocked?current:{loading: false, userId, visitor:visit.data, profile: profile.data, isAdmin: admin.data === true, error: '', warning});
         }
       } catch {
-        if (alive) setAccount(current=>current.userId===userId&&current.blocked?current:{loading: false, error: 'Не удалось открыть книги. Войдите ещё раз.'});
+        if (alive) setAccount(current=>current.userId===userId&&current.blocked?current:{loading: false, error: 'Не удалось восстановить вход. Попробуйте войти через Telegram ещё раз.'});
       }
     })();
     return () => {alive = false;};

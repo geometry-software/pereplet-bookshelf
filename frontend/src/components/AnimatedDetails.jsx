@@ -1,23 +1,27 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import useMotionPreference from '../hooks/useMotionPreference';
 
-export default function AnimatedDetails({summary,children,className='',defaultOpen=false}){
- const [isExpanded,setIsExpanded]=useState(defaultOpen);
- const root=useRef(null),animation=useRef(null),expanded=useRef(defaultOpen);
+export default function AnimatedDetails({summary,children,className='',defaultOpen=false,open,onOpenChange}){
+ const {reduced}=useMotionPreference();
+ const [internalOpen,setInternalOpen]=useState(defaultOpen);
+ const isExpanded=open??internalOpen;
+ const initialOpen=useRef(isExpanded),root=useRef(null),animation=useRef(null),expanded=useRef(isExpanded);
  useEffect(()=>()=>animation.current?.cancel(),[]);
- function toggle(event){
-  event.preventDefault();
-  const el=root.current,next=!expanded.current;
-  expanded.current=next;setIsExpanded(next);el.dataset.expanded=String(next);
+ useLayoutEffect(()=>{
+  const el=root.current;
+  if(reduced&&animation.current){animation.current.onfinish=null;animation.current.cancel();animation.current=null;el.open=isExpanded;el.style.height='';el.style.overflow='';}
+  if(expanded.current===isExpanded)return;
+  expanded.current=isExpanded;
   const startHeight=el.getBoundingClientRect().height,startPadding=getComputedStyle(el).padding;
-  animation.current?.cancel();
-  if(!el.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){el.open=next;el.style.height='';el.style.overflow='';return;}
-  // Measure both natural states; animate the box while keeping its contents mounted.
-  el.style.height='auto';el.open=next;
+  if(animation.current){animation.current.onfinish=null;animation.current.cancel();}
+  if(!el.animate||reduced){animation.current=null;el.open=isExpanded;el.style.height='';el.style.overflow='';return;}
+  el.style.height='auto';el.open=isExpanded;
   const endHeight=el.getBoundingClientRect().height,endPadding=getComputedStyle(el).padding;
   el.open=true;el.style.height=startHeight+'px';el.style.overflow='hidden';
   const motion=el.animate([{height:startHeight+'px',padding:startPadding},{height:endHeight+'px',padding:endPadding}],{duration:220,easing:'ease-in-out'});
   animation.current=motion;
-  motion.onfinish=()=>{el.open=next;el.style.height='';el.style.overflow='';animation.current=null;};
- }
- return <details ref={root} className={className} open={defaultOpen} data-expanded={isExpanded}><summary onClick={toggle} aria-expanded={isExpanded}>{typeof summary==='function'?summary(isExpanded):summary}</summary>{children}</details>;
+  motion.onfinish=()=>{el.open=isExpanded;el.style.height='';el.style.overflow='';animation.current=null;};
+ },[isExpanded,reduced]);
+ function toggle(event){event.preventDefault();if(open===undefined)setInternalOpen(!isExpanded);onOpenChange?.(!isExpanded);}
+ return <details ref={root} className={className} open={initialOpen.current} data-expanded={isExpanded}><summary onClick={toggle} aria-expanded={isExpanded}>{typeof summary==='function'?summary(isExpanded):summary}</summary>{children}</details>;
 }

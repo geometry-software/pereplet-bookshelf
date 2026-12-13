@@ -1,3 +1,4 @@
+import EmptyState from './EmptyState';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useOutletContext} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
@@ -31,7 +32,7 @@ export default function AdminUsers() {
   <div className="members-table-wrap" aria-busy={state.loading}><table className="members-table"><caption className="sr-only">Участники клуба</caption><thead><tr>{[['display_name','Имя'],['status','Статус'],['district','Район']].map(([key,label])=><th key={key} aria-sort={sort.key===key?(sort.direction==='asc'?'ascending':'descending'):'none'}><button type="button" className="member-sort" onClick={()=>sortBy(key)}>{label}<Icon name={sort.key===key?(sort.direction==='asc'?'chevronUp':'chevronDown'):'sort'}/></button></th>)}</tr></thead>
    <tbody>{sorted.map(member=><tr key={member.user_id}><td><button type="button" className="member-name" aria-haspopup="dialog" aria-label={`Информация: ${member.display_name}`} onClick={()=>setSelected(member)}>{member.display_name}</button></td><td><span className={'member-status '+member.status}>{statusLabel(member)}</span></td><td>{member.district||'—'}</td></tr>)}</tbody>
   </table></div>
-  {!state.users.length&&!state.error&&!state.loading&&<p>Пользователей пока нет.</p>}
+  {!state.users.length&&!state.error&&!state.loading&&<EmptyState/>}
   {selected&&<MemberDialog member={selected} onStatusChange={updated=>{setSelected(updated);setState(current=>({...current,users:current.users.map(member=>member.user_id===updated.user_id?updated:member)}));}} onClose={()=>setSelected(null)}/>}
  </>;
 }

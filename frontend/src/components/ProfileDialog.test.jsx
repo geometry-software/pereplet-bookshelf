@@ -19,11 +19,23 @@ it('validates editable name and district without a request',()=>{
  render(<ProfileDialog profile={{display_name:''}} onSave={vi.fn()} onClose={vi.fn()}/>);
  fireEvent.click(screen.getByRole('button',{name:'сохранить'}));expect(screen.getByLabelText('Имя участника').getAttribute('aria-invalid')).toBe('true');expect(screen.getByRole('combobox',{name:'Район'}).getAttribute('aria-invalid')).toBe('true');expect(supabase.rpc).not.toHaveBeenCalled();
 });
-it('preserves edits between tabs and keeps close and logout on one row',async()=>{
+it('preserves edits, opens activity immediately and keeps logout only in the profile',async()=>{
  supabase.rpc.mockResolvedValue({data:{events:[],has_more:false}});const logout=vi.fn().mockResolvedValue(true);
  render(<ProfileDialog profile={{display_name:'Анна',district_id:'centro'}} onSave={vi.fn()} onClose={vi.fn()} onSignOut={logout}/>);
- fireEvent.change(screen.getByLabelText('Имя участника'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('tab',{name:'приложение'}));await screen.findByText('больше нет элементов');
- const button=screen.getByRole('button',{name:'выйти'});
- const manual=vi.fn();window.addEventListener('pereplet:request-app-update',manual,{once:true});fireEvent.click(screen.getByRole('button',{name:'обновить'}));expect(manual).toHaveBeenCalledOnce();expect(button.previousElementSibling.textContent).toBe('закрыть');expect(screen.queryByText('все участники')).toBeNull();
- fireEvent.click(button);expect(logout).toHaveBeenCalledOnce();fireEvent.click(screen.getByRole('tab',{name:'профиль'}));expect(screen.getByLabelText('Имя участника').value).toBe('Мария');
+ expect(screen.getByRole('button',{name:'выйти'})).toBeTruthy();
+ fireEvent.change(screen.getByLabelText('Имя участника'),{target:{value:'Мария'}});fireEvent.click(screen.getByRole('tab',{name:'приложение'}));await screen.findByText('Пока нет добавленных элементов');
+ expect(screen.queryByRole('button',{name:'выйти'})).toBeNull();
+ expect(screen.getByText('скрыть')).toBeTruthy();expect(screen.queryByRole('combobox',{name:'Анимации'})).toBeNull();
+ const manual=vi.fn();window.addEventListener('pereplet:request-app-update',manual,{once:true});fireEvent.click(screen.getByRole('button',{name:'обновить'}));expect(manual).toHaveBeenCalledOnce();expect(screen.queryByText('все участники')).toBeNull();
+ fireEvent.click(screen.getByRole('tab',{name:'профиль'}));expect(screen.getByLabelText('Имя участника').value).toBe('Мария');
+ fireEvent.click(screen.getByRole('button',{name:'выйти'}));expect(logout).toHaveBeenCalledOnce();
+});
+
+it('shows bulk actions only for the administrator',()=>{
+ const {rerender}=render(<ProfileDialog profile={{display_name:'Анна'}} onClose={vi.fn()} onSave={vi.fn()}/>);
+ expect(screen.queryByRole('tab',{name:'массовые действия'})).toBeNull();
+ rerender(<ProfileDialog profile={{display_name:'Анна'}} isAdmin onClose={vi.fn()} onSave={vi.fn()}/>);
+ fireEvent.click(screen.getByRole('tab',{name:'массовые действия'}));
+ expect(screen.getByRole('button',{name:'изменить районы'})).toBeTruthy();
+ expect(supabase.rpc).not.toHaveBeenCalled();
 });

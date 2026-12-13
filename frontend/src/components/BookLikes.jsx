@@ -1,3 +1,4 @@
+import EmptyState from './EmptyState';
 import {useCallback,useEffect,useId,useRef,useState,useSyncExternalStore} from 'react';
 import AnchoredPopover from './AnchoredPopover';
 import Icon from './Icons';
@@ -7,7 +8,7 @@ import {supabase} from '../lib/supabase';
 import {prepareAvatars} from '../lib/prepareAvatars';
 export function BookLikersPopover({people,anchorRef,id,onClose}){
  return <AnchoredPopover anchorRef={anchorRef} id={id} title="Кому понравилось" onClose={onClose} className="book-likers-popover">
-  {people.length?<ul className="book-likers-list">{people.map(person=><li key={person.user_id}><TelegramAvatar profile={person} size={45} captureOwn={false}/><span>{person.display_name||'Участник'}</span></li>)}</ul>:<p className="book-likes-empty">Пока никто не поставил лайк</p>}
+  {people.length?<ul className="book-likers-list">{people.map(person=><li key={person.user_id}><TelegramAvatar profile={person} size={45} captureOwn={false}/><span>{person.display_name||'Участник'}</span></li>)}</ul>:<EmptyState/>}
  </AnchoredPopover>;
 }
 export default function BookLikes({book,store}){

@@ -19,7 +19,7 @@ afterEach(cleanup);
 it('filters all and my books locally without any additional list loads',async()=>{
  mocks.setBooks([row('one'),row('two','other'),row('draft','reader','pre_published')]);mount();
  await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
- const all=screen.getByRole('button',{name:'Все книги (2)'}),mine=screen.getByRole('button',{name:'Мои (2)'});
+ const all=screen.getByRole('button',{name:'Книги на полке (2)'}),mine=screen.getByRole('button',{name:'Мои (2)'});
  expect(screen.getAllByRole('heading',{level:3}).map(n=>n.textContent)).toEqual(['Книга two','Книга one']);
  const before=mocks.store.load.mock.calls.length;
  for(let i=0;i<3;i++){fireEvent.click(mine);expect(screen.getByText('Ожидает публикации')).toBeTruthy();expect(screen.getByRole('img',{name:/Книжная полка:/}).getAttribute('aria-label')).not.toContain('Книга two');fireEvent.click(all);}
@@ -39,7 +39,7 @@ it('gives the administrator settings on every book and no personal tab',()=>{
 it('restores user sorting when reopening the users page',async()=>{
  supabase.rpc.mockResolvedValue({data:{total:2,users:[{user_id:'a',display_name:'Анна',district:'Zulu',status:'active'},{user_id:'b',display_name:'Вера',district:'Alpha',status:'active'}]}});
  mount({...base,isAdmin:true},'/users');await screen.findByText('Анна',{selector:'.member-name'});fireEvent.click(screen.getByRole('button',{name:'Район'}));fireEvent.click(screen.getByRole('button',{name:'Район'}));
- fireEvent.click(screen.getByRole('button',{name:'Все книги (0)'}));fireEvent.click(screen.getByRole('button',{name:/^Пользователи /}));await screen.findByText('Анна',{selector:'.member-name'});expect(screen.getByRole('columnheader',{name:'Район'}).getAttribute('aria-sort')).toBe('descending');expect(screen.getAllByRole('row')[1].textContent).toContain('Анна');
+ fireEvent.click(screen.getByRole('button',{name:'Книги на полке (0)'}));fireEvent.click(screen.getByRole('button',{name:/^Пользователи /}));await screen.findByText('Анна',{selector:'.member-name'});expect(screen.getByRole('columnheader',{name:'Район'}).getAttribute('aria-sort')).toBe('descending');expect(screen.getAllByRole('row')[1].textContent).toContain('Анна');
 });
 it('finishes users loading even after a failed request and repeated navigation',async()=>{
  let requests=[];supabase.rpc.mockImplementation(name=>name==='bookshelf_all_members'?new Promise(resolve=>requests.push(resolve)):Promise.resolve({data:[]}));
@@ -47,6 +47,6 @@ it('finishes users loading even after a failed request and repeated navigation',
  for(let i=0;i<3;i++){
   await waitFor(()=>expect(requests.length).toBeGreaterThan(0));requests.splice(0).forEach(resolve=>resolve(i===1?{error:new Error('offline')}:{data:{users:[],total:0}}));
   await waitFor(()=>expect(container.querySelector('.login-loader[open]')).toBeNull());
-  if(i<2){fireEvent.click(screen.getByRole('button',{name:'Все книги (0)'}));fireEvent.click(screen.getByRole('button',{name:/^Пользователи /}));}
+  if(i<2){fireEvent.click(screen.getByRole('button',{name:'Книги на полке (0)'}));fireEvent.click(screen.getByRole('button',{name:/^Пользователи /}));}
  }
 });

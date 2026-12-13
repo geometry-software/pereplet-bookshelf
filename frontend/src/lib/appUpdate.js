@@ -9,11 +9,11 @@ function waitForInstall(worker){
   worker.addEventListener('statechange',changed);changed();
  });
 }
-export async function applyAppUpdate(updateServiceWorker,needsUpdate,{serviceWorker=navigator.serviceWorker,reload=()=>window.location.reload()}={}){
- if(needsUpdate){await updateServiceWorker(true);return;}
+export async function applyAppUpdate(updateServiceWorker,needsUpdate,{serviceWorker=navigator.serviceWorker}={}){
+ if(needsUpdate){await updateServiceWorker(true);return {status:'updating'};}
  const registration=await serviceWorker?.getRegistration();
- if(!registration){reload();return;}
+ if(!registration)return {status:'not_found'};
  if(!registration.waiting){await registration.update();await waitForInstall(registration.installing);}
- if(registration.waiting)await updateServiceWorker(true);
- else reload();
+ if(registration.waiting){await updateServiceWorker(true);return {status:'updating'};}
+ return {status:'not_found'};
 }

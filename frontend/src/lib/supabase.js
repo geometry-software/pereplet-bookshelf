@@ -7,7 +7,7 @@ export const supabase = createClient(SUPABASE_URL, publicKey, {
 const messages = {
   'Club access is blocked.':'Ваш аккаунт заархивирован. Обратитесь к администратору.',
   'Too many requests. Please try again in 10 minutes.': 'Слишком много запросов. Попробуйте через 10 минут.',
-  'Enter the six-digit code.': 'Введите код из шести цифр.',
+  'Enter the six-digit code.': 'Введите код полностью.',
   'The code is incorrect or expired. Request a new code if needed.': 'Код неверный или устарел. Проверьте его или получите новый код.',
   'Too many requests. Please try again later.': 'Подождите перед повторным запросом кода.',
   'A visitor session is required. Reload the page.': 'Обновите страницу, чтобы восстановить гостевой вход.',

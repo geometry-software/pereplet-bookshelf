@@ -10,8 +10,9 @@ import ButtonGroup from './ButtonGroup';
 import TelegramProfileField from './TelegramProfileField';
 import ApplicationActivity from './ApplicationActivity';
 import ApplicationInfoField from './ApplicationInfoField';
+import BulkActions from './BulkActions';
 
-export default function ProfileDialog({profile,districts={items:[]},onClose,onSave,onSignOut,signingOut=false}) {
+export default function ProfileDialog({profile,districts={items:[]},onClose,onSave,onSignOut,signingOut=false,isAdmin=false,onBooksChange}) {
  const [tab,setTab]=useState('profile');
  const profilePanel=useRef(null),[dialogHeight,setDialogHeight]=useState(0);
  useLayoutEffect(()=>{
@@ -46,7 +47,7 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
  return <><Dialog style={dialogHeight?{height:`${dialogHeight}px`}:undefined} className="profile-dialog" titleId="profile-title" title="Управление" busy={blocked} onClose={onClose}>
 
 
-  <ButtonGroup label="Управление" id="management" variant="tabs" showLabels value={tab} onChange={setTab} items={[{id:'profile',label:'профиль',icon:'user',disabled:blocked},{id:'application',label:'приложение',icon:'application',disabled:blocked}]}/>
+  <ButtonGroup label="Управление" id="management" variant="tabs" showLabels value={tab} onChange={setTab} items={[{id:'profile',label:'профиль',icon:'user',disabled:blocked},{id:'application',label:'приложение',icon:'application',disabled:blocked},...(isAdmin?[{id:'bulk',label:'массовые действия',icon:'settings',disabled:blocked}]:[])]}/>
   <section ref={profilePanel} role="tabpanel" id="management-profile-panel" aria-labelledby="management-profile-tab" hidden={tab!=='profile'} className="management-panel">
    <TelegramProfileField profile={profile}/>
   <form onSubmit={submit} noValidate>
@@ -55,13 +56,17 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
    <DistrictSelect id="profile-district" items={districts.items} value={district} invalid={Boolean(invalidFields.district)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district||''} customError={invalidFields.customDistrict||''} onChange={value=>{setDistrict(value);clearInvalid('district',Boolean(value));}} customTitle={custom} onCustomChange={value=>{setCustom(value);clearInvalid('customDistrict',Boolean(value.trim()));}} disabled={blocked}/>
    </div>
    {error&&<p className="form-error" role="alert">{error}</p>}
-   <div className="dialog-actions profile-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button><button disabled={blocked}>сохранить</button></div>
+   <div className="dialog-actions profile-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button><div className="profile-save-actions">{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}<button disabled={blocked}>сохранить</button></div></div>
   </form></section>
   <section hidden={tab!=='application'} role="tabpanel" id="management-application-panel" aria-labelledby="management-application-tab" className="management-panel">
    {tab==='application'&&<ApplicationActivity/>}
    {error&&<p className="form-error" role="alert">{error}</p>}
    <ApplicationInfoField disabled={blocked}/>
-   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button>{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}</div>
+   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button></div>
   </section>
+  {isAdmin&&<section hidden={tab!=='bulk'} role="tabpanel" id="management-bulk-panel" aria-labelledby="management-bulk-tab" className="management-panel">
+   {tab==='bulk'&&<BulkActions onBooksChange={onBooksChange}/>}
+   <div className="dialog-actions management-application-actions"><button type="button" className="secondary" onClick={onClose}>закрыть</button></div>
+  </section>}
  </Dialog><LoginLoader active={busy} label="Сохраняем профиль…"/></>;
 }

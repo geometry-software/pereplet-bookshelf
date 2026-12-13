@@ -3,7 +3,9 @@ import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import Bookshelf from './Bookshelf';
 import {readFileSync} from 'node:fs';
 const books=count=>Array.from({length:count},(_,i)=>({id:`book-${i}`,title:`Книга ${i}`,created_at:`2026-12-${String(i+1).padStart(2,'0')}`}));
-afterEach(()=>{cleanup();vi.useRealTimers();});
+const motion=vi.hoisted(()=>({reduced:false}));
+vi.mock('../hooks/useMotionPreference',()=>({default:()=>motion}));
+afterEach(()=>{cleanup();motion.reduced=false;vi.useRealTimers();});
 it('updates the spines and full accessible titles when books are added, renamed or removed',()=>{
  const first={id:'first',title:'Первая книга',created_at:'2026-12-01'};
  const {container,rerender}=render(<Bookshelf books={[first]}/>);
@@ -24,7 +26,7 @@ it('shows only the fifteen freshest books in descending date order',()=>{
  expect(container.querySelectorAll('[data-shelf-surface]')).toHaveLength(1);
 });
 it('uses varied colors and typefaces with all titles reading bottom to top',()=>{
- const {container}=render(<Bookshelf books={books(5)}/>);
+ const {container,rerender}=render(<Bookshelf books={books(5)}/>);
  const titles=[...container.querySelectorAll('[data-spine-title]')];
  const finishes=[...container.querySelectorAll('[data-spine-content] image')].map(node=>node.getAttribute('filter'));
  expect(new Set(finishes).size).toBe(5);
@@ -58,7 +60,7 @@ it('uses actual SVG text measurements when available to keep text inside the spi
  }finally{if(original)SVGElement.prototype.getComputedTextLength=original;else delete SVGElement.prototype.getComputedTextLength;}
 });
 it('keeps one fallen book on the shelf and every other book upright',()=>{
- vi.useFakeTimers();const {container}=render(<Bookshelf books={books(5)}/>);
+ vi.useFakeTimers();const {container,rerender}=render(<Bookshelf books={books(5)}/>);
  expect(container.querySelectorAll('[data-shelf-orientation="horizontal"]')).toHaveLength(0);
  act(()=>vi.advanceTimersByTime(2000));
  const bottom=container.querySelector('[data-stack-level="bottom"]');
@@ -114,4 +116,14 @@ it('widens one shelf for fifteen books without reducing spine sizes',()=>{
  const width15=parseFloat(container.querySelector('.catalog-shelf-illustration').style.getPropertyValue('--shelf-width'));
  expect(width15).toBeGreaterThan(width5);expect(container.querySelectorAll('[data-shelf-surface]')).toHaveLength(1);expect(container.querySelectorAll('[data-shelf-book]')).toHaveLength(15);
  expect([...container.querySelectorAll('[data-shelf-book]')].every(book=>Number(book.dataset.spineWidth)>=36)).toBe(true);
+});
+
+it('can enable the two-second fall after initially respecting reduced motion',()=>{
+ vi.useFakeTimers();motion.reduced=true;
+ const {container,rerender}=render(<Bookshelf books={books(5)}/>);
+ expect(container.querySelectorAll('[data-shelf-orientation="horizontal"]')).toHaveLength(1);
+ act(()=>{motion.reduced=false;rerender(<Bookshelf books={books(5)}/>);});
+ expect(container.querySelectorAll('[data-shelf-orientation="horizontal"]')).toHaveLength(0);
+ act(()=>vi.advanceTimersByTime(1999));expect(container.querySelectorAll('[data-shelf-orientation="horizontal"]')).toHaveLength(0);
+ act(()=>vi.advanceTimersByTime(1));expect(container.querySelectorAll('[data-shelf-orientation="horizontal"]')).toHaveLength(1);
 });
