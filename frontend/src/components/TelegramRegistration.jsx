@@ -50,14 +50,13 @@ export default function TelegramRegistration({loading,error,onVerifyingChange,vi
  }
  return <div className="telegram-login">
   {challenge&&!expired&&!loading?<a className="telegram-connect" href={challenge.url} rel="noreferrer" onClick={openBot}><span className="telegram-button-label">зайти через Telegram</span></a>:<button className="telegram-connect" type="button" disabled={busy||loading||preparing||paused} onClick={prepare}><span className="telegram-button-label">зайти через Telegram</span></button>}
-  {showCodeCard&&<form className="login-code-card" noValidate onSubmit={event=>{event.preventDefault();if(code.length!==CODE_LENGTH){setInvalid('Введите все 6 цифр из Telegram.');return;}verify(code);}}>
-   <label className="field-label" htmlFor="login-code">Код из Telegram</label>
+  {showCodeCard&&<div className="telegram-code-group"><label className="field-label" htmlFor="login-code">Введите код из Telegram</label><form className="login-code-card" noValidate onSubmit={event=>{event.preventDefault();if(code.length!==CODE_LENGTH){setInvalid('Введите все 6 цифр из Telegram.');return;}verify(code);}}>
    <div className="telegram-code-field">
     <input ref={input} className="input-field" id="login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={CODE_LENGTH} placeholder="000000" value={code} disabled={busy||loading||expired||!challenge||paused} aria-describedby="code-hint auth-message" aria-invalid={codeError} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onChange={event=>{const value=event.target.value.replace(/\D/g,'').slice(0,CODE_LENGTH);setCode(value);setInvalid('');if(value.length===CODE_LENGTH)verify(value);}}/>
     <span className="telegram-code-digits" aria-hidden="true">{Array.from({length:CODE_LENGTH},(_,index)=><span key={index} className={`code-digit ${index<code.length?'filled':'empty'}${focused&&!busy&&index===Math.min(code.length,CODE_LENGTH-1)?' is-caret':''}`}>{code[index]||'0'}</span>)}</span>
    </div>
    <p id="code-hint" className={expired?'code-warning':undefined} role={expired?'status':undefined} aria-live="polite">{expired?'Время истекло. Нажмите «зайти через Telegram», чтобы получить новую ссылку.':'6 цифр. Вход произойдёт автоматически.'}</p>
    <p id="auth-message" className={invalid||error?'error':''} role="status" aria-live="polite">{message}</p>
-  </form>}
+  </form></div>}
  </div>;
 }

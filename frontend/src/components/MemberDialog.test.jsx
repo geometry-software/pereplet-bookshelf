@@ -30,7 +30,7 @@ it('renders the requested participant fields, colored membership and collapsed d
 it('requires confirmation, preserves membership and reports a successful block',async()=>{
  const onStatusChange=vi.fn();
  supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_archive_member'?{data:{user_id:'reader',status:'archived',blocked_at:'2026-12-12T10:00:00Z'}}:{data:[]}));
- const {container}=render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'registered',registration_completed_at:'2026-12-01T10:00:00Z'}} onClose={vi.fn()} onStatusChange={onStatusChange}/>);
+ const {container}=render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'registered',registration_completed_at:'2026-12-01T10:00:00Z',approved_at:'2026-12-01T11:00:00Z'}} onClose={vi.fn()} onStatusChange={onStatusChange}/>);
  await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
  fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
  let confirmation=screen.getByRole('dialog',{name:'Архивировать пользователя?'});
@@ -62,12 +62,12 @@ it('keeps the confirmation open after a failed block so it can be retried',async
 it('unblocks a participant and restores the active status in the card and parent list',async()=>{
  const changed=vi.fn();
  supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_restore_member'?{data:{user_id:'reader',status:'registered',blocked_at:null}}:{data:[]}));
- render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'archived',registration_completed_at:'2026-12-01'}} onClose={vi.fn()} onStatusChange={changed}/>);
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'archived',registration_completed_at:'2026-12-01',approved_at:'2026-12-01'}} onClose={vi.fn()} onStatusChange={changed}/>);
  await screen.findByText('ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ');
  fireEvent.click(screen.getByRole('button',{name:'восстановить'}));
  expect((await screen.findByText('Участник восстановлен')).className).not.toContain('snackbar-error');
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_restore_member',{p_user_id:'reader'});
- expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'registered',blocked_at:null}));
+ expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'active',blocked_at:null}));
  expect(screen.getByRole('button',{name:'архивировать'})).toBeTruthy();
  expect(screen.queryByText('Заблокирован')).toBeNull();
 });
@@ -88,4 +88,9 @@ it('keeps the full year and time without the Russian year abbreviation',()=>{
  expect(date).toContain('2026, 07:05');
  expect(date).not.toMatch(/\u0433\./u);
  expect(memberDate(null)).toBe('\u2014');
+});
+it('approves a completed pending member and updates the parent record',async()=>{
+ supabase.rpc.mockImplementation(name=>Promise.resolve(name==='bookshelf_approve_member'?{data:{user_id:'reader',approved_at:'2026-12-12',status:'active'}}:{data:[]}));
+ const changed=vi.fn();render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'telegram_verified',registration_completed_at:'2026-12-11',approved_at:null}} onClose={vi.fn()} onStatusChange={changed}/>);
+ fireEvent.click(screen.getByRole('button',{name:'подтвердить участника'}));await screen.findByText('Участник подтверждён. Книги опубликованы');expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'active',approved_at:'2026-12-12'}));expect(screen.queryByRole('button',{name:'подтвердить участника'})).toBeNull();
 });

@@ -7,7 +7,7 @@ function setup(scope='all') {
   const reads=[], writes=[];
   const channel={on:vi.fn((_type,_filter,callback)=>{if(_filter.table==='книги')event=callback;else invalidate=callback;return channel;}),subscribe:vi.fn(()=>channel)};
   const client={
-    rpc:vi.fn((name,args)=>{if(name==='bookshelf_delete_book'){const d=deferred();writes.push({...d,args});return d.promise;}expect(name).toBe(scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');const d=deferred();reads.push(d);return d.promise;}),
+    rpc:vi.fn((name,args)=>{if(name==='bookshelf_delete_book'){const d=deferred();writes.push({...d,args});return d.promise;}expect(name).toBe(scope==='catalog'?'bookshelf_catalog':scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');const d=deferred();reads.push(d);return d.promise;}),
     realtime:{setAuth:vi.fn().mockResolvedValue()},channel:vi.fn(()=>channel),removeChannel:vi.fn(),
     from:vi.fn(()=>({
       select:fields=>({is:()=>({order:()=>{const d=deferred(); reads.push(d); return d.promise.then(result=>({...result,data:result.data?.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>fields.split(',').includes(key))))}));}})}),
@@ -134,4 +134,11 @@ it('uses independent realtime channel names for all and mine catalogs',async()=>
  const all=setup('all'),mine=setup('mine');cleanups.push(all.stop,mine.stop);
  await vi.waitFor(()=>expect(all.client.channel).toHaveBeenCalled());await vi.waitFor(()=>expect(mine.client.channel).toHaveBeenCalled());
  expect(all.client.channel.mock.calls[0][0]).not.toBe(mine.client.channel.mock.calls[0][0]);
+});
+
+it('loads the shared catalog once and keeps private drafts only for their owner',async()=>{
+ const s=setup('catalog');cleanups.push(s.stop);await vi.waitFor(()=>expect(s.reads).toHaveLength(1));
+ s.reads[0].resolve({data:[{...book,id:'public',owner_user_id:'other',available:true,publication_status:'published'},{...book,id:'own-draft',publication_status:'pre_published'},{...book,id:'hidden',owner_user_id:'other',publication_status:'pre_published'}]});
+ await vi.waitFor(()=>expect(s.store.getSnapshot().loading).toBe(false));expect(s.store.getSnapshot().books.map(row=>row.id)).toEqual(['public','own-draft']);
+ s.event({eventType:'UPDATE',new:{...book,id:'public',owner_user_id:'other',publication_status:'pre_published'}});expect(s.store.getSnapshot().books.map(row=>row.id)).toEqual(['own-draft']);
 });

@@ -5,6 +5,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_a
 ('dddddda2-cccc-4ddd-8eee-0000000000a2','authenticated','authenticated','shelf-reader-test@example.invalid',now(),now(),now());
 select public.bookshelf_register_telegram('dddddda1-cccc-4ddd-8eee-0000000000a1',92000000000101,'shelf_owner_test','Shelf Owner','Shelf','Owner');
 select public.bookshelf_register_telegram('dddddda2-cccc-4ddd-8eee-0000000000a2',92000000000102,'shelf_reader_test','Shelf Reader','Shelf','Reader');
+-- These fixtures represent existing approved members.
+update public.bookshelf_profiles set approved_at=now() where user_id in ('dddddda1-cccc-4ddd-8eee-0000000000a1','dddddda2-cccc-4ddd-8eee-0000000000a2');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"dddddda1-cccc-4ddd-8eee-0000000000a1","role":"authenticated"}',true);
 select public.bookshelf_complete_registration('Shelf Owner','centro');

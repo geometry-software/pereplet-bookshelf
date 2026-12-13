@@ -141,7 +141,7 @@ it('rejects price characters inline, keeps at most three digits and preserves a 
  expect(screen.getByText('допустимы только цифры')).toBeTruthy();
 });
 
-it.each([['одолжу','handshake'],['продам','diamond'],['отдам','hand-helping']])('shows the matching condition icon for %s',(offer_type,icon)=>{
+it.each([['одолжу','handshake'],['продам','gem'],['отдам','hand-helping']])('shows the matching condition icon for %s',(offer_type,icon)=>{
  const {container}=render(<BookGrid books={[{...book,offer_type}]} user={{id:'reader'}} pending={new Set()}/>);
  expect(container.querySelector('.lucide-'+icon)).toBeTruthy();
 });
@@ -210,11 +210,11 @@ it('keeps book field markup the same between editing and creation',()=>{
  expect(screen.queryByText(/Укажите название и язык книги/)).toBeNull();unmount();
  const add=render(<BookForm profile={profile} districts={districts} onSave={vi.fn()} onClose={vi.fn()}/>);
  expect([...add.container.querySelectorAll('section[aria-label="Книга"] input:not([type="radio"])')].map(input=>({id:input.id,className:input.className}))).toEqual(fields);
- expect(screen.getByText(/Укажите название и язык книги/)).toBeTruthy();
+ expect(screen.queryByText(/Укажите название и язык книги/)).toBeNull();
  fireEvent.change(screen.getByLabelText('Название книги'),{target:{value:'Новая книга'}});fireEvent.click(screen.getByLabelText('русский'));fireEvent.click(screen.getByRole('button',{name:'далее'}));
  const back=screen.getByRole('button',{name:'назад'}),next=screen.getByRole('button',{name:'далее'}),cancel=screen.getByRole('button',{name:'закрыть'});
  expect(back.parentElement).toBe(next.parentElement);expect(cancel.parentElement).not.toBe(next.parentElement);
- expect(screen.getByText(/Выберите условия передачи\./)).toBeTruthy();
+ expect(screen.queryByText(/Выберите условия передачи\./)).toBeNull();
 });
 it('hides owner inputs and preserves owner identity when an administrator edits a book',async()=>{
  const save=vi.fn().mockResolvedValue();render(<BookForm book={{...book,district_id:'centro'}} profile={profile} districts={districts} onSave={save} onClose={vi.fn()}/>);

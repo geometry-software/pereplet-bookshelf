@@ -1,1 +1,1 @@
-export const memberStatusLabel=status=>({registered:'Участник клуба',telegram_started:'Telegram · шаг 2',pending:'Регистрация',visitor:'Первый визит · шаг 1',blocked:'Архивирован',archived:'Архивирован'}[status]||'Первый визит · шаг 1');
+export const memberStatusLabel=status=>({registered:'Активен',active:'Активен',telegram_verified:'Ожидает подтверждения',telegram_started:'Telegram · шаг 2',pending:'Регистрация',visitor:'Первый визит · шаг 1',blocked:'Архивирован',archived:'Архивирован'}[status]||'Первый визит · шаг 1');

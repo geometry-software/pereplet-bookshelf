@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import ActivityTracker from './ActivityTracker';
+import ActivityInfo from './ActivityInfo';
 import {applicationActivityEntry as normalize} from '../lib/applicationActivity';
 const merge=(a,b)=>[...new Map([...a,...b].map(row=>[row.id,row])).values()].sort((x,y)=>BigInt(x.id)>BigInt(y.id)?-1:BigInt(x.id)<BigInt(y.id)?1:0);
 export default function ApplicationActivity(){
@@ -23,7 +24,7 @@ export default function ApplicationActivity(){
   }).subscribe();
   return()=>{alive.current=false;supabase.removeChannel(channel);};
  },[]);
- return <ActivityTracker layout="application" title="Активность пользователей" entries={state.entries} emptyText="">
+ return <ActivityTracker layout="application" title={<>Активность пользователей <ActivityInfo/></>} entries={state.entries} emptyText="">
   {state.error&&<p className="form-error" role="alert">{state.error}</p>}
   <div className="activity-pagination">{state.loading?<span className="inline-loading" role="status"><span className="inline-spinner" aria-hidden="true"/>загрузка…</span>:state.error||state.hasMore?<button type="button" className="secondary" onClick={load}>{state.error?'повторить':'загрузить ещё'}</button>:<p className="registration-note">больше нет элементов</p>}</div>
  </ActivityTracker>;
