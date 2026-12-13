@@ -1033,3 +1033,62 @@ label, .field-label, .select-field > label, .book-form-dialog label,
 .book-likers-popover .book-likers-list { margin:0; padding:0; list-style:none; }
 .book-likers-popover .book-likers-list li { font:400 14px/1.5 var(--font-family-base); }
 .loader-book-page { left:calc(50% - 2px); }
+/* Compact layout, one field scale, and identical segmented borders. */
+:root { --layout-gap:20px; --layout-top:8px; }
+@media(max-width:480px) { :root { --layout-gap:12px; --layout-top:4px; } }
+.card-top { margin-bottom:0; }
+dialog.app-dialog { padding-inline:calc(var(--profile-dialog-padding,16px) + 4px); }
+.loader-timeout { padding-inline:calc(var(--profile-dialog-padding,16px) + 4px); }
+.profile-dialog .management-panel { flex:1 1 auto; min-height:0; }
+.profile-dialog .management-application-panel { overflow-y:auto; }
+.application-info-field .application-version { font-size:14px; color:#777; }
+.application-info-field .app-update-button { font-weight:500; }
+.disclosure-field > .field-label { display:flex; align-items:center; gap:4px; }
+.select-trigger, .book-form-dialog .select-trigger, .select-trigger > span, .select-options li { font:400 14px/1.5 var(--font-family-base); }
+.input-field, .book-form-dialog .input-field { padding:8px 12px; font-size:14px; }
+.select-trigger, .book-form-dialog .select-trigger { padding:8px 12px; }
+.select-options li { padding:6px 8px; }
+.input-field-shell { height:var(--control-height); min-width:0; }
+/* A 16px native editor avoids iOS automatic zoom; its rendered text remains 14px. */
+@media(max-width:640px), (hover:none) and (pointer:coarse) {
+ .input-field-shell > .input-field, .book-form-dialog .input-field-shell > .input-field { font-size:16px; width:calc(100% / .875); height:calc(var(--control-height) / .875); min-height:calc(var(--control-height) / .875); padding:calc(8px / .875) calc(12px / .875); transform:scale(.875); transform-origin:top left; border-radius:calc(var(--control-radius) / .875); }
+}
+.button-group-button, .button-group.has-labels .button-group-button, .catalog-toolbar .catalog-modes .button-group-button { border:4px solid transparent; padding-inline:4px; background:transparent; color:var(--primary-black); }
+.button-group-button.is-active, .button-group.has-labels .button-group-button.is-active { border-color:var(--color-primary); background:transparent; color:var(--primary-black); }
+.button-group-button.is-active .app-icon { stroke-width:2.2; }
+.catalog-heading-actions #open-add { border:4px solid var(--color-primary); background:transparent; color:var(--color-primary); }
+.catalog-heading-actions #open-add:hover { background:#e3eeed; filter:none; }
+.catalog-heading-actions #open-add .app-icon { stroke-width:3; }
+.first-book-button { display:block; width:100%; margin-top:var(--section-gap); min-height:var(--control-height); }
+.shelf-state-chip.awaiting-publication, .member-status.telegram_verified { color:#79500c; background:#f4d396; }
+.member-status.active { color:#356244; background:#e5f1e7; }
+.member-status, .membership-chip, .shelf-state-chip, .shelf-removed-chip, .book-card .shelf-state-chip, .card-details .pickup-location { font-weight:500; }
+.card-icon-button:focus, .toolbar-button:focus, .profile-button:focus { outline:none; }
+.card-icon-button:focus-visible, .toolbar-button:focus-visible, .profile-button:focus-visible { outline:none; box-shadow:inset 0 0 0 1px var(--color-primary); }
+.book-card .card-details dd, .book-card .card-details .pickup-location { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+.auth-tagline { font:400 var(--font-size-heading)/1.5 var(--font-family-base); }
+.auth-brand-content { width:100%; display:flex; flex-direction:column; align-items:center; }
+.auth-brand-frame { display:flex; align-items:center; justify-content:center; width:100%; }
+.auth-brand-frame .brand-identity { transform-origin:center center; margin-inline:auto; }
+.telegram-code-group { margin-top:16px; }
+.telegram-code-group > .field-label { text-align:left; margin-bottom:2px; }
+.login-code-card { margin:0; padding:8px 12px; border:var(--field-border); border-radius:var(--control-radius); background:white; }
+.login-code-card .telegram-code-field .input-field, .login-code-card .telegram-code-field .input-field:focus { border:0; background:transparent; box-shadow:none; }
+.login-code-card p, .telegram-login .login-code-card p, .snackbar, .field-error { font:400 14px/1.5 var(--font-family-base); }
+.field-error { line-height:16px; }
+.install-timeline { padding:0; margin:0; list-style:none; }
+.install-timeline li { position:relative; display:grid; grid-template-columns:30px minmax(0,1fr); gap:12px; padding:0 0 20px; }
+.install-timeline li:not(:last-child)::before { content:''; position:absolute; top:30px; bottom:0; left:14px; width:2px; background:#dce8e7; }
+.install-step-number { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#e3eeed; color:var(--color-primary); font:600 14px/1 var(--font-family-base); }
+.install-timeline h3 { margin:2px 0 4px; font:600 14px/1.5 var(--font-family-base); }
+.install-timeline p { margin:0; color:#777; font:400 14px/1.5 var(--font-family-base); }
+.install-language { margin-top:4px; }
+.profile-dialog { display:flex; flex-direction:column; }
+.profile-dialog > .button-group { flex-shrink:0; }
+.profile-dialog .management-panel:not([hidden]) { display:flex; flex-direction:column; overflow-y:auto; }
+.profile-dialog #management-profile-panel > form { display:flex; flex-direction:column; flex:1; }
+.profile-dialog .profile-actions, .profile-dialog .management-application-actions { margin-top:auto; padding-top:16px; }
+body:has(.auth-screen .auth-brand-region) { --auth-page-padding:20px; }
+.telegram-profile-field, .application-info-field { padding:8px 12px; }
+button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline:none; }
+button:focus-visible, a:focus-visible { outline-width:1px; outline-offset:1px; }

@@ -22,14 +22,14 @@ import Snackbar from './Snackbar';
 
 export default function Catalog({user, profile, isAdmin, session, warning, districts,updateProfile}) {
   const [bookScope,setBookScope]=useState('all');
-  const allStore=useMemo(()=>createBookStore(supabase,user.id,isAdmin,'all'),[user.id,isAdmin]);
-  const mineStore=useMemo(()=>createBookStore(supabase,user.id,isAdmin,'mine'),[user.id,isAdmin]);
-  const store=bookScope==='mine'?mineStore:allStore;
-  const {books:allBooks,loading:allLoading}=useSyncExternalStore(allStore.subscribe,allStore.getSnapshot);
-  const myBooks=useSyncExternalStore(mineStore.subscribe,mineStore.getSnapshot).books;
+  const store=useMemo(()=>createBookStore(supabase,user.id,isAdmin,'catalog'),[user.id,isAdmin]);
+  const {books:catalog,pending,loading,error}=useSyncExternalStore(store.subscribe,store.getSnapshot);
+  const approved=Boolean(isAdmin||profile.approved_at);
+  const myBooks=catalog.filter(book=>book.owner_user_id===user.id);
+  const allBooks=isAdmin?catalog:catalog.filter(book=>book.available!==false&&book.publication_status!=='pre_published');
+  const books=!isAdmin&&bookScope==='mine'?myBooks:allBooks;
   const likesStore=useMemo(()=>createBookLikesStore(supabase,user.id),[user.id]);
-  useEffect(()=>likesStore.start(),[likesStore]);
-  const {books, pending, loading, error} = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  useEffect(()=>approved?likesStore.start():undefined,[likesStore,approved]);
   const [dialog, setDialog] = useState(null), [notice, setNotice] = useState(''), [signingOut, setSigningOut] = useState(false);
   const telegramName=profile.display_name?.trim()||profile.telegram_first_name||'Профиль';
   const nameChars=Array.from(telegramName);
@@ -38,7 +38,12 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
   const adminPage=location.pathname==='/users';
   const [routeState,setRouteState]=useState({key:null,loading:true});
   const routeLoading=routeState.key!==location.key||routeState.loading;
-  const [adminInfo,setAdminInfo]=useState({total:0,loading:true});
+  const [adminInfo,setAdminInfo]=useState({total:null,loading:true});
+  useEffect(()=>{
+   if(!isAdmin||adminPage)return;let alive=true;
+   (async()=>{try{const {data,error}=await supabase.rpc('bookshelf_member_count');const total=Number(data);if(alive&&!error&&Number.isSafeInteger(total))setAdminInfo(current=>({...current,total}));}catch{}})();
+   return()=>{alive=false;};
+  },[isAdmin,adminPage,user.id]);
   const [refreshing,setRefreshing]=useState(false),[toast,setToast]=useState('');
   const adminRefresh=useRef(null);
   const registerRefresh=useCallback(fn=>{adminRefresh.current=fn;},[]);
@@ -48,13 +53,12 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
    finally{setRefreshing(false);}
   }
   const [profileOpen,setProfileOpen]=useState(false),[shelfOpen,setShelfOpen]=useState(false);
-  const shelfBooks=(adminPage?allBooks:books).filter(book=>book.available!==false);
+  const shelfBooks=catalog.filter(book=>book.available!==false&&book.publication_status!=='pre_published');
   const addButton = useRef(null), trigger = useRef(null);
   // Refreshing an access token must keep the catalog and its open form in place.
   const token = useRef(session.access_token);
   token.current = session.access_token;
-  useEffect(()=>allStore.start(token.current),[allStore]);
-  useEffect(()=>mineStore.start(token.current),[mineStore]);
+  useEffect(()=>store.start(token.current),[store]);
   useEffect(() => {supabase.realtime.setAuth(session.access_token).catch(() => setNotice('Не удалось обновить подключение. Обновите страницу.'));}, [session.access_token]);
   useEffect(()=>{
     let alive=true,stopWaiting;
@@ -63,12 +67,12 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
       if(adminPage){if(alive)setRouteState({key,loading:false});return;}
       else if(store.getSnapshot().loading){
         await new Promise(resolve=>{stopWaiting=store.subscribe(()=>{if(!store.getSnapshot().loading){stopWaiting?.();resolve();}});});
-      }else await store.load();
+      }
       if(alive)setRouteState({key,loading:false});
     })();
     return()=>{alive=false;stopWaiting?.();};
   },[location.key,adminPage,store]);
-  const close = () => {setDialog(null); queueMicrotask(() => {const el = trigger.current; (el?.isConnected ? el : addButton.current)?.focus();});};
+  const close = () => setDialog(null);
   const open = (kind, book = null) => {
     if (book && !canManageBook(book, user, isAdmin)) return;
     trigger.current = document.activeElement; setDialog({kind, book});
@@ -81,10 +85,10 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     finally {setSigningOut(false);}
   }
   return <><Brand><div className="header-account"><button className="secondary profile-button" title="Профиль" onClick={()=>setProfileOpen(true)}><Icon name="user"/><span title={telegramName}>{buttonName}</span></button></div></Brand>
-    <Bookshelf onOpen={()=>setShelfOpen(true)} books={shelfBooks} loading={(adminPage?allLoading:loading)||districts.loading||routeLoading}/>
+    <Bookshelf onOpen={()=>setShelfOpen(true)} books={shelfBooks} loading={loading||districts.loading||routeLoading}/>
     <section aria-label={adminPage?'Участники':'Каталог книг'}>
       <div className="catalog-toolbar">
-       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={adminPage?'users':bookScope} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:`Книги на полке: ${allBooks.length}`},{id:'mine',label:`Мои: ${myBooks.length}`},...(isAdmin?[{id:'users',label:'Пользователи',icon:'users',hideLabel:true}]:[])]}/>
+       <div className="catalog-toolbar-start"><ButtonGroup label="Разделы" className="catalog-modes" showLabels value={adminPage?'users':isAdmin?'all':bookScope} onChange={mode=>{if(mode==='users')navigate('/users');else{setBookScope(mode);if(adminPage)navigate('/');}}} items={[{id:'all',label:`Все книги (${allBooks.length})`},...(!isAdmin?[{id:'mine',label:`Мои (${myBooks.length})`}]:[]),...(isAdmin?[{id:'users',label:`Пользователи (${adminInfo.total??'…'})`,displayLabel:`(${adminInfo.total??'…'})`,icon:'users'}]:[])]}/>
         <ToolbarButton label="Обновить список" icon="refresh" disabled={refreshing||(adminPage&&adminInfo.loading)} onClick={refresh}/>
        </div>
        <div className="catalog-heading-actions">
@@ -92,8 +96,8 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
        </div>
       </div>
       {adminPage?<Outlet context={{setAdminInfo,registerRefresh}}/>:<>
-      <BookGrid {...{books, user, isAdmin, pending,likesStore}} mine={bookScope==='mine'} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onShelf={book=>open('shelf',book)}/>
-      {!books.length&&!loading&&!error&&<p id="empty" className="empty-books">ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ</p>}
+      <BookGrid {...{books, user, isAdmin, pending,likesStore}} canInteract={approved} mine={!isAdmin&&bookScope==='mine'} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onShelf={book=>open('shelf',book)}/>
+      {!books.length&&!loading&&!error&&(!isAdmin&&bookScope==='mine'?<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить первую книгу</button>:<p id="empty" className="empty-books">ПОКА НЕТ ДОБАВЛЕННЫХ КНИГ</p>)}
       </>}
     </section>
     <CatalogFooter/>

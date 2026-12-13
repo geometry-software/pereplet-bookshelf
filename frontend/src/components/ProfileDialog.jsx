@@ -1,8 +1,7 @@
 import DistrictSelect from './DistrictSelect';
 import {resolveDistrict} from '../lib/districts';
 import InputField from './InputField';
-import FormHint from './FormHint';
-import {useRef,useState} from 'react';
+import {useLayoutEffect,useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import Dialog from './Dialog';
 import Icon from './Icons';
@@ -10,11 +9,16 @@ import LoginLoader from './LoginLoader';
 import ButtonGroup from './ButtonGroup';
 import TelegramProfileField from './TelegramProfileField';
 import ApplicationActivity from './ApplicationActivity';
-import ActivityInfo from './ActivityInfo';
 import ApplicationInfoField from './ApplicationInfoField';
 
 export default function ProfileDialog({profile,districts={items:[]},onClose,onSave,onSignOut,signingOut=false}) {
  const [tab,setTab]=useState('profile');
+ const profilePanel=useRef(null),[dialogHeight,setDialogHeight]=useState(0);
+ useLayoutEffect(()=>{
+  if(tab!=='profile'||!profilePanel.current)return;
+  const measure=()=>{const dialog=profilePanel.current.closest('dialog');if(dialog){const style=getComputedStyle(dialog),height=dialog.scrollHeight+(parseFloat(style.borderTopWidth)||0)+(parseFloat(style.borderBottomWidth)||0);if(height)setDialogHeight(current=>Math.max(current,height));}};
+  measure();const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;observer?.observe(profilePanel.current);return()=>observer?.disconnect();
+ },[tab]);
  const [name,setName]=useState(profile.display_name||'');
  const [district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||'');
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -39,18 +43,17 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
   }catch{setError('Не удалось сохранить профиль. Проверьте подключение и попробуйте ещё раз.');}
   finally{lock.current=false;setBusy(false);}
  }
- return <><Dialog className="profile-dialog" titleId="profile-title" title="Управление" busy={blocked} onClose={onClose}>
+ return <><Dialog style={dialogHeight?{height:`${dialogHeight}px`}:undefined} className="profile-dialog" titleId="profile-title" title="Управление" busy={blocked} onClose={onClose}>
 
 
   <ButtonGroup label="Управление" id="management" variant="tabs" showLabels value={tab} onChange={setTab} items={[{id:'profile',label:'профиль',icon:'user',disabled:blocked},{id:'application',label:'приложение',icon:'application',disabled:blocked}]}/>
-  <section role="tabpanel" id="management-profile-panel" aria-labelledby="management-profile-tab" hidden={tab!=='profile'} className="management-panel">
+  <section ref={profilePanel} role="tabpanel" id="management-profile-panel" aria-labelledby="management-profile-tab" hidden={tab!=='profile'} className="management-panel">
    <TelegramProfileField profile={profile}/>
   <form onSubmit={submit} noValidate>
    <div className="form-stack">
    <InputField label="Имя участника" id="profile-name" invalid={Boolean(invalidFields.name)} error={invalidFields.name||''} required value={name} onChange={event=>{setName(event.target.value);clearInvalid('name',Boolean(event.target.value.trim()));}} maxLength={120} autoComplete="given-name" disabled={blocked}/>
    <DistrictSelect id="profile-district" items={districts.items} value={district} invalid={Boolean(invalidFields.district)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district||''} customError={invalidFields.customDistrict||''} onChange={value=>{setDistrict(value);clearInvalid('district',Boolean(value));}} customTitle={custom} onCustomChange={value=>{setCustom(value);clearInvalid('customDistrict',Boolean(value.trim()));}} disabled={blocked}/>
    </div>
-   <FormHint>Имя и район можно изменить. Фото и аккаунт Telegram сохраняются один раз.</FormHint>
    {error&&<p className="form-error" role="alert">{error}</p>}
    <div className="dialog-actions profile-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button><button disabled={blocked}>сохранить</button></div>
   </form></section>
@@ -58,7 +61,6 @@ export default function ProfileDialog({profile,districts={items:[]},onClose,onSa
    {tab==='application'&&<ApplicationActivity/>}
    {error&&<p className="form-error" role="alert">{error}</p>}
    <ApplicationInfoField disabled={blocked}/>
-   <FormHint>Здесь можно посмотреть последние <strong>действия</strong> <ActivityInfo/> участников, версию приложения и обновить её при необходимости.</FormHint>
    <div className="dialog-actions management-application-actions"><button type="button" className="secondary" disabled={blocked} onClick={onClose}>закрыть</button>{onSignOut&&<button type="button" className="profile-logout" disabled={blocked} onClick={logout}><Icon name="logout"/>выйти</button>}</div>
   </section>
  </Dialog><LoginLoader active={busy} label="Сохраняем профиль…"/></>;

@@ -42,7 +42,7 @@ describe('Telegram login',()=>{
   supabase.auth.verifyOtp.mockResolvedValue({data:{session:{user:{id:'reader'}}}});
   const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
   expect(window.open).not.toHaveBeenCalled();
-  const input=screen.getByLabelText('Код из Telegram');
+  const input=screen.getByLabelText('Введите код из Telegram');
   expect(input.maxLength).toBe(6);expect(input.inputMode).toBe('numeric');
   await user.type(input,'ab01234');expect(input.value).toBe('01234');expect(supabase.auth.verifyOtp).not.toHaveBeenCalled();
   await user.type(input,'5');
@@ -53,7 +53,7 @@ describe('Telegram login',()=>{
  it('restores the code entry after returning from the bot page',async()=>{
   const user=userEvent.setup();const {unmount}=render(<LoginScreen/>);await openLogin(user);
   unmount();render(<LoginScreen/>);
-  expect(screen.getByLabelText('Код из Telegram')).toBeTruthy();
+  expect(screen.getByLabelText('Введите код из Telegram')).toBeTruthy();
   await screen.findByRole('link',{name:'зайти через Telegram'});
   expect(loginRequest).toHaveBeenCalledOnce();
  });
@@ -74,7 +74,7 @@ describe('Telegram login',()=>{
  it('accepts a pasted code and allows correction after failure',async()=>{
   loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
   const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
-  const input=screen.getByLabelText('Код из Telegram');await user.click(input);await user.paste('012345');
+  const input=screen.getByLabelText('Введите код из Telegram');await user.click(input);await user.paste('012345');
   expect(await screen.findByText('Код неверный')).toBeTruthy();expect(input.disabled).toBe(false);
   await user.clear(input);await user.type(input,'654321');
   await waitFor(()=>expect(loginRequest).toHaveBeenLastCalledWith('verify',{id:'challenge',secret:'private',code:'654321'}));
@@ -84,7 +84,7 @@ describe('Telegram login',()=>{
   loginRequest.mockImplementation(action=>action==='start'?Promise.resolve(challenge):new Promise(resolve=>{finishCode=resolve;}));
   supabase.auth.verifyOtp.mockImplementation(()=>new Promise(resolve=>{finishSession=resolve;}));
   const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
-  const input=screen.getByLabelText('Код из Telegram');await user.type(input,'012345');
+  const input=screen.getByLabelText('Введите код из Telegram');await user.type(input,'012345');
   const loader=screen.getByRole('dialog',{name:'Проверяем код…'});
   expect(loader.open).toBe(true);expect(input.disabled).toBe(true);expect(document.body.style.overflow).toBe('hidden');
   expect(fireEvent(loader,new Event('cancel',{cancelable:true}))).toBe(false);
@@ -100,7 +100,7 @@ describe('Telegram login',()=>{
    const link=screen.getByRole('link',{name:'зайти через Telegram'});link.addEventListener('click',event=>event.preventDefault());
    await act(async()=>{fireEvent.click(link);});
    await act(async()=>{await vi.advanceTimersByTimeAsync(600000);});
-   expect(screen.getByLabelText('Код из Telegram').disabled).toBe(true);
+   expect(screen.getByLabelText('Введите код из Telegram').disabled).toBe(true);
    expect(screen.getByRole('button',{name:'зайти через Telegram'}).disabled).toBe(false);
   }finally{vi.useRealTimers();}
  });
@@ -114,12 +114,12 @@ it('records each Telegram click and restores code entry for the same visitor',as
  await user.click(link);await user.click(link);
  expect(loginRequest.mock.calls.filter(([action])=>action==='opened')).toHaveLength(2);
  unmount();render(<LoginScreen visitor={visitor}/>);
- expect(screen.getByLabelText('Код из Telegram')).toBeTruthy();
+ expect(screen.getByLabelText('Введите код из Telegram')).toBeTruthy();
  expect(loginRequest.mock.calls.filter(([action])=>action==='start')).toHaveLength(1);
 });
 it('keeps missing code positions as gray zeros without submitting those placeholders',async()=>{
  const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
- const input=screen.getByLabelText('Код из Telegram');await user.type(input,'0012');
+ const input=screen.getByLabelText('Введите код из Telegram');await user.type(input,'0012');
  const card=input.closest('.login-code-card'),digits=[...card.querySelectorAll('.code-digit')];
  expect(input.value).toBe('0012');expect(digits.map(node=>node.textContent).join('')).toBe('001200');
  expect(digits.slice(0,4).every(node=>node.classList.contains('filled'))).toBe(true);
@@ -132,7 +132,7 @@ it('keeps missing code positions as gray zeros without submitting those placehol
 it('keeps incomplete-code validation and server errors inside the code card',async()=>{
  loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
  const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
- const input=screen.getByLabelText('Код из Telegram'),card=input.closest('form');
+ const input=screen.getByLabelText('Введите код из Telegram'),card=input.closest('form');
  fireEvent.change(input,{target:{value:'1234'}});fireEvent.submit(card);
  expect(card.contains(screen.getByText('Введите все 6 цифр из Telegram.'))).toBe(true);
  expect(input.getAttribute('aria-invalid')).toBe('true');expect(card.classList.contains('has-error')).toBe(false);
@@ -144,5 +144,5 @@ it('places preparation errors inside the Telegram card even before the bot is op
  loginRequest.mockRejectedValue(new Error('Нет подключения'));
  render(<LoginScreen/>);const message=await screen.findByText('Нет подключения');
  expect(message.closest('.login-code-card')).toBeTruthy();
- expect(screen.getByLabelText('Код из Telegram').disabled).toBe(true);
+ expect(screen.getByLabelText('Введите код из Telegram').disabled).toBe(true);
 });

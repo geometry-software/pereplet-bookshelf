@@ -23,7 +23,7 @@ it('cancels back to Telegram and code entry without completing registration',asy
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_record_activity',{p_status:'registration_opened'});
  expect(supabase.rpc).toHaveBeenCalledWith('bookshelf_record_activity',{p_status:'registration_cancelled'});
  link.addEventListener('click',event=>event.preventDefault());await user.click(link);
- await user.type(screen.getByLabelText('Код из Telegram'),'012345');
+ await user.type(screen.getByLabelText('Введите код из Telegram'),'012345');
  await screen.findByRole('dialog',{name:'ура! вы попали в PEREPLET'});
  expect(complete).not.toHaveBeenCalled();
 });

@@ -1,5 +1,4 @@
 import InputField from './InputField';
-import FormHint from './FormHint';
 import OptionField from './OptionField';
 import {useRef,useState} from 'react';
 import Dialog from './Dialog';
@@ -8,7 +7,6 @@ import DistrictSelect from './DistrictSelect';
 import {languages,bookLanguages,bookConditions,normalizeTelegram} from '../lib/books';
 import {resolveDistrict} from '../lib/districts';
 const steps=['Книга','Условия','Район'];
-const stepHints=['Укажите название и язык книги. Автора можно не заполнять.','Выберите условия передачи. Для продажи укажите стоимость.','Выберите район передачи или «Принесу на НГ».'];
 export default function BookForm({book,user,profile,districts={items:[],loading:false,error:''},onSave,onClose,onOpenProfile}) {
  const editing=Boolean(book);
  const [values,setValues]=useState(()=>book?{...book,owner_name:book.owner_name||profile?.display_name||'',loan_term:(book.loan_term||'').replace(/^на\s+/i,'')}:{id:crypto.randomUUID(),title:'',author:'',language:'',owner_name:profile?.display_name||'',offer_type:'',price:'',loan_term:'',district_id:'new-year-event'});
@@ -52,7 +50,7 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
   setInvalidFields(invalid);setError('');
   if(Object.keys(invalid).length){return;}
 
-  if(stages.includes(1)&&!normalizeTelegram(telegram)){setError('Укажите Telegram в профиле перед добавлением книги.');return;}
+  if(stages.includes(1)&&!normalizeTelegram(telegram)){setError('Добавьте имя пользователя в настройках Telegram и войдите снова.');return;}
   if(!editing&&step<2){setStep(step+1);return;}
   saving.current=true;setBusy(true);setError('');
   try {
@@ -72,13 +70,11 @@ export default function BookForm({book,user,profile,districts={items:[],loading:
     <OptionField label="Язык книги" invalid={Boolean(invalidFields.language)} error={invalidFields.language||''} name="language" options={bookLanguages} value={values.language} onChange={value=>change('language',value)} disabled={busy}/>
    </section>}
    {(editing||step===1)&&<section className="book-form-section" aria-label="Условия">
-    {!editing&&!profileTelegram&&<p className="registration-note">Добавьте Telegram в профиле. <button type="button" className="text-button" disabled={busy} onClick={onOpenProfile}>Открыть профиль</button></p>}
     <OptionField label="Условия" invalid={Boolean(invalidFields.offer_type)} error={invalidFields.offer_type||''} name="offer_type" options={bookConditions} value={values.offer_type} onChange={value=>change('offer_type',value)} disabled={busy}/>
     {conditionValue?.id==='price'&&<div className="field"><InputField label={conditionValue.title} id="price" invalid={Boolean(invalidFields.price)} value={values.price||''} onChange={event=>updatePrice(event.target.value)} onKeyDown={event=>{if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/[0-9]/.test(event.key)){event.preventDefault();setPriceError('допустимы только цифры');}}} onPaste={event=>{event.preventDefault();const input=event.currentTarget,raw=event.clipboardData.getData('text');updatePrice((values.price||'').slice(0,input.selectionStart)+raw+(values.price||'').slice(input.selectionEnd));}} error={priceError||invalidFields.price||''} inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3} disabled={busy} required/></div>}
     {conditionValue?.id==='loan_term'&&<div className="field"><InputField id="loan_term" label={<>{conditionValue.title} <span className="optional-field">(необязательно)</span></>} value={values.loan_term||''} onChange={event=>change('loan_term',event.target.value)} maxLength={120} disabled={busy}/></div>}
    </section>}
    {(editing||step===2)&&<section className="book-form-section" aria-label="Район передачи книги"><DistrictSelect includeEvents invalid={Boolean(invalidFields.district_id)} customInvalid={Boolean(invalidFields.customDistrict)} error={invalidFields.district_id||''} customError={invalidFields.customDistrict||''} items={districts.items} value={values.district_id} onChange={value=>change('district_id',value)} customTitle={custom} onCustomChange={changeCustom} disabled={busy||districts.loading}/></section>}
-   {!editing&&<FormHint>{stepHints[step]}</FormHint>}
    {districts.error&&<p className="form-error" role="alert">{districts.error} <button className="text-button" type="button" onClick={districts.refresh}>Повторить</button></p>}
    {error&&<p className="form-error" role="alert">{error}</p>}
    <div className="dialog-actions book-form-actions"><button className="secondary" type="button" disabled={busy} onClick={onClose}>закрыть</button><div className="book-form-primary-actions">{!editing&&step>0&&<button className="secondary" type="button" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>назад</button>}<button disabled={busy||districts.loading||Boolean(districts.error)}>{busy?'сохраняем…':editing||step===2?'сохранить':'далее'}</button></div></div>

@@ -1,11 +1,11 @@
-export const bookFields = 'id,title,author,created_at,deleted_at,available,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,custom_district,catalog_number';
+export const bookFields = 'id,title,author,created_at,deleted_at,available,offer_type,owner_name,telegram_url,price,loan_term,district,language,owner_user_id,district_id,custom_district,catalog_number,publication_status';
 
 // Revision counters keep a slow list request from replacing a newer live event.
 export function createBookStore(client, userId, isAdmin = false, scope = 'all') {
   let rows = new Map(), revisions = new Map(), epoch = 0, request = 0;
   const listeners = new Set(), locks = new Set();
   let snapshot = {books: [], pending: new Set(), loading: true, error: ''};
-  const matches=book=>!book.deleted_at&&(scope==='mine'?book.owner_user_id===userId:book.available!==false);
+  const matches=book=>!book.deleted_at&&(scope==='catalog'?(isAdmin||book.owner_user_id===userId||(book.publication_status!=='pre_published'&&book.available!==false)):scope==='mine'?book.owner_user_id===userId:book.publication_status!=='pre_published'&&book.available!==false);
   const emit = (patch = {}) => {
     snapshot = {...snapshot, books: [...rows.values()], pending: new Set(locks), ...patch};
     listeners.forEach(listener => listener());
@@ -22,7 +22,7 @@ export function createBookStore(client, userId, isAdmin = false, scope = 'all') 
   async function load() {
     const version = ++request, started = epoch, before = new Map(revisions);
     try {
-      const {data, error} = await client.rpc(scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');
+      const {data, error} = await client.rpc(scope==='catalog'?'bookshelf_catalog':scope==='mine'?'bookshelf_my_books':'bookshelf_all_books');
       if (version !== request || started !== epoch) return;
       if (error) throw error;
       const filtered=data.filter(matches);

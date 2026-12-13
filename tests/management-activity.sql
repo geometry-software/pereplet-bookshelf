@@ -4,6 +4,8 @@ select set_config('bookshelf.test_admin',(select user_id::text from public.books
 select set_config('bookshelf.test_baseline',coalesce((select max(id)::text from public.bookshelf_application_events),'0'),true);
 insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_at) values('aaaaaa11-cccc-4ddd-8eee-000000000011','authenticated','authenticated','management-activity-test@example.invalid',now(),now(),now());
 select public.bookshelf_register_telegram('aaaaaa11-cccc-4ddd-8eee-000000000011',95000000000111,'activity_reader_test','Activity Reader','Activity','Reader');
+-- These fixtures represent existing approved members.
+update public.bookshelf_profiles set approved_at=now() where user_id in ('aaaaaa11-cccc-4ddd-8eee-000000000011');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"aaaaaa11-cccc-4ddd-8eee-000000000011","role":"authenticated"}',true);
 do $$ begin

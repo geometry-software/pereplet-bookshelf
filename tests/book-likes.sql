@@ -7,6 +7,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_a
 select public.bookshelf_register_telegram('cccccca1-cccc-4ddd-8eee-0000000000a1',93000000000101,'likes_owner_test','Likes Owner','Likes','Owner');
 select public.bookshelf_register_telegram('cccccca2-cccc-4ddd-8eee-0000000000a2',93000000000102,'likes_reader_test','Likes Reader','Likes','Reader');
 select public.bookshelf_register_telegram('cccccca4-cccc-4ddd-8eee-0000000000a4',93000000000104,'likes_reader_two_test','Likes Reader 2','Likes','Reader 2');
+-- These fixtures represent existing approved members.
+update public.bookshelf_profiles set approved_at=now() where user_id in ('cccccca1-cccc-4ddd-8eee-0000000000a1','cccccca2-cccc-4ddd-8eee-0000000000a2','cccccca4-cccc-4ddd-8eee-0000000000a4');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"cccccca1-cccc-4ddd-8eee-0000000000a1","role":"authenticated"}',true);
 select public.bookshelf_complete_registration('Likes Owner','centro');

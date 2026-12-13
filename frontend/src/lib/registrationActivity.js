@@ -6,7 +6,7 @@ export function readRegistrationActivity(value){
  }catch{return [];}
 }
 const activityLabels={
- first_visit:'Первый визит',page_visit:'Вход на сайт',last_seen:'Последняя активность',
+ admin_verified:'Подтверждён администратором',first_visit:'Первый визит',page_visit:'Вход на сайт',last_seen:'Последняя активность',
  telegram_login_started:'Подготовка входа в Telegram',telegram_requested:'Запрос кода в Telegram',
  telegram_code_sent:'Код отправлен',telegram_delivery_failed:'Ошибка отправки кода',
  verification_submitted:'Ввод кода',verification_failed:'Неверный код',telegram_verified:'Telegram подтверждён',

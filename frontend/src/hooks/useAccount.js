@@ -48,7 +48,7 @@ export default function useAccount() {
           return;
         }
         const [profile, admin] = await Promise.all([
-          supabase.from('bookshelf_profiles').select('user_id,username,telegram_username,telegram_url,telegram_first_name,telegram_last_name,display_name,verified_at,district_id,custom_district,avatar_path,avatar_captured_at,registration_completed_at').eq('user_id', userId).single(),
+          supabase.from('bookshelf_profiles').select('user_id,username,telegram_username,telegram_url,telegram_first_name,telegram_last_name,display_name,verified_at,district_id,custom_district,avatar_path,avatar_captured_at,registration_completed_at,approved_at,approved_by,role').eq('user_id', userId).single(),
           supabase.rpc('bookshelf_is_admin'),
         ]);
         if (profile.error || admin.error || !profile.data?.verified_at) throw new Error();
@@ -72,12 +72,12 @@ export default function useAccount() {
     if(!userId)return;
     let alive=true;
     const block=()=>{if(alive)setAccount(current=>({...current,loading:false,userId,blocked:true,isAdmin:false,error:'Ваш аккаунт заархивирован. Обратитесь к администратору.'}));};
-    const check=()=>{supabase.rpc('bookshelf_is_blocked').then(({data,error})=>{if(error||!alive)return;if(data===true)block();else if(blockedRef.current)setLoginVersion(value=>value+1);}).catch(()=>{});};
+    const check=()=>{supabase.rpc('bookshelf_is_blocked').then(({data,error})=>{if(error||!alive)return;if(data===true)block();else if(blockedRef.current)setLoginVersion(value=>value+1);else if(!isAnonymous){supabase.from('bookshelf_profiles').select('approved_at,approved_by,role,display_name,district_id,custom_district').eq('user_id',userId).single().then(({data})=>{if(alive&&data)setAccount(current=>({...current,profile:{...current.profile,...data}}));}).catch(()=>{});}}).catch(()=>{});};
     const visible=()=>{if(!document.hidden)check();};
     window.addEventListener('focus',check);document.addEventListener('visibilitychange',visible);
-    const channel=supabase.channel?.('bookshelf-access-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'bookshelf_blocks',filter:'user_id=eq.'+userId},block).subscribe();
+    const channel=supabase.channel?.('bookshelf-access-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'bookshelf_blocks',filter:'user_id=eq.'+userId},block).on('postgres_changes',{event:'UPDATE',schema:'public',table:'bookshelf_profiles',filter:'user_id=eq.'+userId},({new:updated})=>{if(alive)setAccount(current=>({...current,profile:{...current.profile,...updated}}));}).subscribe();
     return()=>{alive=false;window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',visible);if(channel)supabase.removeChannel(channel);};
-  },[userId]);
+  },[userId,isAnonymous]);
   const authenticated = Boolean(!account.blocked&&userId && account.userId === userId && Boolean(account.profile?.verified_at) && !account.loading);
   const ready = Boolean(authenticated && account.profile.registration_completed_at && account.profile.district_id);
   const updateProfile = profile => setAccount(current => current.userId === profile.user_id ? {...current, profile} : current);

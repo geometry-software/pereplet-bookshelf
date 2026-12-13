@@ -4,6 +4,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_a
 ('aaaaa202-cccc-4ddd-8eee-000000000202','authenticated','authenticated','fixed-account-b@example.invalid',now(),now(),now());
 select public.bookshelf_register_telegram('aaaaa101-cccc-4ddd-8eee-000000000101',96000000000101,'fixed_account_a','Original Name A','Original','Name A');
 select public.bookshelf_register_telegram('aaaaa202-cccc-4ddd-8eee-000000000202',96000000000202,'fixed_account_b','Original Name B','Original','Name B');
+-- These fixtures represent existing approved members.
+update public.bookshelf_profiles set approved_at=now() where user_id in ('aaaaa101-cccc-4ddd-8eee-000000000101','aaaaa202-cccc-4ddd-8eee-000000000202');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"aaaaa101-cccc-4ddd-8eee-000000000101","role":"authenticated"}',true);
 select public.bookshelf_complete_registration('Editable Club A','centro');
