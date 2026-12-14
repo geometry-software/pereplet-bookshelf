@@ -43,7 +43,7 @@ it('permanently deletes a member and their books only after explicit confirmatio
  render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'active'}} onClose={onClose} onDeleted={onDeleted}/>);
  await screen.findByText('Пока нет добавленных элементов');
  expect(screen.getByRole('button',{name:'удалить'}).className).toContain('profile-logout');
- expect(screen.queryByRole('button',{name:'архивировать'})).toBeNull();
+ expect(screen.getByRole('button',{name:'архивировать'})).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'удалить'}));
  const dialog=screen.getByRole('dialog',{name:'Удалить участника?'});
  expect(within(dialog).getByText('Внимание! Все данные пользователя будут удалены. Это действие безвозвратно.')).toBeTruthy();
@@ -90,10 +90,11 @@ it('keeps the full year and time without the Russian year abbreviation',()=>{
  expect(memberDate(null)).toBe('\u2014');
 });
 
-it.each(['telegram_verified','active','archived'])('keeps membership actions out of the information card: %s',async status=>{
+it.each(['telegram_verified','active','archived'])('shows archive or restore in the information card: %s',async status=>{
  render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status,registration_completed_at:'2026-12-12'}} onClose={vi.fn()}/>);
  await screen.findByText('Пока нет добавленных элементов');
- expect(screen.queryByRole('button',{name:/подтвердить|архивировать|восстановить/})).toBeNull();
+ expect(screen.queryByRole('button',{name:'подтвердить'})).toBeNull();
+ expect(screen.getByRole('button',{name:status==='archived'?'восстановить':'архивировать'})).toBeTruthy();
  expect(screen.getByRole('button',{name:'удалить'})).toBeTruthy();
  expect(screen.queryByRole('button',{name:'закрыть'})).toBeNull();
 });
@@ -115,4 +116,25 @@ it('hides membership before approval and lists exactly the nine tracked registra
  expect(within(popup).getByText('Участник архивирован').className).toContain('tone-gray');
  expect(within(popup).queryByText('Код отправлен')).toBeNull();
  await screen.findByText('Пока нет добавленных элементов');
+});
+
+it('archives from the card, then offers restoration immediately without closing the card',async()=>{
+ const changed=vi.fn();
+ supabase.rpc.mockImplementation(name=>Promise.resolve({data:name==='bookshelf_archive_member'?{status:'archived',blocked_at:'2026-12-14'}:name==='bookshelf_restore_member'?{status:'registered',blocked_at:null}:[]}));
+ render(<MemberDialog member={{user_id:'reader',display_name:'Анна',status:'active',approved_at:'2026-12-12',registration_completed_at:'2026-12-11'}} onClose={vi.fn()} onStatusChange={changed}/>);
+ await screen.findByText('Пока нет добавленных элементов');
+ fireEvent.click(screen.getByRole('button',{name:'архивировать'}));
+ let confirmation=screen.getByRole('dialog',{name:'Архивировать участника?'});
+ expect(supabase.rpc.mock.calls.filter(([name])=>name==='bookshelf_archive_member')).toHaveLength(0);
+ fireEvent.click(within(confirmation).getByRole('button',{name:'архивировать'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Архивировать участника?'})).toBeNull());
+ expect(screen.getByText('Архивирован')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'восстановить'}));
+ confirmation=screen.getByRole('dialog',{name:'Восстановить участника?'});
+ expect(supabase.rpc.mock.calls.filter(([name])=>name==='bookshelf_restore_member')).toHaveLength(0);
+ fireEvent.click(within(confirmation).getByRole('button',{name:'восстановить'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Восстановить участника?'})).toBeNull());
+ expect(screen.getByText('Активный')).toBeTruthy();expect(screen.getByRole('button',{name:'архивировать'})).toBeTruthy();
+ expect(changed).toHaveBeenCalledTimes(2);
+ expect(supabase.rpc).not.toHaveBeenCalledWith('bookshelf_delete_member',expect.anything());
 });

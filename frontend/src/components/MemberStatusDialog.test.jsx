@@ -67,3 +67,12 @@ it.each([
  render(<MemberStatusDialog member={member} onStatusChange={vi.fn()} onClose={vi.fn()}/>);
  expect(screen.queryByRole('dialog')).toBeNull();expect(supabase.rpc).not.toHaveBeenCalled();
 });
+
+it('restores a pending application without granting administrator approval',async()=>{
+ const changed=vi.fn(),close=vi.fn();supabase.rpc.mockResolvedValue({data:{status:'registered',blocked_at:null}});
+ render(<MemberStatusDialog member={{...pending,status:'archived'}} initialAction="restore" onStatusChange={changed} onClose={close}/>);
+ expect(screen.getByRole('dialog',{name:'Восстановить участника?'})).toBeTruthy();expect(supabase.rpc).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'восстановить'}));
+ await waitFor(()=>expect(changed).toHaveBeenCalledWith(expect.objectContaining({status:'telegram_verified',blocked_at:null}),{text:'Участник восстановлен',error:false}));expect(close).toHaveBeenCalledOnce();
+ expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('bookshelf_restore_member',{p_user_id:'reader'});
+});

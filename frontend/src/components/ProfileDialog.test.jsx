@@ -19,18 +19,19 @@ it('validates editable name and district without a request',()=>{
  render(<ProfileDialog profile={{display_name:''}} onSave={vi.fn()} onClose={vi.fn()}/>);
  fireEvent.click(screen.getByRole('button',{name:'сохранить'}));expect(screen.getByLabelText('Имя участника клуба').getAttribute('aria-invalid')).toBe('true');expect(screen.getByRole('combobox',{name:'Байрру'}).getAttribute('aria-invalid')).toBe('true');expect(supabase.rpc).not.toHaveBeenCalled();
 });
-it('preserves edits, moves version to profile and opens the activity feed first in participants',async()=>{
- supabase.rpc.mockResolvedValue({data:{events:[],has_more:false}});const logout=vi.fn().mockResolvedValue(true);
+it('preserves edits, moves version to profile and opens the participant directory first',async()=>{
+ supabase.rpc.mockImplementation(name=>Promise.resolve({data:name==='bookshelf_participants'?[]:{events:[],has_more:false}}));const logout=vi.fn().mockResolvedValue(true);
  render(<ProfileDialog profile={{display_name:'Анна',district_id:'centro',approved_at:'2026-12-01'}} onSave={vi.fn()} onClose={vi.fn()} onSignOut={logout}/>);
  expect(screen.getByRole('button',{name:'выйти'})).toBeTruthy();
  expect(screen.getByRole('group',{name:'Версия'})).toBeTruthy();
  const manual=vi.fn();window.addEventListener('pereplet:request-app-update',manual,{once:true});fireEvent.click(screen.getByRole('button',{name:'обновить'}));expect(manual).toHaveBeenCalledOnce();
  fireEvent.change(screen.getByLabelText('Имя участника клуба'),{target:{value:'Мария'}});
- fireEvent.click(screen.getByRole('tab',{name:'участники'}));await screen.findByText('Пока нет добавленных элементов');
+ fireEvent.click(screen.getByRole('tab',{name:'участники'}));await waitFor(()=>expect(screen.getByRole('group',{name:'Список участников'}).querySelector('.empty-state')).toBeTruthy());
  expect(screen.queryByRole('button',{name:'выйти'})).toBeNull();expect(screen.queryByRole('group',{name:'Версия'})).toBeNull();
- const activity=screen.getByRole('group',{name:/Лента активности/});expect(activity.querySelector('details').dataset.expanded).toBe('true');
- const directory=screen.getByRole('group',{name:'Список участников'});expect(directory.querySelector('details').dataset.expanded).toBe('false');
- fireEvent.click(directory.querySelector('summary'));expect(activity.querySelector('details').dataset.expanded).toBe('false');expect(directory.querySelector('details').dataset.expanded).toBe('true');
+ const activity=screen.getByRole('group',{name:/Лента активности/});expect(activity.querySelector('details').dataset.expanded).toBe('false');
+ const directory=screen.getByRole('group',{name:'Список участников'});expect(directory.querySelector('details').dataset.expanded).toBe('true');
+ expect(document.getElementById('management-participants-panel').firstElementChild).toBe(directory);
+ fireEvent.click(activity.querySelector('summary'));expect(activity.querySelector('details').dataset.expanded).toBe('true');expect(directory.querySelector('details').dataset.expanded).toBe('false');
  fireEvent.click(screen.getByRole('tab',{name:'профиль'}));expect(screen.getByLabelText('Имя участника клуба').value).toBe('Мария');
  fireEvent.click(screen.getByRole('button',{name:'выйти'}));expect(logout).toHaveBeenCalledOnce();
 });

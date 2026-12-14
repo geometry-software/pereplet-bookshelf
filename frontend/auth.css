@@ -1075,11 +1075,11 @@ button:focus-visible, a:focus-visible { outline-width:1px; outline-offset:1px; }
 :root[data-motion="reduced"] .book-like-heart:active svg { transform:none; }
 :root[data-motion="reduced"] .telegram-code-caret { animation:none; }
 .telegram-code-caret { position:absolute; top:50%; left:calc(100% / 6 * var(--code-caret)); width:2px; height:36px; transform:translate(-1px,-50%); background:var(--primary-black); animation:code-caret-blink 1s step-end infinite; }
-.auth-feedback-card { margin-top:var(--profile-dialog-padding); padding:8px 12px; border:var(--field-border); border-radius:var(--control-radius); background:white; text-align:left; }
-.auth-feedback-card p { margin:0; font:400 14px/1.5 var(--font-family-base); color:#777; }
-.auth-feedback-card p + p { margin-top:8px; }
-.auth-feedback-card .error { color:var(--color-error); }
-.auth-feedback-card .code-warning { color:#b26200; }
+.auth-feedback { margin:0; padding:0; border:0; background:transparent; text-align:left; }
+.auth-feedback p { margin:0; font:400 14px/1.5 var(--font-family-base); color:#777; }
+.auth-feedback p + p { margin-top:8px; }
+.auth-feedback .error { color:var(--color-error); }
+.auth-feedback .code-warning { color:#b26200; }
 .button-group-button.is-active, .button-group.has-labels .button-group-button.is-active { background-color:var(--color-primary); color:white; font-weight:600; }
 .button-group-button.is-active .button-group-label { font-weight:600; }
 .catalog-heading-actions #open-add, .app-update-button { color:white; background:var(--color-primary); }
@@ -1103,8 +1103,8 @@ button:focus-visible, a:focus-visible { outline-width:1px; outline-offset:1px; }
 .profile-dialog .application-activity .member-accordion-content { flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 @media(max-height:560px) { .profile-dialog #management-diagnostics-panel { overflow-y:auto; } .profile-dialog .application-activity { flex:0 0 160px; } }
 
-.auth-feedback-card #auth-message { margin:0; font:400 14px/1.5 var(--font-family-base); }
-.auth-feedback-card #code-hint + #auth-message { margin-top:8px; }
+.auth-feedback #auth-message { margin:0; font:400 14px/1.5 var(--font-family-base); }
+.auth-feedback #code-hint + #auth-message { margin-top:8px; }
 
 /* All disclosure widgets use the same surface and field border. */
 .disclosure-field .member-tracker { background:white; border:var(--field-border); }
@@ -1261,7 +1261,7 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 .auth-flow .auth-action-region { min-height:0; width:100%; flex:0 0 auto; }
 .auth-flow .telegram-login { display:flex; flex-direction:column; gap:12px; }
 .auth-flow .telegram-code-group { margin:0; }
-.auth-flow .auth-feedback-card { margin-top:8px; }
+.auth-flow .auth-feedback { margin-top:0; }
 .auth-flow .account-info-field { margin-top:12px; text-align:left; }
 .auth-flow .account-info-content { max-height:min(180px,30svh); overflow-y:auto; overscroll-behavior:contain; }
 .account-info-content ul { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
@@ -1290,9 +1290,13 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 .catalog-shelf-illustration > svg { height:100%; object-fit:contain; }
 /* Management keeps the same compact tabs and fixed profile-based height. */
 .profile-dialog #management-participants-panel { overflow-y:auto; }
-.profile-dialog #management-participants-panel > .application-activity { margin-top:0; }
+.profile-dialog #management-participants-panel > .participant-directory { margin-top:0; }
 .management-panel .participant-directory { margin-top:var(--component-gap); }
-.profile-dialog #management-profile-panel .application-info-group { margin-top:var(--component-gap); margin-bottom:var(--component-gap); }
+/* Equal visible spacing, excluding each editable field's validation slot. */
+.profile-dialog #management-profile-panel { --profile-section-gap:calc(var(--component-gap) + 8px); }
+.profile-dialog #management-profile-panel .telegram-profile-group { margin-bottom:var(--profile-section-gap); }
+.profile-dialog #management-profile-panel .form-stack { gap:max(0px,calc(var(--profile-section-gap) - var(--validation-slot))); }
+.profile-dialog #management-profile-panel .application-info-group { margin-top:max(0px,calc(var(--profile-section-gap) - var(--validation-slot))); margin-bottom:var(--component-gap); }
 .participant-directory .member-accordion-content { max-height:280px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 .participant-directory-list, .participant-shelf-list { list-style:none; padding:0; margin:0; }
 .participant-directory-list { display:flex; flex-direction:column; gap:12px; }
@@ -1306,3 +1310,7 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 .participant-shelf-list { display:flex; flex-direction:column; gap:12px; max-height:60dvh; overflow-y:auto; }
 .participant-shelf-list > li { display:flex; flex-direction:column; overflow-wrap:anywhere; font:400 14px/1.4 var(--font-family-base); }
 .participant-shelf-list .registration-note { margin:0; }
+
+/* Keep the requested breathing room only once Telegram code entry is visible. */
+.auth-screen.auth-flow.has-code, .auth-flow.has-code .telegram-login { gap:32px; }
+.auth-feedback .success { color:var(--color-primary); }

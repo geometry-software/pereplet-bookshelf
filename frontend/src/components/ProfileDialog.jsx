@@ -15,7 +15,7 @@ import ParticipantDirectory from './ParticipantDirectory';
 import AccountInfoField from './AccountInfoField';
 
 export default function ProfileDialog({profile,books=[],districts={items:[]},onClose,onSave,onSignOut,signingOut=false,isAdmin=false,onBooksChange}) {
- const [tab,setTab]=useState('profile'),[diagnosticSection,setDiagnosticSection]=useState('activity');
+ const [tab,setTab]=useState('profile'),[diagnosticSection,setDiagnosticSection]=useState('directory');
  const profilePanel=useRef(null),diagnosticsPanel=useRef(null),[dialogHeight,setDialogHeight]=useState(0);
  const [name,setName]=useState(profile.display_name||'');
  const [district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||'');
@@ -93,8 +93,8 @@ export default function ProfileDialog({profile,books=[],districts={items:[]},onC
   </form></section>
   <section ref={diagnosticsPanel} hidden={tab!=='participants'} role="tabpanel" id="management-participants-panel" aria-labelledby="management-participants-tab" className="management-panel">
    {error&&<p className="form-error" role="alert">{error}</p>}
-   {tab==='participants'&&<ApplicationActivity open={diagnosticSection==='activity'} onOpenChange={open=>setDiagnosticSection(open?'activity':null)}/>}
    {tab==='participants'&&<ParticipantDirectory books={books} canView={Boolean(isAdmin||profile.approved_at)} open={diagnosticSection==='directory'} onOpenChange={open=>setDiagnosticSection(open?'directory':null)}/>}
+   {tab==='participants'&&<ApplicationActivity open={diagnosticSection==='activity'} onOpenChange={open=>setDiagnosticSection(open?'activity':null)}/>}
    <AccountInfoField open={diagnosticSection==='privacy'} onOpenChange={open=>setDiagnosticSection(open?'privacy':null)}/>
   </section>
   {isAdmin&&<section hidden={tab!=='bulk'} role="tabpanel" id="management-bulk-panel" aria-labelledby="management-bulk-tab" className="management-panel">

@@ -7,6 +7,7 @@ import Dialog from './Dialog';
 import DistrictSelect from './DistrictSelect';
 import TelegramAvatar from './TelegramAvatar';
 import LoginLoader from './LoginLoader';
+import AccountInfoField from './AccountInfoField';
 export default function ClubRegistration({profile,districts,onComplete,visitor}) {
  const [open,setOpen]=useState(true),[name,setName]=useState(profile.display_name||''),[district,setDistrict]=useState(profile.district_id||''),[custom,setCustom]=useState(profile.custom_district||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [invalidFields,setInvalidFields]=useState({});
@@ -38,6 +39,7 @@ export default function ClubRegistration({profile,districts,onComplete,visitor})
     <div className="form-stack">
     <InputField label="Имя участника" placeholder="Имя участника" id="member-name" error={invalidFields.name||''} value={name} onChange={event=>{setName(event.target.value);if(event.target.value.trim())setInvalidFields(current=>({...current,name:''}));}} maxLength={120} autoComplete="given-name" disabled={busy} required/>
     <div className="field"><DistrictSelect id="home-district" label="Байрру" placeholder="Ваш адрес" otherLabel="Другой" customLabel="Ваш адрес" customPlaceholder="Ваш адрес" items={districts.items} value={district} error={invalidFields.district||''} customError={invalidFields.customDistrict||''} onChange={value=>{setDistrict(value);setInvalidFields(current=>({...current,district:'',customDistrict:''}));}} customTitle={custom} onCustomChange={value=>{setCustom(value);if(value.trim())setInvalidFields(current=>({...current,customDistrict:''}));}} disabled={busy||districts.loading}/></div>
+    <AccountInfoField/>
     </div>
     {districts.error&&<p className="form-error" role="alert">{districts.error} <button type="button" className="text-button" onClick={districts.refresh}>Повторить</button></p>}
     {error&&<p className="form-error" role="alert">{error}</p>}

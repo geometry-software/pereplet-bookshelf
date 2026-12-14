@@ -45,7 +45,7 @@ export default function TelegramRegistration({loading,error,onVerifyingChange,on
   nextRequestAt.current=time+10000;
   const value={...challenge,opened:true,resendAvailableAt:nextRequestAt.current};saveTelegramChallenge(value,visitor?.auth_user_id);setChallenge(value);setNow(time);setCode('');setCaret(0);setInvalid('');
   if(visitor?.auth_user_id)loginRequest('opened',{id:value.id,secret:value.secret}).catch(()=>{});
-  setNotice('Нажмите «Старт» в боте. Затем вернитесь на сайт и вставьте код из Telegram.');
+  setNotice('Получите код в Telegram и введите его здесь — вход выполнится автоматически.');
  }
  async function verify(value) {
   if(lock.current||loading||!challenge||expired||!/^\d{6}$/.test(value))return;
@@ -67,10 +67,10 @@ export default function TelegramRegistration({loading,error,onVerifyingChange,on
     <input ref={input} className="input-field" id="login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={CODE_LENGTH} placeholder="000000" value={code} disabled={busy||loading||expired||!challenge||paused} aria-describedby={[expired?'code-hint':null,message?'auth-message':null].filter(Boolean).join(' ')||undefined} aria-invalid={codeError} onFocus={event=>{setFocused(true);syncCaret(event);}} onSelect={syncCaret} onKeyUp={syncCaret} onClick={event=>{const rect=digits.current?.getBoundingClientRect();if(rect?.width){const position=Math.max(0,Math.min(code.length,Math.round((event.clientX-rect.left)/(rect.width/CODE_LENGTH))));event.currentTarget.setSelectionRange(position,position);setCaret(position);}}} onBlur={()=>setFocused(false)} onChange={event=>{const value=event.target.value.replace(/\D/g,'').slice(0,CODE_LENGTH);setCode(value);setCaret(Math.min(value.length,event.target.selectionStart??value.length));setInvalid('');if(value.length===CODE_LENGTH)verify(value);}}/>
     <span ref={digits} className="telegram-code-digits" aria-hidden="true">{Array.from({length:CODE_LENGTH},(_,index)=><span key={index} className={`code-digit ${index<code.length?'filled':'empty'}`}>{code[index]||'0'}</span>)}{focused&&!busy&&<span className="telegram-code-caret" style={{'--code-caret':caret}}/>}</span>
    </div>
-  </form>
-  {(message||expired)&&<div className="auth-feedback-card">
+  </form></div>}
+  {(message||expired)&&<div className="auth-feedback">
    {expired&&<p id="code-hint" className="code-warning" role="status">Время истекло. Нажмите «запросить код повторно», чтобы получить новую ссылку.</p>}
-   {message&&<p id="auth-message" className={invalid||error?'error':''} role={invalid||error?'alert':'status'} aria-live="polite">{message}</p>}
-  </div>}</div>}
+   {message&&<p id="auth-message" className={invalid||error?'error':signedIn.current?'success':''} role={invalid||error?'alert':'status'} aria-live="polite">{message}</p>}
+  </div>}
  </div>;
 }

@@ -127,26 +127,26 @@ it('keeps missing code positions as gray zeros without submitting those placehol
  expect(digits.slice(0,4).every(node=>node.classList.contains('filled'))).toBe(true);
  expect(digits.slice(4).every(node=>node.classList.contains('empty'))).toBe(true);
  expect(card.querySelector('.telegram-code-digits').getAttribute('aria-hidden')).toBe('true');
- expect(screen.getByText(/Нажмите «Старт»/).closest('.auth-feedback-card')).toBeTruthy();
- expect(card.contains(screen.getByText(/Нажмите «Старт»/))).toBe(false);
+ expect(screen.getByText(/Получите код в Telegram/).closest('.auth-feedback')).toBeTruthy();
+ expect(card.contains(screen.getByText(/Получите код в Telegram/))).toBe(false);
  expect(screen.queryByText(/6 цифр/)).toBeNull();
  expect(loginRequest.mock.calls.filter(([action])=>action==='verify')).toHaveLength(0);
 });
-it('keeps validation in a separate feedback card below the code field',async()=>{
+it('keeps validation as plain feedback after the code widget',async()=>{
  loginRequest.mockImplementation(async action=>{if(action==='verify')throw new Error('Код неверный');return challenge;});
  const user=userEvent.setup();render(<LoginScreen/>);await openLogin(user);
  const input=screen.getByLabelText('Введите код из Telegram'),card=input.closest('form');
  fireEvent.change(input,{target:{value:'1234'}});fireEvent.submit(card);
- expect(screen.getByText('Введите код полностью.').closest('.auth-feedback-card')).toBe(card.nextElementSibling);
+ expect(screen.getByText('Введите код полностью.').closest('.auth-feedback')).toBe(card.parentElement.nextElementSibling);
  expect(input.getAttribute('aria-invalid')).toBe('true');expect(card.classList.contains('has-error')).toBe(false);
  fireEvent.change(input,{target:{value:'123456'}});
- expect((await screen.findByText('Код неверный')).closest('.auth-feedback-card')).toBe(card.nextElementSibling);
+ expect((await screen.findByText('Код неверный')).closest('.auth-feedback')).toBe(card.parentElement.nextElementSibling);
  expect(document.getElementById('auth-message').closest('form')).toBeNull();
 });
-it('places preparation errors inside the Telegram card even before the bot is opened',async()=>{
+it('places preparation errors after the Telegram widget even before the bot is opened',async()=>{
  loginRequest.mockRejectedValue(new Error('Нет подключения'));
  render(<LoginScreen/>);const message=await screen.findByText('Нет подключения');
- expect(message.closest('.auth-feedback-card')).toBeTruthy();
+ expect(message.closest('.auth-feedback')).toBeTruthy();
  expect(screen.getByLabelText('Введите код из Telegram').disabled).toBe(true);
 });
 
@@ -215,6 +215,6 @@ it('fits the logo into the remaining mobile height and compacts it when code ent
   await openLogin(userEvent.setup());
   expect(screenNode.style.getPropertyValue('--auth-viewport-height')).toBe('692px');
   expect(parseFloat(region.style.height)).toBeLessThan(before);
-  expect(parseFloat(region.style.height)+400+12).toBeLessThanOrEqual(692);
+  expect(parseFloat(region.style.height)+400+32).toBeLessThanOrEqual(692);
  }finally{unmount?.();width.mockRestore();brandWidth.mockRestore();brandHeight.mockRestore();contentHeight.mockRestore();window.innerHeight=originalHeight;document.body.style.padding=originalPadding;}
 });

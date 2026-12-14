@@ -15,6 +15,8 @@ const districts={items:[{id:'centro',title:'Centro'}],loading:false,error:'',ref
 it('cancels back to Telegram and code entry without completing registration',async()=>{
  const user=userEvent.setup(),complete=vi.fn();render(<ClubRegistration profile={profile} districts={districts} onComplete={complete}/>);
  expect(screen.getByRole('dialog',{name:'ура! вы попали в PEREPLET'})).toBeTruthy();
+ expect(screen.getByRole('dialog').querySelector('.form-stack > .account-info-field:last-child')).toBeTruthy();
+ expect(document.querySelector('.auth-action-region .account-info-field')).toBeNull();
  expect(document.querySelector('.profile-avatar-row .telegram-avatar').style.getPropertyValue('--avatar-size')).toBe('92px');
  expect(screen.getByRole('combobox',{name:'Байрру'}).textContent).toBe('Ваш адрес');
  expect(screen.queryByText(/Введите имя и район, чтобы завершить регистрацию/)).toBeNull();

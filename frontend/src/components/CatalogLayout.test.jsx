@@ -96,7 +96,6 @@ it('uses the full cached catalog for another member shelf even while My books is
  supabase.rpc.mockImplementation(name=>Promise.resolve({data:name==='bookshelf_participants'?[{user_id:'other',display_name:'Мария',district_id:'centro'}]:name==='bookshelf_application_activity'?{events:[],has_more:false}:[]}));
  mount();fireEvent.click(screen.getByRole('button',{name:/^Мои:/}));
  fireEvent.click(screen.getByTitle('Профиль'));fireEvent.click(screen.getByRole('tab',{name:'участники'}));
- fireEvent.click(screen.getByRole('group',{name:'Список участников'}).querySelector('summary'));
  const open=await screen.findByRole('button',{name:'Книги на полке: Мария'});
  const calls=supabase.rpc.mock.calls.length,loads=mocks.store.load.mock.calls.length;fireEvent.click(open);
  const dialog=screen.getByRole('dialog',{name:'Книги на полке участника'});
