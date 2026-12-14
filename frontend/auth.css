@@ -1199,7 +1199,7 @@ dialog.app-dialog { border-radius:var(--dialog-radius); }
 dialog.app-dialog.confirmation-dialog { padding:var(--dialog-padding); border-radius:var(--dialog-radius); }
 .app-update-result p { margin:0; font:400 14px/1.5 var(--font-family-base); }
 .app-version-track { display:flex; align-items:center; gap:12px; margin-top:12px; color:var(--primary-black); font:500 14px/1.5 "Courier New",Courier,monospace; }
-.app-version-track > span { padding:4px 8px; border:var(--field-border); border-radius:var(--control-radius); background:white; }
+.app-version-track > :is(span,strong) { padding:4px 8px; border:var(--field-border); border-radius:var(--control-radius); background:white; }
 .app-version-track > .app-icon, .app-version-track > span:last-child { color:var(--color-primary); }
 .app-update-result .app-update-build-note { margin-top:8px; color:#777; font-size:12px; }
 
@@ -1341,3 +1341,19 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 /* Restore normal top spacing now the activity feed is first again. */
 .profile-dialog #management-participants-panel > .application-activity { margin-top:0; }
 .profile-dialog #management-participants-panel > .participant-directory { margin-top:var(--component-gap); }
+
+/* Update proposal and completed outcome have distinct visual states. */
+.app-update-result { --update-state-color:#777; --update-state-background:#f0f1ef; }
+.app-update-result.is-available { --update-state-color:var(--color-primary); --update-state-background:#e9f3f4; }
+.app-update-result.is-success { --update-state-color:#287746; --update-state-background:#eaf5ed; }
+.app-update-result.is-warning { --update-state-color:#b26200; --update-state-background:#fff3df; }
+.app-update-state { display:grid; grid-template-columns:16px minmax(0,1fr); align-items:start; gap:8px; padding:12px; border-radius:var(--control-radius); background:var(--update-state-background); }
+.app-update-state > .app-icon { width:16px; height:16px; margin-top:2px; color:var(--update-state-color); }
+.app-update-result .app-version-track > .app-icon, .app-update-result .app-version-track > :last-child { color:var(--update-state-color); }
+.app-version-track .app-version-target { font-weight:700; }
+
+/* Version actions sit below the description, outside the disclosure chevron rail. */
+.application-version-tracker .application-info-field { flex-direction:column; align-items:flex-start; gap:0; }
+.application-version-tracker .application-info-field > div { max-width:100%; overflow-wrap:anywhere; }
+.application-version-tracker .app-update-button { margin-top:16px; max-width:100%; }
+.registration-preview-notice.is-approved { margin-top:8px; }

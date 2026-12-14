@@ -19,18 +19,18 @@
 
 | Путь | Назначение |
 | --- | --- |
-| `frontend/src/pages/` | Разделы `auth`, `catalog`, `participants`, `management`; локальные компоненты и тесты рядом. |
+| `frontend/src/pages/` | Разделы `auth`, `catalog`, `participants`, `management`; локальные компоненты в папках разделов. |
 | `frontend/src/components/` | `ui` — общие поля, кнопки и диалоги; `shared` — бренд, аватары, район, активность и лоадеры. |
 | `frontend/src/models/`, `api/`, `data/`, `hooks/`, `lib/` | Модели и типы, запросы, обработка данных, React-сценарии и утилиты соответственно. |
 | `frontend/src/features/pwa/` | Установка и обновление приложения. |
 | `supabase/` | Серверный обработчик Telegram и единая текущая SQL-схема. `history/` — архив, не цепочка установки. |
-| `assets/`, `public/`, `scripts/`, `tests/`, `docs/` | Медиа, статические файлы, служебные команды, SQL-проверки и документация. |
+| `assets/`, `public/`, `scripts/`, `tests/`, `docs/` | Медиа, статические файлы, служебные команды, интеграционные проверки данных и документация. |
 
 При разработке переиспользуйте общие компоненты и существующие слои. Подробности: [архитектура](docs/architecture.md), [правила для агентов](AGENTS.md), [схема базы](docs/database-schema.md). Рабочую базу нельзя сбрасывать или устанавливать заново поверх данных.
 
 ## Технологии
 
-JavaScript/JSX, React и React Router; Vite для сборки, Lucide для иконок. Supabase предоставляет PostgreSQL, авторизацию, хранение аватаров и Realtime. Telegram-вход работает через общий обработчик Edge Functions. PWA — `vite-plugin-pwa`; проверки — Vitest и Testing Library. Общие интерфейсы описаны в `.d.ts`.
+JavaScript/JSX, React и React Router; Vite для сборки, Lucide для иконок. Supabase предоставляет PostgreSQL, авторизацию, хранение аватаров и Realtime. Telegram-вход работает через общий обработчик Edge Functions. PWA — `vite-plugin-pwa`; проверки — Vitest. Общие интерфейсы описаны в `.d.ts`.
 
 Полный [список npm-библиотек и версий](docs/npm-libraries.md).
 
@@ -41,6 +41,8 @@ npm ci
 npm run dev
 ```
 
-`npm test` — проверки, `npm run build` — сборка в `dist/` без публикации.
+`npm test` — шесть проверок запросов данных с тестовым Supabase, `npm run build` — сборка в `dist/` без публикации.
 
 [Приложение](https://geometry-software.github.io/pereplet-bookshelf/) · [Публикация](docs/github-pages.md) · [Настройка Telegram](docs/telegram-login.md)
+
+Для вёрстки и текстов тесты не запускаются. Большие дополнительные проверки согласовываются заранее.

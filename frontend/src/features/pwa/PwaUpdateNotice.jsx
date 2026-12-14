@@ -3,6 +3,7 @@ import {useRegisterSW} from 'virtual:pwa-register/react';
 import {version} from '../../../../package.json';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog';
 import Icon from '../../components/ui/Icons';
+import VersionTrack from './VersionTrack';
 import {APP_UPDATE_REQUEST,applyAppUpdate,checkAppUpdate} from '../../lib/appUpdate';
 import {loaderState} from '../../lib/loaderState';
 import {beginAppUpdate,clearAppUpdateAttempt,consumeAppUpdateReceipt} from '../../lib/appUpdateReceipt';
@@ -45,15 +46,24 @@ export default function PwaUpdateNotice(){
  }
  if(loader.blocking||(!needsUpdate&&!requested))return null;
  const label=phase==='checking'?'проверяем…':phase==='updating'?'обновляем…':phase==='intro'?'проверить':report?'обновить опять':result?.available?'обновить':'обновить принудительно';
+ const unchangedUpdate=Boolean(report&&!report.changed&&report.expectedVersion!==report.actualVersion);
+ const dialogTitle=report?(report.changed?'Обновление завершено':unchangedUpdate?'Обновление не завершено':'Приложение перезагружено'):result?(result.available?'Доступно обновление':'Обновление не требуется'):'Обновить приложение';
  const latestInstalled=Boolean(report&&!checkingReport&&result?.available===false&&result?.availableVersion===version);
- return <ConfirmationDialog titleId="app-update-title" title={report?'Результат обновления':'Обновить приложение'} onClose={close} busy={busy} className="app-update-dialog standard-padding" onConfirm={confirm} confirmLabel={label} showConfirm={!report||(!checkingReport&&!latestInstalled)} secondaryAction={report?{label:'закрыть',onClick:close}:null}>
-  {report?<div className="app-update-result" role="status">
-   {report.changed?<><p>Приложение обновлено с версии {report.fromVersion} до версии {report.actualVersion}.</p><div className="app-version-track" aria-label="Результат обновления версии"><span>{report.fromVersion}</span><Icon name="arrowRight"/><span>{report.actualVersion}</span></div></>:<p>После обновления версия не изменилась. Текущая версия: {report.actualVersion}.{report.expectedVersion!==report.actualVersion?` Ожидалась версия ${report.expectedVersion}.`:''}</p>}
-  </div>:!result?<p className="app-update-description">Проверьте наличие новой версии приложения. Текущая версия: {version}.</p>:result.available?<div className="app-update-result" role="status">
-   <p>Доступна новая версия приложения.</p>
-   <div className="app-version-track" aria-label="Обновление версии"><span>{result.currentVersion}</span><Icon name="arrowRight"/><span>{result.availableVersion}</span></div>
+ return <ConfirmationDialog titleId="app-update-title" title={dialogTitle} onClose={close} busy={busy} className="app-update-dialog standard-padding" onConfirm={confirm} confirmLabel={label} showConfirm={!report||(!checkingReport&&!latestInstalled)} secondaryAction={report?{label:'закрыть',onClick:close}:null}>
+  {report?<div className={`app-update-result ${report.changed?'is-success':unchangedUpdate?'is-warning':'is-current'}`} role="status">
+   <div className="app-update-state"><Icon name={unchangedUpdate?'info':'check'}/><p>{report.changed?'Обновление завершено. Можно продолжать пользоваться приложением.':unchangedUpdate?'Новая версия не установилась. Попробуйте обновить приложение ещё раз.':'Перезагрузка завершена. Версия приложения осталась прежней.'}</p></div>
+   <VersionTrack from={report.fromVersion} to={report.changed?report.actualVersion:unchangedUpdate?report.expectedVersion:null} label={report.changed?'Результат обновления версии':unchangedUpdate?'Установленная и ожидаемая версии':'Установленная версия'}/>
+  </div>:!result?<div className="app-update-result is-current">
+   <p className="app-update-description">Проверьте наличие новой версии приложения.</p>
+   <VersionTrack from={version} label="Установленная версия"/>
+  </div>:result.available?<div className="app-update-result is-available" role="status">
+   <div className="app-update-state"><Icon name="cloudUpdate"/><p>Доступна новая версия приложения. Нажмите «обновить», чтобы установить её.</p></div>
+   <VersionTrack from={result.currentVersion} to={result.availableVersion} label="Обновление версии"/>
    {result.currentVersion===result.availableVersion&&<p className="app-update-build-note">Новая сборка той же версии</p>}
-  </div>:<p className="app-update-description" role="status">У вас установлена актуальная версия приложения: {result.currentVersion}.</p>}
+  </div>:<div className="app-update-result is-current" role="status">
+   <div className="app-update-state"><Icon name="check"/><p>У вас установлена актуальная версия приложения. Обновление не требуется.</p></div>
+   <VersionTrack from={result.currentVersion} label="Установленная версия"/>
+  </div>}
   {error&&<p className="form-error" role="alert">{error}</p>}
  </ConfirmationDialog>;
 }

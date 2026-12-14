@@ -61,5 +61,5 @@ export default defineConfig(({command})=>({
     ]},
   },
   build: {outDir: 'dist', rollupOptions: {input: {catalog: 'index.html', auth: 'auth-preview.html'}}},
-  test: {environment: 'jsdom', include: ['frontend/**/*.test.{js,jsx}'], restoreMocks: true},
+  test: {environment: 'node', include: ['tests/integration/**/*.test.js'], restoreMocks: true},
 }));

@@ -3,6 +3,7 @@ import welcomeReader from '../../../../assets/welcome-reader.png';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Outlet,useLocation,useNavigate} from 'react-router-dom';
 import useBookCatalog from '../../hooks/useBookCatalog';
+import useApprovalNotice from '../../hooks/useApprovalNotice';
 import {useAdminInfo,useCatalogRealtime,signOutMember} from '../../hooks/useCatalogSession';
 import {canManageBook} from '../../lib/books';
 import Brand from '../../components/shared/Brand';
@@ -36,6 +37,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
   const modeLabel=(title,mode,count)=>mode==='users'?(activeMode===mode?`${title} ${count}`:title):`${title}: ${count}`;
   const [routeState,setRouteState]=useState({key:null,loading:true});
   const routeLoading=routeState.key!==location.key||routeState.loading;
+  const showApproval=useApprovalNotice(user.id,profile.approved_at,isAdmin,!routeLoading&&!loading);
   const [adminInfo,setAdminInfo]=useAdminInfo(isAdmin,adminPage,user.id);
   const [refreshing,setRefreshing]=useState(false),[toast,setToast]=useState('');
   const adminRefresh=useRef(null);
@@ -85,7 +87,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
        </div>
       </div>
       {adminPage?<Outlet context={{setAdminInfo,registerRefresh,onMemberBooksChange:()=>{void store.load();}}}/>:<>
-      {!isAdmin&&<aside className={`registration-preview-notice${approved?' is-approved':''}`} aria-labelledby="registration-preview-title">
+      {!isAdmin&&(!approved||showApproval)&&<aside className={`registration-preview-notice${approved?' is-approved':''}`} aria-labelledby="registration-preview-title">
        {!approved&&<img className="registration-preview-reader" src={welcomeReader} width="96" height="96" alt="Девушка читает книгу" decoding="async"/>}
        <div className="registration-preview-copy"><h3 id="registration-preview-title">{approved?'Администратор подтвердил регистрацию':<>Привет!<br/>Ты почти попала в pereplet bookshelf.</>}</h3>
        <p>{approved?'Вам доступны все функции приложения.':'Пока тебе доступен список книг в режиме просмотра. Но ты уже можешь добавлять свои книги — они попадут на полку, как только администратор подтвердит твою регистрацию!'}</p></div>
