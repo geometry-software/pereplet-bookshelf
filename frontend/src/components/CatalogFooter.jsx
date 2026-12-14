@@ -2,6 +2,7 @@ import {useEffect,useState,useSyncExternalStore} from 'react';
 import InstallInstructions from './InstallInstructions';
 import {pwaInstall} from '../lib/pwaInstall';
 import Icon from './Icons';
+import {Copyright} from './Brand';
 export default function CatalogFooter(){
  const installPrompt=useSyncExternalStore(pwaInstall.subscribe,pwaInstall.getSnapshot);
  const [instructions,setInstructions]=useState(false);
@@ -19,6 +20,6 @@ export default function CatalogFooter(){
   try{await installPrompt.prompt();await installPrompt.userChoice;}catch{setInstructions(true);}
   finally{pwaInstall.clear();}
  }
- return <><footer className="catalog-footer"><p>pereplet © {new Date().getFullYear()}</p>{!installed&&<button type="button" className="install-app" onClick={()=>setInstructions(true)}><Icon name={apple?'apple':android?'android':'install'}/><span>установить приложение</span></button>}</footer>
+ return <><footer className="catalog-footer"><p><Copyright/></p>{!installed&&<button type="button" className="install-app" onClick={()=>setInstructions(true)}><Icon name={apple?'apple':android?'android':'install'}/><span>установить приложение</span></button>}</footer>
  {instructions&&<InstallInstructions device={appleMobile?'apple-mobile':apple?'apple-desktop':'android'} onClose={()=>setInstructions(false)} onInstall={installPrompt&&!apple?install:undefined}/>}</>;
 }

@@ -1,4 +1,5 @@
 import EmptyState from './EmptyState';
+import welcomeReader from '../../../assets/welcome-reader.png';
 import {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {Outlet,useLocation,useNavigate} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
@@ -100,11 +101,12 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
       </div>
       {adminPage?<Outlet context={{setAdminInfo,registerRefresh,onMemberBooksChange:()=>{void store.load();}}}/>:<>
       {!approved&&<aside className="registration-preview-notice" aria-labelledby="registration-preview-title">
-       <h3 id="registration-preview-title">Здравствуйте! Добро пожаловать в pereplet</h3>
+       <div className="registration-preview-heading"><img src={welcomeReader} width="160" height="160" alt="Девушка читает книгу" decoding="async"/><h3 id="registration-preview-title">Здравствуйте!<br/>Добро пожаловать в PEREPLET</h3></div>
        <p>Вы прошли регистрацию. Сейчас вам доступны просмотр книг участников и добавление своих книг в режиме предпросмотра. Вы уже можете начинать добавлять книги: до подтверждения они видны только вам и администратору. Когда администратор подтвердит ваше участие, вам станут доступны все функции, а ваши книги появятся на общей полке.</p>
       </aside>}
       <BookGrid {...{books, user, isAdmin, pending,likesStore}} canInteract={approved} mine={!isAdmin&&bookScope==='mine'} districts={districts.items} onEdit={book => open('form', book)} onDelete={book => open('delete', book)} onShelf={book=>open('shelf',book)}/>
-      {!books.length&&!loading&&!error&&<><EmptyState id="empty"/>{!isAdmin&&bookScope==='mine'&&<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить первую книгу</button>}</>}
+      {!books.length&&!loading&&!error&&<EmptyState id="empty"/>}
+      {!isAdmin&&bookScope==='mine'&&<button type="button" className="first-book-button" onClick={()=>open('form')}>добавить книгу</button>}
       </>}
     </section>
     <CatalogFooter/>
@@ -113,7 +115,7 @@ export default function Catalog({user, profile, isAdmin, session, warning, distr
     {dialog?.kind === 'delete' && <DeleteBookDialog book={dialog.book} onDelete={store.remove} onClose={close}/>}
     {dialog?.kind === 'shelf' && <ShelfBookDialog book={dialog.book} onSave={store.setOnShelf} onClose={close}/>}
     <LoginLoader active={pending.size>0||signingOut||refreshing||routeLoading||(adminPage?adminInfo.loading:loading)} label={signingOut?'Выходим…':routeLoading||refreshing?'Загружаем список…':'Сохраняем изменения…'}/>
-    {profileOpen&&<ProfileDialog {...{profile,districts,isAdmin}} onBooksChange={async()=>{if(!await store.load())throw new Error('Refresh failed');}} onClose={()=>setProfileOpen(false)} onSave={async updated=>{updateProfile(updated);await store.load();}} onSignOut={signOut} signingOut={signingOut}/>}
+    {profileOpen&&<ProfileDialog {...{profile,districts,isAdmin}} books={catalog} onBooksChange={async()=>{if(!await store.load())throw new Error('Refresh failed');}} onClose={()=>setProfileOpen(false)} onSave={async updated=>{updateProfile(updated);await store.load();}} onSignOut={signOut} signingOut={signingOut}/>}
     {toast&&<Snackbar key={toast} onClose={()=>setToast('')}>{toast}</Snackbar>}
   </>;
 }

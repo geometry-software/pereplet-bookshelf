@@ -66,3 +66,29 @@ A verified Telegram session with incomplete club registration stays on the welco
 `tests/club-membership.sql` checks registration, pending-account restrictions, member privacy, admin access, book ownership and preservation of the club name on later Telegram logins. The migration plus these tests were exercised in one transaction and rolled back before applying the migration. The live schema was then checked separately: both profile fields and the registration function exist; all 19 books and the existing profile remain; no test profiles remain.
 
 The current frontend unit tests and production build pass. Browser automation was not used. A real Telegram code exchange was not repeated during this repair.
+
+## Code-entry layout and resend cooldown
+
+When code entry is visible, LoginScreen centers the logo, Telegram action and code
+widget as one compact group. Available height follows VisualViewport changes;
+the logo shrinks to the space left by the controls. The information disclosure
+has its own scroll area when expanded, so long explanatory text does not expand
+the initial login layout indefinitely. Very small viewports still allow normal
+page scrolling rather than clipping essential controls.
+
+The Telegram action becomes «запросить код повторно». A real disabled button
+shows a ten-second countdown. The absolute resend deadline is stored with the
+visitor-specific local challenge, so returning from Telegram or reloading does
+not restart or bypass it. This is an interface cooldown, not a replacement for
+server authorization or validation. An expired challenge is replaced and opened
+in the same tab on one click, without an empty tab.
+
+The first profile form uses «Имя участника», «Байрру», the placeholder «Ваш адрес»,
+«Другой» and «Создать профиль». The avatar diameter is 92px. Labels are presentation
+only: district IDs and the stored profile model are unchanged.
+
+AccountInfoField is shared by login and diagnostics. Its four points describe
+account creation, Telegram/Supabase authentication, actual stored data (including
+coarse first-visit location through IPWhois) and the purpose of processing plus
+third-party service boundaries. It does not promise complete security or waive
+statutory rights.

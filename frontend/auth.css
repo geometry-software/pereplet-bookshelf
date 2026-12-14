@@ -1228,7 +1228,7 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 .button-group.has-labels .button-group-button.is-active,
 .catalog-toolbar .catalog-modes .button-group-button.is-active { padding-inline:10px; }
 
-.registration-preview-notice { margin:0 0 var(--layout-gap); padding:16px; border:2px solid #d99034; border-radius:var(--control-radius); background:var(--color-surface); color:var(--primary-black); }
+.registration-preview-notice { margin:0 0 var(--layout-gap); padding:20px; border:1px solid #c9e2dc; border-radius:16px; background:linear-gradient(145deg,#edf7f2,#f4f8f4); box-shadow:0 4px 16px rgb(66 127 138 / 7%); color:var(--primary-black); }
 .registration-preview-notice h3 { margin:0 0 8px; font:600 var(--font-size-heading)/1.4 var(--font-family-base); }
 .registration-preview-notice p { margin:0; color:#777; font:400 14px/1.5 var(--font-family-base); }
 
@@ -1253,3 +1253,56 @@ dialog.app-dialog.confirmation-dialog.standard-padding { padding:var(--dialog-pa
 .install-instructions-group { margin-top:var(--component-gap); }
 .install-instructions-field { padding:12px; border:var(--field-border); border-radius:var(--control-radius); background:white; }
 .install-instructions-field .install-timeline li:last-child { padding-bottom:0; }
+
+.input-field::placeholder { color:#999; opacity:1; }
+.select-trigger.is-placeholder > span { color:#999; }
+.auth-screen.auth-flow { min-height:var(--auth-viewport-height,calc(100svh - 2 * var(--auth-page-padding))); display:flex; flex-direction:column; justify-content:center; gap:12px; }
+.auth-flow .auth-brand-region { min-height:0; flex:0 0 auto; }
+.auth-flow .auth-action-region { min-height:0; width:100%; flex:0 0 auto; }
+.auth-flow .telegram-login { display:flex; flex-direction:column; gap:12px; }
+.auth-flow .telegram-code-group { margin:0; }
+.auth-flow .auth-feedback-card { margin-top:8px; }
+.auth-flow .account-info-field { margin-top:12px; text-align:left; }
+.auth-flow .account-info-content { max-height:min(180px,30svh); overflow-y:auto; overscroll-behavior:contain; }
+.account-info-content ul { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+.account-info-content li { display:grid; grid-template-columns:25% minmax(0,75%); align-items:start; }
+.account-info-content li > .app-icon { justify-self:center; margin-top:2px; width:24px; height:24px; color:var(--color-primary); }
+.account-info-content p { margin:0; color:#777; font:400 14px/1.5 var(--font-family-base); }
+.account-info-content strong { color:var(--primary-black); font-weight:500; }
+.management-panel .account-info-field { margin-top:var(--component-gap); }
+.telegram-connect:disabled { cursor:default; opacity:.6; }
+#root:has(.auth-flow), .auth-main:has(.auth-flow) { min-height:var(--auth-flow-height,calc(100svh - 2 * var(--auth-page-padding))); }
+.auth-main:has(.auth-flow) { margin-block:0; }
+.account-info-content { max-height:min(360px,40dvh); overflow-y:auto; overscroll-behavior:contain; }
+.auth-flow .telegram-button-label { white-space:normal; }
+
+.registration-preview-heading { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+.registration-preview-heading img { display:block; width:160px; height:160px; object-fit:contain; }
+.registration-preview-heading h3 { margin-bottom:12px; }
+.catalog-footer, .site-credit { color:var(--color-credit,#777); font:400 12px/1.5 var(--font-family-base); }
+.catalog-footer .site-credit-text, .site-credit .site-credit-text { color:var(--color-credit,#777); font:400 12px/1.5 var(--font-family-base); }
+.first-book-button { border:0; outline:2px solid var(--color-primary); outline-offset:-2px; color:var(--color-primary); background:transparent; }
+.application-info-field .app-update-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.activity-tracker .activity-timeline .tone-primary::before, .activity-info-popover .tone-primary::before { background:var(--color-primary); }
+
+/* The empty, loading and populated shelf reserve identical vertical space. */
+.catalog-shelf-illustration { height:105px; min-height:105px; aspect-ratio:auto; flex-shrink:0; align-items:flex-end; }
+.catalog-shelf-illustration > svg { height:100%; object-fit:contain; }
+/* Management keeps the same compact tabs and fixed profile-based height. */
+.profile-dialog #management-participants-panel { overflow-y:auto; }
+.profile-dialog #management-participants-panel > .application-activity { margin-top:0; }
+.management-panel .participant-directory { margin-top:var(--component-gap); }
+.profile-dialog #management-profile-panel .application-info-group { margin-top:var(--component-gap); margin-bottom:var(--component-gap); }
+.participant-directory .member-accordion-content { max-height:280px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.participant-directory-list, .participant-shelf-list { list-style:none; padding:0; margin:0; }
+.participant-directory-list { display:flex; flex-direction:column; gap:12px; }
+.participant-directory-row { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:8px; align-items:center; height:40px; max-height:40px; }
+.participant-directory-identity { min-width:0; display:flex; flex-direction:column; gap:0; font:400 14px/20px var(--font-family-base); }
+.participant-directory-identity > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; line-height:20px; }
+.participant-directory-actions { display:flex; align-items:center; gap:4px; }
+.participant-directory-actions > :is(button,a) { display:inline-flex; align-items:center; justify-content:center; width:28px; height:32px; min-height:0; padding:0; border:0; border-radius:var(--control-radius); background:transparent; color:var(--color-primary); cursor:pointer; text-decoration:none; }
+.participant-directory-actions > :is(button,a):hover { background:#e8f3f1; }
+.participant-directory-actions > button:disabled { opacity:.4; cursor:default; }
+.participant-shelf-list { display:flex; flex-direction:column; gap:12px; max-height:60dvh; overflow-y:auto; }
+.participant-shelf-list > li { display:flex; flex-direction:column; overflow-wrap:anywhere; font:400 14px/1.4 var(--font-family-base); }
+.participant-shelf-list .registration-note { margin:0; }

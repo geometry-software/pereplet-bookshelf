@@ -15,3 +15,6 @@ it('uses inclusive verbs for every actor name',()=>{
 it('shows permanent member deletion as a red activity',()=>{
  expect(applicationActivityEntry({id:4,event_type:'member_deleted',actor_name:'Вера',subject_title:'Анна'})).toMatchObject({label:'Вера удалил(а) участника Анна',tone:'red'});
 });
+it('shows administrator-led membership additions in primary teal with inclusive wording',()=>{
+ expect(applicationActivityEntry({id:5,event_type:'member_added',actor_name:'Вера',subject_title:'Анна'})).toMatchObject({label:'Вера добавил(а) Анна',tone:'primary'});
+});

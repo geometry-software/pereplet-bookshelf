@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 import LoginScreen from './LoginScreen';
 vi.mock('../lib/supabase',()=>({loginRequest:vi.fn(),supabase:{auth:{verifyOtp:vi.fn()}}}));
 import {loginRequest,supabase} from '../lib/supabase';
+vi.mock('../lib/telegramNavigation',()=>({navigateToTelegram:vi.fn()}));
+import {navigateToTelegram} from '../lib/telegramNavigation';
 const challenge={id:'challenge',secret:'private',bot_url:'https://t.me/pereplet_bookshelf_bot?start=challenge',expires_in:600};
 beforeAll(()=>{
  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
@@ -54,7 +56,7 @@ describe('Telegram login',()=>{
   const user=userEvent.setup();const {unmount}=render(<LoginScreen/>);await openLogin(user);
   unmount();render(<LoginScreen/>);
   expect(screen.getByLabelText('Введите код из Telegram')).toBeTruthy();
-  await screen.findByRole('link',{name:'зайти через Telegram'});
+  expect(screen.getByRole('button',{name:/запросить код повторно \(10\)/}).disabled).toBe(true);
   expect(loginRequest).toHaveBeenCalledOnce();
  });
  it('keeps retry available after a preparation error',async()=>{
@@ -101,7 +103,7 @@ describe('Telegram login',()=>{
    await act(async()=>{fireEvent.click(link);});
    await act(async()=>{await vi.advanceTimersByTimeAsync(600000);});
    expect(screen.getByLabelText('Введите код из Telegram').disabled).toBe(true);
-   expect(screen.getByRole('button',{name:'зайти через Telegram'}).disabled).toBe(false);
+   expect(screen.getByRole('button',{name:'запросить код повторно'}).disabled).toBe(false);
   }finally{vi.useRealTimers();}
  });
 });
@@ -112,7 +114,7 @@ it('records each Telegram click and restores code entry for the same visitor',as
  const link=await screen.findByRole('link',{name:'зайти через Telegram'});
  link.addEventListener('click',event=>event.preventDefault());
  await user.click(link);await user.click(link);
- expect(loginRequest.mock.calls.filter(([action])=>action==='opened')).toHaveLength(2);
+ expect(loginRequest.mock.calls.filter(([action])=>action==='opened')).toHaveLength(1);
  unmount();render(<LoginScreen visitor={visitor}/>);
  expect(screen.getByLabelText('Введите код из Telegram')).toBeTruthy();
  expect(loginRequest.mock.calls.filter(([action])=>action==='start')).toHaveLength(1);
@@ -157,4 +159,62 @@ it('places the caret after the sixth digit and follows editing selection after a
  input.setSelectionRange(2,2);fireEvent.select(input);
  expect(container.querySelector('.telegram-code-caret').style.getPropertyValue('--code-caret')).toBe('2');
  fireEvent.blur(input);expect(container.querySelector('.telegram-code-caret')).toBeNull();
+});
+
+it('disables resending for ten seconds, counts down and preserves the deadline after remount',async()=>{
+ vi.useFakeTimers();
+ try{
+  const visitor={auth_user_id:'visitor-countdown'};
+  const {unmount,container}=render(<LoginScreen visitor={visitor}/>);await act(async()=>{});
+  const link=screen.getByRole('link',{name:'зайти через Telegram'});link.addEventListener('click',event=>event.preventDefault());
+  fireEvent.click(link);
+  expect(screen.getByRole('button',{name:'запросить код повторно (10)'}).disabled).toBe(true);
+  expect(container.querySelector('.auth-screen').classList.contains('has-code')).toBe(true);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(3000);});
+  expect(screen.getByRole('button',{name:'запросить код повторно (7)'}).disabled).toBe(true);
+  unmount();render(<LoginScreen visitor={visitor}/>);
+  expect(screen.getByRole('button',{name:'запросить код повторно (7)'}).disabled).toBe(true);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(7000);});
+  fireEvent.change(screen.getByLabelText('Введите код из Telegram'),{target:{value:'12'}});
+  const retry=screen.getByRole('link',{name:'запросить код повторно'});retry.addEventListener('click',event=>event.preventDefault());
+  fireEvent.click(retry);fireEvent.click(retry);
+  expect(screen.getByRole('button',{name:'запросить код повторно (10)'}).disabled).toBe(true);
+  expect(screen.getByLabelText('Введите код из Telegram').value).toBe('');
+  expect(loginRequest.mock.calls.filter(([action])=>action==='opened')).toHaveLength(2);
+  expect(window.open).not.toHaveBeenCalled();
+ }finally{vi.useRealTimers();}
+});
+
+it('prepares and opens a fresh Telegram link in one click after expiration',async()=>{
+ vi.useFakeTimers();
+ try{
+  let requests=0;
+  loginRequest.mockImplementation(async action=>action==='start'?{...challenge,id:++requests===1?'challenge':'fresh',bot_url:`https://t.me/pereplet_bookshelf_bot?start=${requests===1?'challenge':'fresh'}`}:{ok:true});
+  render(<LoginScreen/>);await act(async()=>{});
+  const first=screen.getByRole('link',{name:'зайти через Telegram'});first.addEventListener('click',event=>event.preventDefault());fireEvent.click(first);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(600000);});
+  await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'запросить код повторно'}));});
+  expect(navigateToTelegram).toHaveBeenCalledWith('https://t.me/pereplet_bookshelf_bot?start=fresh');
+  expect(screen.getByRole('button',{name:'запросить код повторно (10)'}).disabled).toBe(true);
+  expect(screen.getByLabelText('Введите код из Telegram').disabled).toBe(false);
+ }finally{vi.useRealTimers();}
+});
+
+it('fits the logo into the remaining mobile height and compacts it when code entry appears',async()=>{
+ const originalHeight=window.innerHeight,originalPadding=document.body.style.padding;
+ const width=vi.spyOn(HTMLElement.prototype,'clientWidth','get').mockImplementation(function(){return this.classList.contains('auth-brand-region')?327:0;});
+ const brandWidth=vi.spyOn(HTMLElement.prototype,'offsetWidth','get').mockImplementation(function(){return this.classList.contains('brand-identity')?400:0;});
+ const brandHeight=vi.spyOn(HTMLElement.prototype,'offsetHeight','get').mockImplementation(function(){return this.classList.contains('brand-identity')?120:0;});
+ const contentHeight=vi.spyOn(HTMLElement.prototype,'scrollHeight','get').mockImplementation(function(){return this.classList.contains('auth-action-region')?400:0;});
+ let unmount;
+ try{
+  window.innerHeight=740;document.body.style.padding='24px';
+  const view=render(<LoginScreen/>);unmount=view.unmount;
+  const region=view.container.querySelector('.auth-brand-region'),screenNode=view.container.querySelector('.auth-screen');
+  const before=parseFloat(region.style.height);
+  await openLogin(userEvent.setup());
+  expect(screenNode.style.getPropertyValue('--auth-viewport-height')).toBe('692px');
+  expect(parseFloat(region.style.height)).toBeLessThan(before);
+  expect(parseFloat(region.style.height)+400+12).toBeLessThanOrEqual(692);
+ }finally{unmount?.();width.mockRestore();brandWidth.mockRestore();brandHeight.mockRestore();contentHeight.mockRestore();window.innerHeight=originalHeight;document.body.style.padding=originalPadding;}
 });

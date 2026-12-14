@@ -41,18 +41,24 @@ it('offers retry after a failed check and retains the result after a failed upda
 it('shows the actual version outcome once after reload, including StrictMode, and consumes the flag',async()=>{
  beginAppUpdate('0.2.0',version);const {unmount}=render(<StrictMode><PwaUpdateNotice/></StrictMode>);
  await screen.findByText(`Приложение обновлено с версии 0.2.0 до версии ${version}.`);expect(screen.getByRole('dialog',{name:'Результат обновления'})).toBeTruthy();
- expect(JSON.parse(localStorage.getItem(APP_UPDATE_RECEIPT)).status).toBe('reported');expect(screen.getByRole('button',{name:'закрыть'})).toBeTruthy();expect(screen.getByRole('button',{name:'обновить опять'})).toBeTruthy();
+ expect(JSON.parse(localStorage.getItem(APP_UPDATE_RECEIPT)).status).toBe('reported');expect(screen.getByRole('button',{name:'закрыть'})).toBeTruthy();expect(screen.queryByRole('button',{name:'обновить опять'})).toBeNull();
  unmount();render(<PwaUpdateNotice/>);expect(screen.queryByRole('dialog')).toBeNull();
 });
 it('reports an unchanged actual version and saves a fresh flag before retrying the update',async()=>{
+ checkAppUpdate.mockResolvedValue({currentVersion:version,availableVersion:'0.4.0',available:true});
  beginAppUpdate(version,'0.4.0');applyAppUpdate.mockImplementation(async()=>{expect(JSON.parse(localStorage.getItem(APP_UPDATE_RECEIPT)).status).toBe('pending');return {status:'reloading'};});
  render(<PwaUpdateNotice/>);await screen.findByText(`После обновления версия не изменилась. Текущая версия: ${version}. Ожидалась версия 0.4.0.`);
- fireEvent.click(screen.getByRole('button',{name:'обновить опять'}));await waitFor(()=>expect(applyAppUpdate).toHaveBeenCalledOnce());
+ fireEvent.click(await screen.findByRole('button',{name:'обновить опять'}));await waitFor(()=>expect(applyAppUpdate).toHaveBeenCalledOnce());
  expect(JSON.parse(localStorage.getItem(APP_UPDATE_RECEIPT))).toMatchObject({status:'pending',fromVersion:version,expectedVersion:'0.4.0'});
 });
 it('does not leave a pending report when the update fails before a reload',async()=>{
  applyAppUpdate.mockRejectedValueOnce(new Error('offline'));render(<PwaUpdateNotice/>);act(()=>requestAppUpdate());fireEvent.click(screen.getByRole('button',{name:'проверить'}));await screen.findByRole('button',{name:'обновить принудительно'});
  fireEvent.click(screen.getByRole('button',{name:'обновить принудительно'}));await screen.findByText('Не удалось обновить. Попробуйте ещё раз.');expect(localStorage.getItem(APP_UPDATE_RECEIPT)).toBeNull();
+});
+it('keeps retry available if a newer version appeared after the update',async()=>{
+ checkAppUpdate.mockResolvedValue({currentVersion:version,availableVersion:'9.0.0',available:true});
+ beginAppUpdate('0.2.0',version);render(<PwaUpdateNotice/>);
+ expect(await screen.findByRole('button',{name:'обновить опять'})).toBeTruthy();
 });
 it('waits for the blocking startup loader before consuming and displaying the report',async()=>{
  const token={};beginAppUpdate('0.2.0',version);loaderState.set(token,true);

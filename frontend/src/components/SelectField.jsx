@@ -33,7 +33,7 @@ export default function SelectField({id,label,options,value,onChange,disabled=fa
  }
  useEffect(()=>{if(open)document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({block:'nearest'});},[open,active,id]);
  return <div className="select-field" ref={root}><label id={`${id}-label`} htmlFor={id}>{label}</label>
-  <button ref={button} id={id} type="button" role="combobox" value={value||''} aria-labelledby={`${id}-label`} aria-haspopup="listbox" aria-invalid={Boolean(invalid||error)} aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open?`${id}-option-${active}`:undefined} disabled={disabled} className={`select-trigger${selected?.kind==='event'?' pickup-event-selected':''}`} onClick={()=>open?setOpen(false):show()} onKeyDown={keyDown}>
+  <button ref={button} id={id} type="button" role="combobox" value={value||''} aria-labelledby={`${id}-label`} aria-haspopup="listbox" aria-invalid={Boolean(invalid||error)} aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open?`${id}-option-${active}`:undefined} disabled={disabled} className={`select-trigger${!selected?' is-placeholder':''}${selected?.kind==='event'?' pickup-event-selected':''}`} onClick={()=>open?setOpen(false):show()} onKeyDown={keyDown}>
    <span id={`${id}-value`}>{selected?.label||placeholder}</span><Icon name="chevronDown"/>
   </button>
   <FieldError id={`${id}-error`} message={message}/>

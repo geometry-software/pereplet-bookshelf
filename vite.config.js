@@ -10,9 +10,9 @@ export const pwaOptions=base=>({
   includeAssets:['icons/*.png'],
   manifest:{
     id:base,
-    name:'pereplet bookshelf',
-    short_name:'pereplet',
-    description:'Книжная полка клуба «pereplet»',
+    name:'PEREPLET bookshelf',
+    short_name:'PEREPLET',
+    description:'Книжная полка клуба «PEREPLET»',
     lang:'ru',
     start_url:base,
     scope:base,
@@ -47,7 +47,7 @@ export default defineConfig(({command})=>({
     },
     generateBundle() {
       this.emitFile({type:'asset',fileName:'version.json',source:JSON.stringify({version:appVersion})});
-      this.emitFile({type:'asset',fileName:'404.html',source:`<!doctype html><html lang="ru"><meta charset="UTF-8"><title>pereplet bookshelf</title><script>const base='/pereplet-bookshelf/';const path=location.pathname.slice(base.length-1)+location.search+location.hash;location.replace(base+'?__route='+encodeURIComponent(path));</script></html>`});
+      this.emitFile({type:'asset',fileName:'404.html',source:`<!doctype html><html lang="ru"><meta charset="UTF-8"><title>PEREPLET bookshelf</title><script>const base='/pereplet-bookshelf/';const path=location.pathname.slice(base.length-1)+location.search+location.hash;location.replace(base+'?__route='+encodeURIComponent(path));</script></html>`});
       this.emitFile({type: 'asset', fileName: 'assets/OFL-Kirang-Haerang.txt', source: readFileSync(new URL('./assets/fonts/OFL-Kirang-Haerang.txt', import.meta.url), 'utf8')});
     },
   }],

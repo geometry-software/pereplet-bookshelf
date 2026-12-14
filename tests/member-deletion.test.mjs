@@ -170,3 +170,68 @@ test('access signals survive account deletion and expose only the current accoun
   assert.equal((await db.query("select has_function_privilege('anon','public.bookshelf_access_state()','execute') as allowed")).rows[0].allowed,false);
  }finally{await db.close();}
 });
+
+test('application activity records an administrator adding a member, not self-registration',async()=>{
+ const db=await fixture();try{
+  await db.exec(`
+   alter table public.bookshelf_profiles add approved_at timestamptz,add registration_completed_at timestamptz;
+   alter table public.bookshelf_application_events add id bigint generated always as identity,add created_at timestamptz default clock_timestamp();
+   alter table public."книги" add title text;
+   create function public.bookshelf_is_member() returns boolean language sql as $$select true$$;
+   create function bookshelf_private.log_application_activity() returns trigger language plpgsql as $$begin return null;end;$$;
+   create trigger bookshelf_log_member_activity after insert or update of registration_completed_at on public.bookshelf_profiles for each row execute function bookshelf_private.log_application_activity();
+  `);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213037000_admin_member_addition_activity.sql',import.meta.url),'utf8'));
+  await db.query("select set_config('test.actor',$1,false)",[id(2)]);
+  await db.exec(`update public.bookshelf_profiles set registration_completed_at=now() where user_id='${id(2)}';update public.bookshelf_profiles set approved_at=now() where user_id='${id(2)}';`);
+  assert.equal(await count(db,'public.bookshelf_application_events'),0);
+  await db.exec(`update public.bookshelf_profiles set approved_at=null where user_id='${id(2)}'`);
+  await db.query("select set_config('test.actor',$1,false)",[id(1)]);
+  await db.exec(`update public.bookshelf_profiles set approved_at=now() where user_id='${id(2)}'`);
+  const event=(await db.query('select * from public.bookshelf_application_events')).rows[0];
+  assert.equal(event.event_type,'member_added');assert.equal(event.actor_name,'Admin');assert.equal(event.subject_title,'Target');
+  assert.equal(event.actor_user_id,id(1));assert.equal(event.subject_id,id(2));
+  await db.exec(`update public.bookshelf_profiles set approved_at=clock_timestamp() where user_id='${id(2)}'`);
+  assert.equal(await count(db,'public.bookshelf_application_events'),1);
+  await db.exec(`insert into public.bookshelf_application_events(event_type,actor_user_id,actor_name,subject_id,subject_title) values('member_added','${id(2)}','Target','${id(2)}','Target')`);
+  const feed=(await db.query('select public.bookshelf_application_activity() as page')).rows[0].page;
+  assert.equal(feed.events.length,1);assert.equal(feed.events[0].actor_name,'Admin');
+  // Existing book activity still uses its original rules after replacing the shared trigger.
+  await db.exec(`create trigger bookshelf_log_book_activity after insert on public."книги" for each row execute function bookshelf_private.log_application_activity();`);
+  await db.query("select set_config('test.actor',$1,false)",[id(2)]);
+  await db.exec(`insert into public."книги"(id,owner_user_id,publication_status,title) values('${id(15)}','${id(2)}','published','New book')`);
+  assert.equal(await count(db,"public.bookshelf_application_events where event_type='book_added'"),1);
+ }finally{await db.close();}
+});
+
+test('member directory exposes only approved active members and preserves avatar access rules',async()=>{
+ const db=await fixture();try{
+  await db.exec(`
+   alter table public.bookshelf_profiles add registration_completed_at timestamptz,add approved_at timestamptz,
+    add role text default 'participant',add telegram_username text,add telegram_url text,add district_id text,
+    add custom_district text,add avatar_path text,add avatar_captured_at timestamptz;
+   alter table public."книги" add title text default 'Book',add author text,add offer_type text default 'отдам',
+    add price text,add loan_term text,add created_at timestamptz default now(),add available boolean default true;
+   update public.bookshelf_profiles set registration_completed_at=now(),approved_at=now(),avatar_path=user_id::text||'/avatar.png';
+   update public.bookshelf_profiles set role='administrator' where user_id='${id(1)}';
+   create function public.bookshelf_is_approved() returns boolean language sql as $$select exists(select 1 from public.bookshelf_profiles p where p.user_id=auth.uid() and p.approved_at is not null and not exists(select 1 from public.bookshelf_blocks b where b.user_id=p.user_id))$$;
+   create function public.bookshelf_is_member() returns boolean language sql as $$select exists(select 1 from public.bookshelf_profiles where user_id=auth.uid())$$;
+   create function public.bookshelf_is_user_blocked(target uuid) returns boolean language sql as $$select exists(select 1 from public.bookshelf_blocks where user_id=target)$$;
+   create function public.bookshelf_can_view_book(target uuid) returns boolean language sql as $$select exists(select 1 from public."книги" where id=target and available and publication_status='published' and deleted_at is null)$$;
+   create schema storage;
+   create function storage.foldername(path text) returns text[] language sql as $$select string_to_array(path,'/')$$;
+  `);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261213038000_participant_directory.sql',import.meta.url),'utf8'));
+  const directory=async()=> (await db.query('select public.bookshelf_participants() as data')).rows[0].data;
+  assert.deepEqual((await directory()).map(row=>row.display_name),['Admin','Other']);
+  const canAvatar=async user=>(await db.query('select public.bookshelf_can_view_avatar($1) as ok',[user+'/avatar.png'])).rows[0].ok;
+  // Switch away from admin so the directory-avatar grant itself is exercised.
+  await db.exec(`select set_config('test.actor','${id(4)}',false);`);
+  assert.equal(await canAvatar(id(1)),true);assert.equal(await canAvatar(id(2)),true); // Existing liker access remains intact.
+  await db.exec(`delete from public.bookshelf_book_likes where user_id='${id(2)}';`);
+  assert.equal(await canAvatar(id(2)),false);
+  await db.exec(`update public.bookshelf_profiles set approved_at=null where user_id='${id(4)}';`);
+  await assert.rejects(directory,/Approved membership required/);
+  assert.equal(await canAvatar(id(1)),false);assert.equal(await canAvatar(id(4)),true);
+ }finally{await db.close();}
+});

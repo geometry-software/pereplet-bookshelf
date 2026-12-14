@@ -3,9 +3,9 @@ import {cleanup,render,screen} from '@testing-library/react';
 import {Footer} from './Brand';
 import BookCard from './BookCard';
 afterEach(cleanup);
-it('shows the current-year copyright instead of the Telegram author credit',()=>{
+it('shows the shared PEREPLET 2026 copyright instead of the Telegram author credit',()=>{
  render(<Footer/>);
- expect(screen.getByText(`pereplet © ${new Date().getFullYear()}`)).toBeTruthy();
+ expect(screen.getByText('PEREPLET © 2026')).toBeTruthy();
  expect(screen.queryByRole('link',{name:'vera_slastenova'})).toBeNull();
  expect(screen.queryByText(/made by/)).toBeNull();
 });

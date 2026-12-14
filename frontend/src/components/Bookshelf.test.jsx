@@ -18,7 +18,7 @@ it('updates the spines and full accessible titles when books are added, renamed 
  rerender(<Bookshelf books={[{...first,title:'Другое название'}]}/>);
  expect(container.querySelectorAll('[data-spine-title]')).toHaveLength(1);
  expect(container.querySelector('title').textContent).toBe('Другое название');
- rerender(<Bookshelf books={[]}/>);expect(container.querySelector('.catalog-shelf-illustration')).toBeNull();
+ rerender(<Bookshelf books={[]}/>);expect(container.querySelector('[data-shelf-surface]')).toBeTruthy();
 });
 it('shows only the fifteen freshest books in descending date order',()=>{
  const {container}=render(<Bookshelf books={books(20)}/>);
@@ -100,9 +100,10 @@ it('waits for illustration decoding before scheduling the fall',async()=>{
   act(()=>vi.advanceTimersByTime(1));expect(container.querySelector('[data-stack-level="bottom"]').dataset.shelfOrientation).toBe('horizontal');
  }finally{if(original)Image.prototype.decode=original;else delete Image.prototype.decode;}
 });
-it('reserves the widget during loading and hides it after an empty database result',()=>{
- const {container,rerender}=render(<Bookshelf books={[]} loading/>);expect(container.querySelector('.catalog-shelf-illustration')).toBeTruthy();
- rerender(<Bookshelf books={[]} loading={false}/>);expect(container.querySelector('.catalog-shelf-illustration')).toBeNull();
+it('reserves the same viewBox during loading, an empty result and a full shelf',()=>{
+ const {container,rerender}=render(<Bookshelf books={[]} loading/>);const viewBox=container.querySelector('svg').getAttribute('viewBox');expect(container.querySelector('.catalog-shelf-illustration')).toBeTruthy();
+ rerender(<Bookshelf books={[]} loading={false}/>);expect(container.querySelector('[data-shelf-surface]')).toBeTruthy();expect(container.querySelector('svg').getAttribute('viewBox')).toBe(viewBox);
+ rerender(<Bookshelf books={books(5)}/>);expect(container.querySelector('svg').getAttribute('viewBox')).toBe(viewBox);
 });
 it('keeps responsive sizing on the outer SVG and clips each book sprite',()=>{
  const style=document.createElement('style');style.textContent=readFileSync('frontend/auth.css','utf8');document.head.append(style);

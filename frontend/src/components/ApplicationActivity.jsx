@@ -25,7 +25,7 @@ export default function ApplicationActivity({open,onOpenChange,defaultOpen=true}
   }).subscribe();
   return()=>{alive.current=false;supabase.removeChannel(channel);};
  },[]);
- return <ActivityTracker layout="application" title={<>Активность пользователей <ActivityInfo/></>} entries={state.entries} open={open} onOpenChange={onOpenChange} defaultOpen={defaultOpen} emptyText="">
+ return <ActivityTracker layout="application" title={<>Лента активности <ActivityInfo/></>} entries={state.entries} open={open} onOpenChange={onOpenChange} defaultOpen={defaultOpen} emptyText="">
   {state.error&&<p className="form-error" role="alert">{state.error}</p>}
   <div className="activity-pagination">{state.loading?<span className="inline-loading" role="status"><span className="inline-spinner" aria-hidden="true"/>загрузка…</span>:state.error||state.hasMore?<button type="button" className="secondary" onClick={load}>{state.error?'повторить':'загрузить ещё'}</button>:state.entries.length?<p className="registration-note">больше нет элементов</p>:<EmptyState/>}</div>
  </ActivityTracker>;

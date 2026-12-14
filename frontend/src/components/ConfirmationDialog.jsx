@@ -4,9 +4,9 @@ export default function ConfirmationDialog({title='Подтверждение',t
  const generated=useId();
  return <Dialog {...props} title={title||'Подтверждение'} titleId={titleId||`confirmation-${generated}`} confirmation busy={busy} onClose={onClose}>
   <div className="confirmation-content">{children}</div>
-  <div className="dialog-actions">
+  {(secondaryAction||showConfirm)&&<div className="dialog-actions">
    {secondaryAction&&<button type="button" className={secondaryAction.destructive?'profile-logout':'secondary'} disabled={busy} onClick={secondaryAction.onClick}>{secondaryAction.label}</button>}
    {showConfirm&&<button type="button" className={`confirmation-submit${destructive?' profile-logout':''}`} disabled={busy||confirmDisabled} onClick={onConfirm}>{confirmLabel}</button>}
-  </div>
+  </div>}
  </Dialog>;
 }

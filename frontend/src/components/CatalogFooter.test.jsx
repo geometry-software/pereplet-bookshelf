@@ -9,7 +9,7 @@ it('installs with a prompt received before the catalog mounted',async()=>{
  render(<CatalogFooter/>);fireEvent.click(screen.getByRole('button',{name:'установить приложение'}));
  expect(event.prompt).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'установить'}));
  await waitFor(()=>expect(event.prompt).toHaveBeenCalledOnce());
- expect(screen.getByText(/pereplet © \d{4}/)).toBeTruthy();
+ expect(screen.getByText('PEREPLET © 2026')).toBeTruthy();
 });
 it('shows Apple instructions without pretending installation is automatic',()=>{
  vi.spyOn(navigator,'userAgent','get').mockReturnValue('iPhone');

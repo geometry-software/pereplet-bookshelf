@@ -136,10 +136,10 @@ export default function Bookshelf({books,loading=false,onOpen}) {
   if(bottom)positions.set(bottom.book.id,{x:stackX+(stackWidth-bottom.height)*scale/2,y:SHELF_Y,pose:settled?'horizontal':'falling',level:'bottom'});
   return {specs,positions,scale,rowIndex};
  });
- const shelfTop=ordered.length?Math.min(...layouts[0].specs.map(item=>SHELF_Y-item.height*layouts[0].scale)):15;
- if(!loading&&!books.length)return null;
+ // Reserve the tallest possible spine, even before loading or with an empty shelf.
+ const shelfTop=SHELF_Y-134;
  return <div className={`catalog-shelf-illustration${onOpen?' is-interactive':''}`} role={onOpen?'button':undefined} tabIndex={onOpen?0:undefined} aria-label={onOpen?'Увеличить книжную полку':undefined} aria-haspopup={onOpen?'dialog':undefined} onClick={onOpen} onKeyDown={onOpen?event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onOpen();}}:undefined} style={{'--shelf-width':`${shelfWidth*.525}px`,'--shelf-aspect':`${shelfWidth} / ${180-shelfTop+36}`}}>
-  <svg viewBox={`0 ${shelfTop} ${shelfWidth} ${180-shelfTop}`} role="img" aria-label={`Книжная полка: ${ordered.length?ordered.map(book=>book.title).join('; '):'пока пусто'}`}>
+  <svg preserveAspectRatio="xMidYMax meet" viewBox={`0 ${shelfTop} ${shelfWidth} ${180-shelfTop}`} role="img" aria-label={`Книжная полка: ${ordered.length?ordered.map(book=>book.title).join('; '):'пока пусто'}`}>
    <defs>{colors.map((color,index)=><filter key={color} id={`${id}-tint-${index}`} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values={tintMatrix(color)}/></filter>)}</defs>
    {layouts.map(({specs,positions,scale,rowIndex})=><g key={rowIndex} transform={`translate(0 ${rowIndex*180})`}>
     <ellipse cx={shelfWidth/2} cy="160" rx={(shelfWidth-108)/2} ry="5" fill="#775a38" opacity=".08"/>

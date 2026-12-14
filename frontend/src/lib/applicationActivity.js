@@ -2,7 +2,7 @@ export const APPLICATION_ACTIVITY_TYPES=Object.freeze([
  {id:'book_added',label:'Добавление книги',eventLabel:'Добавлена книга',tone:'green'},
  {id:'book_deleted',label:'Удаление книги',eventLabel:'Удалена книга',tone:'red'},
  {id:'member_deleted',label:'Удаление участника',eventLabel:'Участник удалён',tone:'red'},
- {id:'member_added',label:'Добавление участника',eventLabel:'Добавлен участник',tone:'yellow'},
+ {id:'member_added',label:'Добавление участника',eventLabel:'Добавлен участник',tone:'primary'},
  {id:'member_restored',label:'Восстановление участника',eventLabel:'Участник восстановлен',tone:'green'},
  {id:'member_archived',label:'Архивирование участника',eventLabel:'Участник архивирован',tone:'gray'},
 ]);
