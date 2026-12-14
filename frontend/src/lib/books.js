@@ -1,10 +1,5 @@
-export const bookLanguages = [{id:'ru',title:'русский'},{id:'en',title:'английский'},{id:'pt',title:'порту'}];
-export const languages = Object.fromEntries(bookLanguages.map(({id,title})=>[id,title]));
-export const bookConditions = [
- {id:'отдам',title:'отдам',value:null},
- {id:'продам',title:'продам',value:{id:'price',title:'Укажите стоимость в реалах',unit:'BRL'}},
- {id:'одолжу',title:'одолжу',value:{id:'loan_term',title:'Укажите срок',optional:true}},
-];
+import {languages} from '../models/book';
+export {bookLanguages,languages,bookConditions} from '../models/book';
 export function normalizeTelegram(value='') {
  let text=value.trim();
  if(/\s/.test(text))return null;

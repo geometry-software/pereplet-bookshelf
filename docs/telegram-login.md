@@ -19,7 +19,7 @@ Bot: **@pereplet_bookshelf_bot**. Intended administrator: **@vera_slastenova**.
 1. In the project terminal, authenticate the official Supabase CLI: `npx supabase login`.
 2. Run `node telegram-bot/connect.mjs`.
 3. Paste the BotFather token at the hidden terminal prompt. It is not echoed, printed, committed, sent in chat, or passed as a shell argument. The script checks the bot identity, stores secrets in Supabase, deploys the Edge Function and registers a protected Telegram webhook. Its temporary file is owner-readable only and removed afterward.
-4. Tell the agent setup is complete. The agent can then review/apply `supabase/migrations/20261210030000_telegram_accounts.sql`, run the RLS checks, and activate the prepared welcome screen as `index.html`.
+4. Tell the agent setup is complete. The agent can then review/apply `supabase/migrations/20261214000000_current_schema.sql`, run the RLS checks, and activate the prepared welcome screen as `index.html`.
 
 Existing migrations were applied through the dashboard. Do not blindly run `supabase db push`: its history must first be reconciled with the existing database.
 

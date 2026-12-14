@@ -1,0 +1,18 @@
+import {useState, useRef} from 'react';
+import ConfirmationDialog from '../../../components/ui/ConfirmationDialog';
+export default function DeleteBookDialog({book, onDelete, onClose}) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const lock = useRef(false);
+  async function confirm() {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError('');
+    try {await onDelete(book); onClose();}
+    catch {setError('Не удалось удалить книгу. Попробуйте ещё раз.');}
+    finally {lock.current = false; setBusy(false);}
+  }
+  return <ConfirmationDialog titleId="delete-title" title="Удалить книгу с полки?" onClose={onClose} busy={busy} className="delete-book-dialog" onConfirm={confirm} destructive confirmLabel={busy?'удаляем…':'удалить'}>
+    <p id="delete-book-title" className="confirmation-book-title">{book.title}</p>
+    <p id="delete-message" className="error" role="status">{error}</p>
+
+  </ConfirmationDialog>;
+}

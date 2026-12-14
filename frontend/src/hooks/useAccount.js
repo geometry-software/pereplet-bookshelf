@@ -1,5 +1,9 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {supabase,loginRequest} from '../lib/supabase';
+import {supabase} from '../lib/supabase';
+import {loginRequest,signOut,observeAuth} from '../api/auth';
+import {readAccess,touchVisit,readProfile,readLiveProfile,isAdministrator} from '../api/members';
+import {claimBooks} from '../api/books';
+import {watchAccount,stopRealtime} from '../api/realtime';
 import {getOrCreateVisitorSession} from '../lib/visitorSession';
 import {readLegacyClaims} from '../lib/books';
 
@@ -18,7 +22,7 @@ export default function useAccount() {
       removedUser.current=id;
       const message='Ваш аккаунт удалён администратором. Вы можете войти через Telegram заново.';
       setAccessNotice(message);try{sessionStorage.setItem('pereplet.removed-account-notice',message);}catch{}
-      queueMicrotask(()=>{void supabase.auth.signOut({scope:'local'}).catch(()=>{});});
+      queueMicrotask(()=>{void signOut().catch(()=>{});});
     }
   },[]);
   const blockedRef=useRef(false);blockedRef.current=Boolean(account.blocked);
@@ -30,7 +34,7 @@ export default function useAccount() {
       if(!next){loadedUser.current=null;setAccount({loading:false,error:''});}
       else if(loadedUser.current!==next.user.id)setAccount({loading:true,error:''});
     };
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{
+    const {data:{subscription}}=observeAuth((event,next)=>{
       if(!next&&initializing)return;
       adopt(next);
       if(next&&event==='SIGNED_IN'&&loadedUser.current!==next.user.id)setLoginVersion(v=>v+1);
@@ -51,11 +55,11 @@ export default function useAccount() {
     setAccount({loading: true, error: ''});
     (async () => {
       try {
-        const access=await supabase.rpc('bookshelf_access_state');
+        const access=await readAccess();
         if(access.error||!['active','archived','deleted'].includes(access.data?.status))throw new Error();
         if(!alive||started!==accessVersion.current)return;
         if(access.data.status!=='active'){loadedUser.current=userId;revoke(access.data.status,userId);return;}
-        const visit=await supabase.rpc('bookshelf_touch_visit');
+        const visit=await touchVisit();
         if(visit.error)throw visit.error;
         if(visit.data&&!visit.data.location_checked_at)void loginRequest('visit').catch(()=>{});
         if(session.user.is_anonymous){
@@ -63,14 +67,14 @@ export default function useAccount() {
           return;
         }
         const [profile, admin] = await Promise.all([
-          supabase.from('bookshelf_profiles').select('user_id,username,telegram_username,telegram_url,telegram_first_name,telegram_last_name,display_name,verified_at,district_id,custom_district,avatar_path,avatar_captured_at,registration_completed_at,approved_at,approved_by,role').eq('user_id', userId).single(),
-          supabase.rpc('bookshelf_is_admin'),
+          readProfile(userId),
+          isAdministrator(),
         ]);
         if (profile.error || admin.error || !profile.data?.verified_at) throw new Error();
         const claims = readLegacyClaims();
         let warning = '';
         for (let i = 0; i < claims.length && alive; i += 50) {
-          const {error} = await supabase.rpc('claim_bookshelf_books', {p_claims: claims.slice(i, i + 50)});
+          const {error} = await claimBooks(supabase,claims.slice(i,i+50));
           if (error) warning = 'Не удалось восстановить доступ к старым карточкам. Попробуйте войти ещё раз.';
         }
         if (alive&&started===accessVersion.current) {
@@ -90,13 +94,13 @@ export default function useAccount() {
     const check=async()=>{
       const current=++request,started=accessVersion.current;
       try{
-        const {data,error}=await supabase.rpc('bookshelf_access_state');
+        const {data,error}=await readAccess();
         if(error||!alive||current!==request||started!==accessVersion.current)return;
         if(['archived','deleted'].includes(data?.status)){revoke(data.status,userId);return;}
         if(data?.status!=='active')return;
         if(blockedRef.current){setLoginVersion(value=>value+1);return;}
         if(!isAnonymous&&removedUser.current!==userId){
-          const profile=await supabase.from('bookshelf_profiles').select('approved_at,approved_by,role,display_name,district_id,custom_district').eq('user_id',userId).single();
+          const profile=await readLiveProfile(userId);
           if(alive&&current===request&&started===accessVersion.current&&profile.data)setAccount(account=>account.userId===userId&&account.profile&&!account.blocked&&!account.deleted?{...account,profile:{...account.profile,...profile.data}}:account);
         }
       }catch{}
@@ -105,12 +109,8 @@ export default function useAccount() {
     window.addEventListener('focus',check);window.addEventListener('online',check);document.addEventListener('visibilitychange',visible);
     const timer=setInterval(visible,10000);
     const signal=({new:row})=>{if(!alive)return;if(['archived','deleted'].includes(row?.status))revoke(row.status,userId);else void check();};
-    const channel=supabase.channel?.('bookshelf-access-'+userId)
-      .on('postgres_changes',{event:'*',schema:'public',table:'bookshelf_access_signals',filter:'user_id=eq.'+userId},signal)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'bookshelf_blocks',filter:'user_id=eq.'+userId},()=>{if(alive)revoke('archived',userId);})
-      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'bookshelf_profiles',filter:'user_id=eq.'+userId},()=>{void check();})
-      .subscribe(status=>{if(status==='SUBSCRIBED')void check();});
-    return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',check);window.removeEventListener('online',check);document.removeEventListener('visibilitychange',visible);if(channel)supabase.removeChannel(channel);};
+    const channel=watchAccount(supabase,userId,{onSignal:signal,onArchived:()=>{if(alive)revoke('archived',userId);},onProfile:()=>{void check();},onStatus:status=>{if(status==='SUBSCRIBED')void check();}});
+    return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',check);window.removeEventListener('online',check);document.removeEventListener('visibilitychange',visible);if(channel)stopRealtime(supabase,channel);};
   },[userId,isAnonymous,revoke]);
   const authenticated = Boolean(!account.blocked&&!account.deleted&&userId && account.userId === userId && Boolean(account.profile?.verified_at) && !account.loading);
   const ready = Boolean(authenticated && account.profile.registration_completed_at && account.profile.district_id);

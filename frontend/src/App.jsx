@@ -3,12 +3,12 @@ import {loadTelegramAvatar,setAvatarOwner} from './lib/telegramAvatarCache';
 import {BrowserRouter,Navigate,Route,Routes,useNavigate} from 'react-router-dom';
 import useAccount from './hooks/useAccount';
 import useDistricts from './hooks/useDistricts';
-import LoginScreen from './components/LoginScreen';
-import LoginLoader from './components/LoginLoader';
-import Catalog from './components/Catalog';
-import ClubRegistration from './components/ClubRegistration';
-import AdminUsers from './components/AdminUsers';
-import {BrandIdentity} from './components/Brand';
+import LoginScreen from './pages/auth/LoginScreen';
+import LoginLoader from './components/shared/LoginLoader';
+import Catalog from './pages/catalog/Catalog';
+import ClubRegistration from './pages/auth/components/ClubRegistration';
+import AdminUsers from './pages/participants/AdminUsers';
+import {BrandIdentity} from './components/shared/Brand';
 function AccountApp() {
  const account=useAccount();
  const navigate=useNavigate();

@@ -6,10 +6,10 @@ import {loadTelegramAvatar} from './lib/telegramAvatarCache';
 vi.mock('./lib/telegramAvatarCache',()=>({loadTelegramAvatar:vi.fn(),setAvatarOwner:vi.fn()}));
 vi.mock('./hooks/useAccount',()=>({default:vi.fn()}));
 vi.mock('./hooks/useDistricts',()=>({default:()=>({items:[],loading:false})}));
-vi.mock('./components/LoginScreen',()=>({default:({notice})=> <div>Страница входа{notice&&<p role="status">{notice}</p>}</div>}));
-vi.mock('./components/Catalog',()=>({default:()=> <div>Каталог</div>}));
-vi.mock('./components/ClubRegistration',()=>({default:()=> <div>Регистрация клуба</div>}));
-vi.mock('./components/AdminUsers',()=>({default:()=>null}));
+vi.mock('./pages/auth/LoginScreen',()=>({default:({notice})=> <div>Страница входа{notice&&<p role="status">{notice}</p>}</div>}));
+vi.mock('./pages/catalog/Catalog',()=>({default:()=> <div>Каталог</div>}));
+vi.mock('./pages/auth/components/ClubRegistration',()=>({default:()=> <div>Регистрация клуба</div>}));
+vi.mock('./pages/participants/AdminUsers',()=>({default:()=>null}));
 beforeEach(()=>{
  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};

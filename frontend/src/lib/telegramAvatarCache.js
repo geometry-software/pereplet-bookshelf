@@ -1,4 +1,5 @@
-import {loginRequest,supabase} from './supabase';
+import {loginRequest} from '../api/auth';
+import {signAvatar} from '../api/avatars';
 // Session memory only: one download per immutable avatar, shared by app startup and dialogs.
 const records=new Map();let owner;
 export function setAvatarOwner(userId){
@@ -19,7 +20,7 @@ export function loadTelegramAvatar(profile,{captureOwn=true}={}){
   const avatar=profile.avatar_path||profile.avatar_captured_at||!captureOwn?profile:await loginRequest('avatar',{});
   if(!avatar?.avatar_path)return '';
   record.path=avatar.avatar_path;
-  const {data,error}=await supabase.storage.from('bookshelf-avatars').createSignedUrl(avatar.avatar_path,3600);
+  const {data,error}=await signAvatar(avatar.avatar_path);
   if(error||!data?.signedUrl)throw new Error('Avatar unavailable');
   const response=await fetch(data.signedUrl);if(!response.ok)throw new Error('Avatar download failed');
   const photo=await response.blob();

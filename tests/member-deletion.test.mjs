@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
-const migration=await readFile(new URL('../supabase/migrations/20261213031000_delete_member_and_books.sql',import.meta.url),'utf8');
+const migration=await readFile(new URL('../supabase/history/migrations/20261213031000_delete_member_and_books.sql',import.meta.url),'utf8');
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 async function fixture(){
  const db=new PGlite();
@@ -100,14 +100,14 @@ test('archiving removes every owned book from the shelf and restoring never puts
    create function bookshelf_private.registration_history(p_user_id uuid) returns text language sql as $$select "timestamp" from public.bookshelf_visitors where auth_user_id=p_user_id$$;
    delete from public.bookshelf_blocks;
   `);
-  const management=await readFile(new URL('../supabase/migrations/20261213027000_management_activity_and_avatars.sql',import.meta.url),'utf8');
+  const management=await readFile(new URL('../supabase/history/migrations/20261213027000_management_activity_and_avatars.sql',import.meta.url),'utf8');
   await db.exec(management.match(/create function public\.bookshelf_archive_member[\s\S]*?\$\$;/)[0]);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213017000_member_unblocking.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213017000_member_unblocking.sql',import.meta.url),'utf8'));
   await db.exec(management.match(/create function public\.bookshelf_restore_member[\s\S]*?\$\$;/)[0]);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213032000_archive_member_books.sql',import.meta.url),'utf8'));
-  const activity=await readFile(new URL('../supabase/migrations/20261213019000_append_only_registration_activity.sql',import.meta.url),'utf8');
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213032000_archive_member_books.sql',import.meta.url),'utf8'));
+  const activity=await readFile(new URL('../supabase/history/migrations/20261213019000_append_only_registration_activity.sql',import.meta.url),'utf8');
   await db.exec(activity.match(/create or replace function public\.bookshelf_unblock_member[\s\S]*?\$\$;/)[0]);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
   await db.query("select set_config('test.actor',$1,false)",[id(4)]);
   await assert.rejects(db.query('select public.bookshelf_archive_member($1)',[id(2)]),/Administrator required/);
   assert.equal(await count(db,'public.bookshelf_blocks'),0);
@@ -131,9 +131,9 @@ test('archiving removes every owned book from the shelf and restoring never puts
 test('the server logs only the nine chosen events, preserves past entries and ignores excluded calls',async()=>{
  const db=await fixture();try{
   await db.exec(`alter table public.bookshelf_visitors add "timestamp" text default '[]';`);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213035000_drop_registration_submit_event.sql',import.meta.url),'utf8'));
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213036000_pending_approval_activity.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213033000_selected_registration_events.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213035000_drop_registration_submit_event.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213036000_pending_approval_activity.sql',import.meta.url),'utf8'));
   const kept=['first_visit','telegram_requested','verification_failed','telegram_verified','registration_completed','admin_verified','signed_out','blocked','unblocked'];
   const excluded=['registration_cancelled','registration_submitted','page_visit','last_seen','telegram_login_started','telegram_code_sent','telegram_delivery_failed','verification_submitted','registration_opened','signed_in',null,'unknown'];
   const old=[{status:'page_visit',date:'2026-12-12T00:00:00Z'}];
@@ -152,7 +152,7 @@ test('access signals survive account deletion and expose only the current accoun
    grant usage on schema auth to authenticated;
    create function public.bookshelf_is_user_blocked(p_user_id uuid) returns boolean language sql as $$select exists(select 1 from public.bookshelf_blocks where user_id=p_user_id)$$;
   `);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213034000_live_account_access.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213034000_live_account_access.sql',import.meta.url),'utf8'));
   await db.query("select set_config('test.actor',$1,false)",[id(2)]);
   assert.equal((await db.query('select public.bookshelf_access_state() as state')).rows[0].state.status,'archived');
   await db.exec(`delete from public.bookshelf_blocks where user_id='${id(2)}'`);
@@ -181,7 +181,7 @@ test('application activity records an administrator adding a member, not self-re
    create function bookshelf_private.log_application_activity() returns trigger language plpgsql as $$begin return null;end;$$;
    create trigger bookshelf_log_member_activity after insert or update of registration_completed_at on public.bookshelf_profiles for each row execute function bookshelf_private.log_application_activity();
   `);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213037000_admin_member_addition_activity.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213037000_admin_member_addition_activity.sql',import.meta.url),'utf8'));
   await db.query("select set_config('test.actor',$1,false)",[id(2)]);
   await db.exec(`update public.bookshelf_profiles set registration_completed_at=now() where user_id='${id(2)}';update public.bookshelf_profiles set approved_at=now() where user_id='${id(2)}';`);
   assert.equal(await count(db,'public.bookshelf_application_events'),0);
@@ -221,7 +221,7 @@ test('member directory exposes only approved active members and preserves avatar
    create schema storage;
    create function storage.foldername(path text) returns text[] language sql as $$select string_to_array(path,'/')$$;
   `);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261213038000_participant_directory.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/history/migrations/20261213038000_participant_directory.sql',import.meta.url),'utf8'));
   const directory=async()=> (await db.query('select public.bookshelf_participants() as data')).rows[0].data;
   assert.deepEqual((await directory()).map(row=>row.display_name),['Admin','Other']);
   const canAvatar=async user=>(await db.query('select public.bookshelf_can_view_avatar($1) as ok',[user+'/avatar.png'])).rows[0].ok;

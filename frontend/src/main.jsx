@@ -2,7 +2,7 @@ import './lib/motionPreference';
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
-import PwaUpdateNotice from './components/PwaUpdateNotice';
+import PwaUpdateNotice from './features/pwa/PwaUpdateNotice';
 import '../auth.css';
 import {restoreAppRoute} from './lib/appRoute';
 restoreAppRoute();

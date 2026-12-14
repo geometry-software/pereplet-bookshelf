@@ -37,25 +37,25 @@
 | `frontend/src/lib/motionPreference.js` | Новое общее хранилище предпочтений движения и синхронизация с системой/CSS |
 | `frontend/src/hooks/useMotionPreference.js` | Подписка компонентов на общую настройку |
 | `frontend/src/components/MotionPreferenceField.jsx` | Пользовательский выбор анимаций в управлении |
-| `frontend/src/components/LoginLoader.jsx` | Две стороны каждого перелистываемого листа |
-| `frontend/src/components/AnimatedDetails.jsx` | Общая настройка движения и корректное прекращение текущей анимации при её изменении |
-| `frontend/src/components/Bookshelf.jsx` | Общая настройка движения, запуск после включения полного режима без повторного проигрывания завершённого падения |
-| `frontend/src/components/TelegramRegistration.jsx` | Курсор после последнего символа, отдельные сообщения и тексты входа |
+| `frontend/src/components/shared/LoginLoader.jsx` | Две стороны каждого перелистываемого листа |
+| `frontend/src/components/ui/AnimatedDetails.jsx` | Общая настройка движения и корректное прекращение текущей анимации при её изменении |
+| `frontend/src/pages/catalog/components/Bookshelf.jsx` | Общая настройка движения, запуск после включения полного режима без повторного проигрывания завершённого падения |
+| `frontend/src/pages/auth/components/TelegramRegistration.jsx` | Курсор после последнего символа, отдельные сообщения и тексты входа |
 | `frontend/src/hooks/useAccount.js` | Понятная ошибка восстановления входа |
 | `frontend/src/lib/supabase.js` | Сообщение о неполном коде без указания числа цифр |
-| `frontend/src/components/Catalog.jsx` | Подпись «Книги на полке» |
-| `frontend/src/components/ProfileDialog.jsx` | Выход в профиле и настройка движения во вкладке приложения |
-| `frontend/src/components/ApplicationActivity.jsx` | Активность открыта по умолчанию |
-| `frontend/src/components/ActivityTracker.jsx` | Отдельный контейнер для внутренней прокрутки активности приложения |
-| `frontend/src/components/DisclosureField.jsx` | Передача класса внешнего контейнера без изменения остальных аккордеонов |
+| `frontend/src/pages/catalog/Catalog.jsx` | Подпись «Книги на полке» |
+| `frontend/src/pages/management/ProfileDialog.jsx` | Выход в профиле и настройка движения во вкладке приложения |
+| `frontend/src/pages/management/components/ApplicationActivity.jsx` | Активность открыта по умолчанию |
+| `frontend/src/components/shared/ActivityTracker.jsx` | Отдельный контейнер для внутренней прокрутки активности приложения |
+| `frontend/src/components/ui/DisclosureField.jsx` | Передача класса внешнего контейнера без изменения остальных аккордеонов |
 | `frontend/src/lib/motionPreference.test.js` | Проверки системной настройки, ручного выбора, сохранения и недоступного хранилища |
-| `frontend/src/components/AnimatedDetails.test.jsx` | Переключение режима во время раскрытия |
-| `frontend/src/components/Bookshelf.test.jsx` | Включение падения после выхода из уменьшенного режима |
-| `frontend/src/components/TelegramRegistration.test.jsx` | Отдельная карточка сообщений и перемещение курсора после шестого символа |
-| `frontend/src/components/LoginLoader.test.jsx` | Направление вращения, отдельные стороны и отсутствие прозрачности на 3D-контейнере |
-| `frontend/src/components/ProfileDialog.test.jsx` | Выход в профиле, открытая активность и выбор движения |
-| `frontend/src/components/ApplicationActivity.test.jsx` | Изначально открытый список с прежней загрузкой по пять элементов |
-| `frontend/src/components/CatalogLayout.test.jsx` | Обновлённая подпись панели с сохранением проверок фильтрации и переходов |
+| `frontend/src/components/ui/AnimatedDetails.test.jsx` | Переключение режима во время раскрытия |
+| `frontend/src/pages/catalog/components/Bookshelf.test.jsx` | Включение падения после выхода из уменьшенного режима |
+| `frontend/src/pages/auth/components/TelegramRegistration.test.jsx` | Отдельная карточка сообщений и перемещение курсора после шестого символа |
+| `frontend/src/components/shared/LoginLoader.test.jsx` | Направление вращения, отдельные стороны и отсутствие прозрачности на 3D-контейнере |
+| `frontend/src/pages/management/ProfileDialog.test.jsx` | Выход в профиле, открытая активность и выбор движения |
+| `frontend/src/pages/management/components/ApplicationActivity.test.jsx` | Изначально открытый список с прежней загрузкой по пять элементов |
+| `frontend/src/pages/catalog/CatalogLayout.test.jsx` | Обновлённая подпись панели с сохранением проверок фильтрации и переходов |
 | `docs/animation-review.md` | Этот разбор и список файлов |
 
 ## Проверка

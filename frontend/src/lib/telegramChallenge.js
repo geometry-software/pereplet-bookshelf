@@ -1,4 +1,4 @@
-import {loginRequest} from './supabase';
+import {loginRequest} from '../api/auth';
 const KEY='pereplet-pending-telegram-login-v3';
 const pending=new Map();
 const keyFor=visitorId=>KEY+':'+(visitorId||'default');
